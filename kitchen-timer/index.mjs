@@ -5,14 +5,17 @@
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
 const PRESETS = [
-    ['Café coado (4m)', 240],
+    ['Drip coffee (4m)', 240],
     ['Ovo mole (6m)', 360],
-    ['Macarrão (8m)', 480],
+    ['Pasta (8m)', 480],
     ['Assado (30m)', 1800]
 ];
 
 const state = { total: 360, left: 360, running: false, done: false, timer: null };
 
+/**
+ * Handles the beep operation.
+ */
 function beep() {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -60,6 +63,9 @@ const setBtn = document.createElement('button');
 setBtn.type = 'button';
 setBtn.className = 'pg-btn';
 setBtn.textContent = 'Definir min';
+/**
+ * Handles the apply custom minutes operation.
+ */
 function applyCustomMinutes() {
     const m = Math.max(1, Math.min(180, Math.round(Number(minInput.value) || 1)));
     minInput.value = String(m);
@@ -88,12 +94,20 @@ controls.append(toggleBtn, resetBtn);
 const status = document.createElement('div');
 status.className = 'pg-status';
 
+/**
+ * Handles the fmt operation.
+ * @param {*} sec Input value for sec.
+ */
 function fmt(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
     const s = String(sec % 60).padStart(2, '0');
     return `${m}:${s}`;
 }
 
+/**
+ * Handles the set duration operation.
+ * @param {*} secs Input value for secs.
+ */
 function setDuration(secs) {
     state.running = false;
     state.done = false;
@@ -103,11 +117,14 @@ function setDuration(secs) {
     render();
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     clock.textContent = fmt(state.left);
     clock.classList.toggle('done', state.done);
-    toggleBtn.textContent = state.running ? 'Pausar' : 'Iniciar';
-    status.textContent = state.done ? 'Tempo concluído!' : (state.running ? 'Contando...' : 'Selecione ou inicie o timer');
+    toggleBtn.textContent = state.running ? 'Pause' : 'Start';
+    status.textContent = state.done ? 'Time is up!' : (state.running ? 'Contando...' : 'Selecione ou inicie o timer');
 }
 
 toggleBtn.addEventListener('click', () => {
