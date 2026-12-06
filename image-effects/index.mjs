@@ -7,7 +7,7 @@
 const FILTERS = [
     { id: 'none', label: 'Original', css: 'none' },
     { id: 'bw', label: 'P&B', css: 'grayscale(100%)' },
-    { id: 'sepia', label: 'Sépia', css: 'sepia(85%)' },
+    { id: 'sepia', label: 'Sepia', css: 'sepia(85%)' },
     { id: 'contrast', label: 'Contraste', css: 'contrast(145%) saturate(110%)' },
     { id: 'bright', label: 'Brilho', css: 'brightness(120%) saturate(115%)' },
     { id: 'invert', label: 'Invertido', css: 'invert(100%)' }
@@ -32,12 +32,12 @@ toolbar.className = 'pg-toolbar';
 const pickBtn = document.createElement('button');
 pickBtn.type = 'button';
 pickBtn.className = 'pg-btn pg-btn-primary';
-pickBtn.textContent = 'Escolher imagem';
+pickBtn.textContent = 'Choose image';
 
 const sampleBtn = document.createElement('button');
 sampleBtn.type = 'button';
 sampleBtn.className = 'pg-btn';
-sampleBtn.textContent = 'Usar imagem de exemplo';
+sampleBtn.textContent = 'Use sample image';
 
 toolbar.append(pickBtn, sampleBtn);
 
@@ -47,7 +47,7 @@ const canvas = document.createElement('canvas');
 canvas.className = 'pg-canvas';
 const emptyStage = document.createElement('div');
 emptyStage.className = 'pg-empty-stage';
-emptyStage.textContent = 'Escolha uma imagem (PNG, JPEG ou WebP) para aplicar filtros.';
+emptyStage.textContent = 'Choose an image (PNG, JPEG, or WebP) to apply filters.';
 stage.append(canvas, emptyStage);
 
 const filtersGrid = document.createElement('div');
@@ -71,7 +71,7 @@ actions.className = 'pg-actions';
 const saveBtn = document.createElement('button');
 saveBtn.type = 'button';
 saveBtn.className = 'pg-btn pg-btn-save';
-saveBtn.textContent = 'Salvar no IndexedDB';
+saveBtn.textContent = 'Save to IndexedDB';
 const downloadBtn = document.createElement('button');
 downloadBtn.type = 'button';
 downloadBtn.className = 'pg-btn';
@@ -85,26 +85,43 @@ savedTitle.className = 'pg-list-title';
 const savedGrid = document.createElement('div');
 savedGrid.className = 'pg-saved-grid';
 
+/**
+ * Handles the set feedback operation.
+ * @param {*} text Input value for text.
+ * @param {*} isError Input value for isError.
+ */
 function setFeedback(text, isError = false) {
     feedbackEl.textContent = text;
     feedbackEl.classList.toggle('error', isError);
 }
 
+/**
+ * Handles the load image operation.
+ * @param {*} dataUrl Input value for dataUrl.
+ * @param {*} name Input value for name.
+ */
 function loadImage(dataUrl, name) {
     return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
             state.image = img;
-            state.imageName = name || 'imagem.png';
+            state.imageName = name || 'image.png';
             drawCanvas();
             render();
             resolve();
         };
-        img.onerror = () => reject(new Error('Não foi possível ler a imagem selecionada.'));
+        img.onerror = () => reject(new Error('Unable to read the selected image.'));
         img.src = dataUrl;
     });
 }
 
+/**
+ * Handles the apply pixel filter operation.
+ * @param {*} ctx Input value for ctx.
+ * @param {*} w Input value for w.
+ * @param {*} h Input value for h.
+ * @param {*} filterId Input value for filterId.
+ */
 function applyPixelFilter(ctx, w, h, filterId) {
     if (filterId === 'none') return;
     const imgData = ctx.getImageData(0, 0, w, h);
@@ -141,6 +158,9 @@ function applyPixelFilter(ctx, w, h, filterId) {
     ctx.putImageData(imgData, 0, 0);
 }
 
+/**
+ * Handles the draw canvas operation.
+ */
 function drawCanvas() {
     if (!state.image) return;
     const maxDim = 900;
@@ -155,6 +175,9 @@ function drawCanvas() {
     applyPixelFilter(ctx, w, h, state.filter.id);
 }
 
+/**
+ * Handles the create sample image data url operation.
+ */
 function createSampleImageDataUrl() {
     const c = document.createElement('canvas');
     c.width = 640;
@@ -188,6 +211,9 @@ function createSampleImageDataUrl() {
     return c.toDataURL('image/png');
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const hasPick = state.granted.includes('files:image');
     const hasStorage = state.granted.includes('storage:local');
@@ -195,11 +221,11 @@ function render() {
 
     permsBox.replaceChildren();
     const strong = document.createElement('strong');
-    strong.textContent = 'Permissões ativas: ';
+    strong.textContent = 'Active permissions: ';
     const text = document.createTextNode(
-        `files:image (${hasPick ? 'concedida' : 'negada'}) · ` +
-        `storage:local (${hasStorage ? 'concedida' : 'negada'}) · ` +
-        `image:download (${hasDownload ? 'concedida' : 'não concedida'})`
+        `files:image (${hasPick ? 'granted' : 'negada'}) · ` +
+        `storage:local (${hasStorage ? 'granted' : 'negada'}) · ` +
+        `image:download (${hasDownload ? 'granted' : 'não granted'})`
     );
     permsBox.append(strong, text);
 
@@ -210,7 +236,7 @@ function render() {
     pickBtn.disabled = !hasPick;
     saveBtn.disabled = !hasImg || !hasStorage;
     downloadBtn.disabled = !hasImg;
-    downloadBtn.textContent = hasDownload ? 'Baixar imagem' : 'Baixar (sem permissão)';
+    downloadBtn.textContent = hasDownload ? 'Download image' : 'Download (permission required)';
 
     filterBtns.forEach(({ f, btn }) => {
         btn.disabled = !hasImg;
@@ -237,11 +263,11 @@ function render() {
         const dl = document.createElement('button');
         dl.type = 'button';
         dl.className = 'pg-btn';
-        dl.textContent = hasDownload ? 'Baixar' : 'Sem perm.';
+        dl.textContent = hasDownload ? 'Baixar' : 'No permission';
         dl.addEventListener('click', async () => {
             try {
                 await window.pluggeding.files.downloadImage(`efeito-${item.name}`, item.dataUrl);
-                setFeedback('Download da imagem iniciado.');
+                setFeedback('Image download started.');
             } catch (error) {
                 setFeedback(error.message, true);
             }
@@ -249,11 +275,11 @@ function render() {
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'pg-btn';
-        del.textContent = 'Excluir';
+        del.textContent = 'Delete';
         del.addEventListener('click', async () => {
             state.saved = state.saved.filter(x => x.id !== item.id);
             await window.pluggeding.storage.set('images', state.saved);
-            setFeedback('Imagem removida do IndexedDB.');
+            setFeedback('Image removed from IndexedDB.');
             render();
         });
         cardActions.append(dl, del);
@@ -264,15 +290,15 @@ function render() {
 
 pickBtn.addEventListener('click', async () => {
     try {
-        setFeedback('Abrindo seletor de imagem...');
+        setFeedback('Opening image picker...');
         const picked = await window.pluggeding.files.pickImage();
         if (!picked) {
-            setFeedback('Seleção cancelada.');
+            setFeedback('Selection cancelled.');
             return;
         }
         state.filter = FILTERS[0];
         await loadImage(picked.dataUrl, picked.name);
-        setFeedback(`Imagem carregada: ${picked.name}`);
+        setFeedback(`Image loaded: ${picked.name}`);
     } catch (error) {
         setFeedback(error.message, true);
     }
@@ -281,7 +307,7 @@ pickBtn.addEventListener('click', async () => {
 sampleBtn.addEventListener('click', async () => {
     state.filter = FILTERS[0];
     await loadImage(createSampleImageDataUrl(), 'paisagem-exemplo.png');
-    setFeedback('Imagem de exemplo carregada.');
+    setFeedback('Sample image loaded.');
 });
 
 saveBtn.addEventListener('click', async () => {
@@ -297,7 +323,7 @@ saveBtn.addEventListener('click', async () => {
         };
         state.saved.unshift(entry);
         await window.pluggeding.storage.set('images', state.saved);
-        setFeedback('Imagem modificada salva no IndexedDB.');
+        setFeedback('Edited image saved to IndexedDB.');
         render();
     } catch (error) {
         setFeedback(error.message, true);
@@ -316,6 +342,10 @@ downloadBtn.addEventListener('click', async () => {
     }
 });
 
+/**
+ * Handles the on init operation.
+ * @param {*} granted Input value for granted.
+ */
 async function onInit(granted) {
     state.granted = Array.isArray(granted) ? granted : [];
     render();
