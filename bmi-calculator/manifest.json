@@ -15,7 +15,7 @@
     "icon": "icon.webp",
     "banner": "banner.webp",
     "categories": [
-        "saude"
+        "health"
     ],
     "display": "panel",
     "panelSize": 25,
