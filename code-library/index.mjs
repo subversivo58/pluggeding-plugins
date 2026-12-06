@@ -226,6 +226,9 @@ function openSnippetModal(existing = null) {
     const codeTa = el('textarea', { class: 'cb-code-textarea', spellcheck: 'false', placeholder: 'Paste or write your code here...' });
     codeTa.value = existing?.code || '';
 
+    /**
+      * Handles the update editor operation.
+     */
     const updateEditor = () => {
         const lines = codeTa.value.split('\n').length;
         const frag = document.createDocumentFragment();
@@ -250,8 +253,14 @@ function openSnippetModal(existing = null) {
     errMsg.style.borderColor = '#fecaca';
     errMsg.style.display = 'none';
 
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
 
+    /**
+      * Handles the save operation.
+     */
     const save = async () => {
         const title = titleIn.value.trim();
         const code = codeTa.value;
@@ -343,6 +352,9 @@ function openExportModal() {
     const ta = el('textarea', { class: 'cb-plain-textarea', readonly: '' });
     ta.value = payload;
 
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
     const copyBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: 'Copy JSON library' });
     copyBtn.addEventListener('click', () => {
@@ -387,6 +399,9 @@ function openImportModal() {
         fileIn
     ]);
 
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
     const importBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: 'Import trechos' });
     importBtn.addEventListener('click', async () => {
@@ -453,6 +468,13 @@ function renderSidebar() {
 
     const favCount = state.snippets.filter(s => s.favorite).length;
 
+    /**
+      * Handles the nav item operation.
+     * @param {*} label Input value for label.
+     * @param {*} count Input value for count.
+     * @param {*} active Input value for active.
+     * @param {*} onClick Input value for onClick.
+     */
     const navItem = (label, count, active, onClick) => {
         const btn = el('button', { type: 'button', class: `cb-nav-item${active ? ' active' : ''}` }, [
             el('span', { text: label }),
