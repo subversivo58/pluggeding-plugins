@@ -18,6 +18,12 @@ const display = document.createElement('div');
 display.className = 'calc-display';
 display.textContent = '0';
 
+/**
+ * Handles the apply operation.
+ * @param {*} a Input value for a.
+ * @param {*} b Input value for b.
+ * @param {*} operator Input value for operator.
+ */
 function apply(a, b, operator) {
     switch (operator) {
         case '+': return a + b;
@@ -28,6 +34,10 @@ function apply(a, b, operator) {
     }
 }
 
+/**
+ * Handles the press operation.
+ * @param {*} label Input value for label.
+ */
 function press(label) {
     if (label === 'C') {
         Object.assign(state, { current: '0', left: null, operator: null, reset: false });
@@ -47,7 +57,7 @@ function press(label) {
     } else if (label === '=') {
         if (state.operator !== null && state.left !== null) {
             const result = apply(state.left, Number(state.current), state.operator);
-            state.current = Number.isFinite(result) ? String(result) : 'Erro';
+            state.current = Number.isFinite(result) ? String(result) : 'Error';
         }
         Object.assign(state, { left: null, operator: null, reset: true });
     } else if (label === '.') {
