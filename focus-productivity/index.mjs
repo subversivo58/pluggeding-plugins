@@ -19,10 +19,16 @@ function todayISO(d = new Date()) {
     return `${y}-${m}-${day}`;
 }
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/**
+ * Handles the default data operation.
+ */
 function defaultData() {
     return {
         settings: {
@@ -52,6 +58,12 @@ const state = {
     data: defaultData()
 };
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -64,6 +76,9 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the get root operation.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -74,10 +89,17 @@ function getRoot() {
     return root;
 }
 
+/**
+ * Handles the persist operation.
+ */
 async function persist() {
     await window.pluggeding.storage.set(STORAGE_KEY, state.data);
 }
 
+/**
+ * Handles the mode duration sec operation.
+ * @param {*} mode Input value for mode.
+ */
 function modeDurationSec(mode) {
     const s = state.data.settings;
     if (mode === 'short') return Math.max(1, Number(s.shortMin) || 5) * 60;
@@ -85,6 +107,10 @@ function modeDurationSec(mode) {
     return Math.max(1, Number(s.focusMin) || 25) * 60;
 }
 
+/**
+ * Handles the format m m s s operation.
+ * @param {*} sec Input value for sec.
+ */
 function formatMMSS(sec) {
     const safe = Math.max(0, Math.ceil(sec));
     const m = Math.floor(safe / 60);
@@ -92,6 +118,10 @@ function formatMMSS(sec) {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+/**
+ * Handles the format minutes pretty operation.
+ * @param {*} min Input value for min.
+ */
 function formatMinutesPretty(min) {
     const m = Math.round(min);
     if (m < 60) return `${m} min`;
@@ -100,6 +130,9 @@ function formatMinutesPretty(min) {
     return rem ? `${h}h ${rem}m` : `${h}h`;
 }
 
+/**
+ * Handles the play bell operation.
+ */
 function playBell() {
     if (!state.data.settings.soundEnabled) return;
     try {
@@ -125,6 +158,11 @@ function playBell() {
     }
 }
 
+/**
+ * Handles the notify completion operation.
+ * @param {*} title Input value for title.
+ * @param {*} body Input value for body.
+ */
 function notifyCompletion(title, body) {
     state.bannerNotice = `${title} — ${body}`;
     try {
@@ -136,6 +174,11 @@ function notifyCompletion(title, body) {
     }
 }
 
+/**
+ * Handles the select mode operation.
+ * @param {*} mode Input value for mode.
+ * @param {*} reset Input value for reset.
+ */
 function selectMode(mode, reset = true) {
     state.mode = mode;
     if (reset) {
@@ -148,6 +191,11 @@ function selectMode(mode, reset = true) {
     }
 }
 
+/**
+ * Handles the record session operation.
+ * @param {*} elapsedSec Input value for elapsedSec.
+ * @param {*} completed Input value for completed.
+ */
 async function recordSession(elapsedSec, completed) {
     const minutes = Math.max(1, Math.round(elapsedSec / 60));
     if (elapsedSec < 15 && !completed) return false;
@@ -166,6 +214,9 @@ async function recordSession(elapsedSec, completed) {
     return true;
 }
 
+/**
+ * Handles the complete current interval operation.
+ */
 async function completeCurrentInterval() {
     const completedMode = state.mode;
     const elapsed = state.totalSec;
@@ -181,17 +232,20 @@ async function completeCurrentInterval() {
         state.completedFocusCycles += 1;
         const needLong = state.completedFocusCycles % Math.max(1, Number(state.data.settings.cyclesBeforeLong) || 4) === 0;
         const nextMode = needLong ? 'long' : 'short';
-        notifyCompletion('Sessão de foco concluída!', `Hora de fazer uma ${MODE_LABELS[nextMode].toLowerCase()}.`);
+        notifyCompletion('Focus session completed!', `Time for a ${MODE_LABELS[nextMode].toLowerCase()}.`);
         if (state.data.settings.autoSwitch) selectMode(nextMode, true);
         else selectMode('focus', true);
     } else {
-        notifyCompletion(`${MODE_LABELS[completedMode]} finalizada!`, 'Pronto para iniciar um novo ciclo de foco.');
+        notifyCompletion(`${MODE_LABELS[completedMode]} finalizada!`, 'Ready to start a new focus cycle.');
         if (state.data.settings.autoSwitch) selectMode('focus', true);
         else selectMode(completedMode, true);
     }
     render();
 }
 
+/**
+ * Handles the tick timer operation.
+ */
 function tickTimer() {
     if (!state.running || state.paused || state.lastTickMs === null) return;
     const now = Date.now();
@@ -215,6 +269,9 @@ function tickTimer() {
     }
 }
 
+/**
+ * Handles the stats summary operation.
+ */
 function statsSummary() {
     const today = todayISO();
     const now = new Date();
@@ -258,6 +315,9 @@ function statsSummary() {
     };
 }
 
+/**
+ * Handles the render timer tab operation.
+ */
 function renderTimerTab() {
     const isBreak = state.mode !== 'focus';
     const modeRow = el('div', { class: 'fp-modes' }, ['focus', 'short', 'long'].map(m => {
@@ -312,7 +372,7 @@ function renderTimerTab() {
         type: 'text',
         class: 'fp-input fp-session-label',
         value: state.sessionLabel,
-        placeholder: 'No que você está trabalhando agora? (opcional)'
+        placeholder: 'What are you working on? (optional)'
     });
     labelIn.addEventListener('input', () => { state.sessionLabel = labelIn.value; });
 
@@ -321,7 +381,7 @@ function renderTimerTab() {
         const startBtn = el('button', {
             type: 'button',
             class: `fp-btn fp-btn-primary${isBreak ? ' break' : ''}`,
-            text: 'Iniciar sessão'
+            text: 'Start session'
         });
         startBtn.addEventListener('click', () => {
             state.bannerNotice = '';
@@ -335,7 +395,7 @@ function renderTimerTab() {
         const pauseBtn = el('button', {
             type: 'button',
             class: `fp-btn fp-btn-primary${isBreak ? ' break' : ''}`,
-            text: 'Pausar'
+            text: 'Pause'
         });
         pauseBtn.addEventListener('click', () => {
             tickTimer();
@@ -359,14 +419,14 @@ function renderTimerTab() {
     }
 
     if (state.running || state.startedElapsedSec > 0) {
-        const finishBtn = el('button', { type: 'button', class: 'fp-btn fp-btn-danger', text: 'Encerrar sessão' });
+        const finishBtn = el('button', { type: 'button', class: 'fp-btn fp-btn-danger', text: 'End session' });
         finishBtn.addEventListener('click', async () => {
             const elapsed = state.startedElapsedSec;
             const logged = await recordSession(elapsed, false);
             selectMode(state.mode, true);
             state.bannerNotice = logged
-                ? 'Sessão encerrada e tempo dedicado registrado no histórico.'
-                : 'Sessão encerrada (menos de 15s não foram contabilizados).';
+                ? 'Session ended and focused time added to history.'
+                : 'Session ended (sessions shorter than 15 seconds are not counted).';
             render();
         });
         controls.append(finishBtn);
@@ -375,15 +435,15 @@ function renderTimerTab() {
     const summary = statsSummary();
     const quickKpis = el('div', { class: 'fp-kpis' }, [
         el('div', { class: 'fp-kpi' }, [
-            el('div', { class: 'fp-kpi-label', text: 'Foco hoje' }),
+            el('div', { class: 'fp-kpi-label', text: 'Focus today' }),
             el('div', { class: 'fp-kpi-value', text: formatMinutesPretty(summary.todayMinutes) })
         ]),
         el('div', { class: 'fp-kpi' }, [
-            el('div', { class: 'fp-kpi-label', text: 'Sessões hoje' }),
+            el('div', { class: 'fp-kpi-label', text: 'Sessions today' }),
             el('div', { class: 'fp-kpi-value', text: String(summary.todaySessions) })
         ]),
         el('div', { class: 'fp-kpi' }, [
-            el('div', { class: 'fp-kpi-label', text: 'Foco na semana' }),
+            el('div', { class: 'fp-kpi-label', text: 'Focus this week' }),
             el('div', { class: 'fp-kpi-value', text: formatMinutesPretty(summary.weekMinutes) })
         ])
     ]);
@@ -394,6 +454,9 @@ function renderTimerTab() {
     ];
 }
 
+/**
+ * Handles the render stats tab operation.
+ */
 function renderStatsTab() {
     const summary = statsSummary();
     const maxMin = Math.max(25, ...summary.days.map(d => d.minutes));
@@ -409,7 +472,7 @@ function renderStatsTab() {
         ]);
     }));
 
-    const clearBtn = el('button', { type: 'button', class: 'fp-btn fp-btn-sm fp-btn-danger', text: 'Limpar histórico' });
+    const clearBtn = el('button', { type: 'button', class: 'fp-btn fp-btn-sm fp-btn-danger', text: 'Clear history' });
     clearBtn.disabled = state.data.history.length === 0;
     clearBtn.addEventListener('click', async () => {
         state.data.history = [];
@@ -419,10 +482,10 @@ function renderStatsTab() {
 
     const histBox = el('div', { class: 'fp-history-list' });
     if (!state.data.history.length) {
-        histBox.append(el('div', { class: 'fp-empty', text: 'Nenhuma sessão concluída ainda. Inicie um ciclo de foco!' }));
+        histBox.append(el('div', { class: 'fp-empty', text: 'No completed sessions yet. Start a focus cycle!' }));
     } else {
         for (const h of state.data.history.slice(0, 30)) {
-            const del = el('button', { type: 'button', class: 'fp-btn fp-btn-sm', text: 'Remover' });
+            const del = el('button', { type: 'button', class: 'fp-btn fp-btn-sm', text: 'Remove' });
             del.addEventListener('click', async () => {
                 state.data.history = state.data.history.filter(x => x.id !== h.id);
                 await persist();
@@ -442,25 +505,25 @@ function renderStatsTab() {
     return [
         el('div', { class: 'fp-kpis' }, [
             el('div', { class: 'fp-kpi' }, [
-                el('div', { class: 'fp-kpi-label', text: 'Tempo focado hoje' }),
+                el('div', { class: 'fp-kpi-label', text: 'Focused time today' }),
                 el('div', { class: 'fp-kpi-value', text: formatMinutesPretty(summary.todayMinutes) })
             ]),
             el('div', { class: 'fp-kpi' }, [
-                el('div', { class: 'fp-kpi-label', text: 'Tempo focado (7 dias)' }),
+                el('div', { class: 'fp-kpi-label', text: 'Focused time (7 days)' }),
                 el('div', { class: 'fp-kpi-value', text: formatMinutesPretty(summary.weekMinutes) })
             ]),
             el('div', { class: 'fp-kpi' }, [
-                el('div', { class: 'fp-kpi-label', text: 'Sessões (7 dias)' }),
+                el('div', { class: 'fp-kpi-label', text: 'Sessions (7 days)' }),
                 el('div', { class: 'fp-kpi-value', text: String(summary.weekSessions) })
             ])
         ]),
         el('section', { class: 'fp-card' }, [
-            el('strong', { text: 'Foco nos últimos 7 dias (minutos)' }),
+            el('strong', { text: 'Focus over the last 7 days (minutes)' }),
             bars
         ]),
         el('section', { class: 'fp-card' }, [
             el('div', { class: 'fp-header' }, [
-                el('strong', { text: `Histórico de sessões (${state.data.history.length})` }),
+                el('strong', { text: `Session history (${state.data.history.length})` }),
                 clearBtn
             ]),
             histBox
@@ -468,6 +531,9 @@ function renderStatsTab() {
     ];
 }
 
+/**
+ * Handles the render settings tab operation.
+ */
 function renderSettingsTab() {
     const s = state.data.settings;
     const focusIn = el('input', { type: 'number', class: 'fp-input', min: '1', max: '120', value: String(s.focusMin) });
@@ -480,7 +546,7 @@ function renderSettingsTab() {
     const autoIn = el('input', { type: 'checkbox' });
     autoIn.checked = Boolean(s.autoSwitch);
 
-    const saveBtn = el('button', { type: 'button', class: 'fp-btn fp-btn-primary', text: 'Salvar configurações' });
+    const saveBtn = el('button', { type: 'button', class: 'fp-btn fp-btn-primary', text: 'Save settings' });
     saveBtn.addEventListener('click', async () => {
         s.focusMin = Math.min(120, Math.max(1, Number(focusIn.value) || 25));
         s.shortMin = Math.min(60, Math.max(1, Number(shortIn.value) || 5));
@@ -490,7 +556,7 @@ function renderSettingsTab() {
         s.autoSwitch = autoIn.checked;
         await persist();
         if (!state.running) selectMode(state.mode, true);
-        state.bannerNotice = 'Configurações salvas com sucesso.';
+        state.bannerNotice = 'Settings saved successfully.';
         state.tab = 'timer';
         render();
     });
@@ -502,21 +568,24 @@ function renderSettingsTab() {
                 el('div', { class: 'fp-field' }, [el('label', { text: 'Foco (minutos)' }), focusIn]),
                 el('div', { class: 'fp-field' }, [el('label', { text: 'Pausa curta (minutos)' }), shortIn]),
                 el('div', { class: 'fp-field' }, [el('label', { text: 'Pausa longa (minutos)' }), longIn]),
-                el('div', { class: 'fp-field' }, [el('label', { text: 'Ciclos até pausa longa' }), cyclesIn])
+                el('div', { class: 'fp-field' }, [el('label', { text: 'Cycles before long break' }), cyclesIn])
             ]),
             el('label', { class: 'fp-check-row' }, [soundIn, el('span', { text: 'Alerta sonoro ao concluir intervalo' })]),
-            el('label', { class: 'fp-check-row' }, [autoIn, el('span', { text: 'Alternar modo automaticamente após concluir' })]),
+            el('label', { class: 'fp-check-row' }, [autoIn, el('span', { text: 'Automatically switch modes when a session ends' })]),
             el('div', {}, [saveBtn])
         ])
     ];
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const root = getRoot();
     const tabs = [
         { id: 'timer', label: 'Temporizador' },
-        { id: 'stats', label: 'Histórico & Estatísticas' },
-        { id: 'settings', label: 'Configurações' }
+        { id: 'stats', label: 'History & Statistics' },
+        { id: 'settings', label: 'Settings' }
     ].map(t => {
         const b = el('button', { type: 'button', class: `fp-tab${state.tab === t.id ? ' active' : ''}`, text: t.label });
         b.addEventListener('click', () => { state.tab = t.id; render(); });
@@ -547,6 +616,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Handles the on init operation.
+ */
 async function onInit() {
     if (initialized) return;
     initialized = true;
