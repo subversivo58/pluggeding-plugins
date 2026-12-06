@@ -8,27 +8,36 @@ const STORAGE_KEY = 'img_editor_v1';
 
 const FILTERS = [
     { id: 'none', label: 'Normal' },
-    { id: 'bw', label: 'P&B' },
-    { id: 'sepia', label: 'Sépia' },
-    { id: 'warm', label: 'Quente' },
-    { id: 'cool', label: 'Frio' },
-    { id: 'vivid', label: 'Vívido' },
+    { id: 'bw', label: 'Black and white' },
+    { id: 'sepia', label: 'Sepia' },
+    { id: 'warm', label: 'Warm' },
+    { id: 'cool', label: 'Cool' },
+    { id: 'vivid', label: 'Vivid' },
     { id: 'invert', label: 'Invertido' }
 ];
 
 const SHAPES = [
-    { id: 'rect', label: 'Retângulo' },
-    { id: 'circle', label: 'Círculo' },
-    { id: 'triangle', label: 'Triângulo' },
-    { id: 'line', label: 'Linha' }
+    { id: 'rect', label: 'Rectangle' },
+    { id: 'circle', label: 'Circle' },
+    { id: 'triangle', label: 'Triangle' },
+    { id: 'line', label: 'Line' }
 ];
 
 const FONTS = ['system-ui, sans-serif', 'Georgia, serif', 'ui-monospace, monospace', 'cursive'];
 
+/**
+ * Generates a unique identifier.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/**
+ * Creates a DOM element and applies attributes and child nodes.
+ * @param {*} tag DOM tag name.
+ * @param {*} attrs Attributes to apply to the element.
+ * @param {*} children Child nodes to append.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -41,6 +50,9 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Finds or creates the plugin root element.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -51,10 +63,16 @@ function getRoot() {
     return root;
 }
 
+/**
+ * Checks whether local storage permission is granted.
+ */
 function hasStoragePerm() {
     return Boolean(window.pluggeding?.granted?.includes('storage:local'));
 }
 
+/**
+ * Creates the default document structure.
+ */
 function defaultDoc() {
     return {
         width: 800,
@@ -64,7 +82,7 @@ function defaultDoc() {
             {
                 id: uid(),
                 type: 'shape',
-                name: 'Fundo decorativo',
+                name: 'Decorative background',
                 visible: true,
                 opacity: 1,
                 shape: 'rect',
@@ -79,10 +97,10 @@ function defaultDoc() {
             {
                 id: uid(),
                 type: 'text',
-                name: 'Texto inicial',
+                name: 'Initial text',
                 visible: true,
                 opacity: 1,
-                text: 'Importe uma imagem ou edite aqui',
+                text: 'Import an image or edit here',
                 x: 400,
                 y: 260,
                 fontSize: 32,
@@ -105,20 +123,32 @@ const state = {
     undoStack: [],
     redoStack: [],
     drag: null,
-    status: 'Pronto. Use "Importar imagem" para abrir PNG, JPEG ou WebP.',
+    status: 'Ready. Use "Import image" to open a PNG, JPEG, or WebP file.',
     statusErr: false
 };
 
+/**
+ * Creates a deep copy of the document.
+ * @param {*} doc Document data.
+ */
 function cloneDoc(doc) {
     return JSON.parse(JSON.stringify(doc));
 }
 
+/**
+ * Stores the current document state in the undo history.
+ */
 function pushUndo() {
     state.undoStack.push(cloneDoc(state.doc));
     if (state.undoStack.length > 25) state.undoStack.shift();
     state.redoStack = [];
 }
 
+/**
+ * Updates the status message.
+ * @param {*} msg Status message to display.
+ * @param {*} isErr Whether the message represents an error.
+ */
 function setStatus(msg, isErr = false) {
     state.status = msg;
     state.statusErr = isErr;
@@ -129,19 +159,26 @@ function setStatus(msg, isErr = false) {
     }
 }
 
+/**
+ * Saves the current project through the Pluggeding SDK.
+ */
 async function saveProjectToSdk() {
     if (!hasStoragePerm()) {
-        setStatus('Permissão opcional "storage:local" desativada: edição mantida apenas nesta sessão.', false);
+        setStatus('Optional permission "storage:local" is disabled: edits will remain available only during this session.', false);
         return;
     }
     try {
         await window.pluggeding.storage.set(STORAGE_KEY, { doc: state.doc });
-        setStatus('Projeto salvo localmente via SDK.');
+        setStatus('Project saved locally through the SDK.');
     } catch (err) {
-        setStatus(err?.message || 'Não foi possível salvar o projeto.', true);
+        setStatus(err?.message || 'Unable to save the project.', true);
     }
 }
 
+/**
+ * Loads an image and caches the resulting image element.
+ * @param {*} src Image source URL or data URL.
+ */
 function loadHtmlImage(src) {
     const cached = imageCache.get(src);
     if (cached?.img?.complete) return Promise.resolve(cached.img);
@@ -151,11 +188,16 @@ function loadHtmlImage(src) {
             imageCache.set(src, { img, filteredCanvas: null, sig: '' });
             resolve(img);
         };
-        img.onerror = () => reject(new Error('Falha ao carregar imagem.'));
+        img.onerror = () => reject(new Error('Failed to load image.'));
         img.src = src;
     });
 }
 
+/**
+ * Applies the selected image adjustments and returns a processed canvas.
+ * @param {*} layer Layer configuration.
+ * @param {*} img Source image element.
+ */
 function getProcessedImageCanvas(layer, img) {
     const sig = `${layer.brightness}|${layer.contrast}|${layer.saturation}|${layer.exposure}|${layer.filter}`;
     const entry = imageCache.get(layer.src) || { img, filteredCanvas: null, sig: '' };
@@ -242,6 +284,11 @@ function getProcessedImageCanvas(layer, img) {
     return off;
 }
 
+/**
+ * Draws the document layers onto the target canvas.
+ * @param {*} targetCanvas Canvas that receives the rendered document.
+ * @param {*} includeOverlay Whether to include the active editing overlay.
+ */
 async function compositeToCanvas(targetCanvas, includeOverlay = true) {
     targetCanvas.width = state.doc.width;
     targetCanvas.height = state.doc.height;
@@ -322,6 +369,10 @@ async function compositeToCanvas(targetCanvas, includeOverlay = true) {
     }
 }
 
+/**
+ * Normalizes a rectangle so its dimensions are positive.
+ * @param {*} r Rectangle or range data.
+ */
 function normalizeRect(r) {
     const x = r.w < 0 ? r.x + r.w : r.x;
     const y = r.h < 0 ? r.y + r.h : r.y;
@@ -334,6 +385,9 @@ function normalizeRect(r) {
 }
 
 let repaintPending = false;
+/**
+ * Schedules a canvas redraw.
+ */
 function scheduleCanvasPaint() {
     if (repaintPending) return;
     repaintPending = true;
@@ -347,6 +401,9 @@ function scheduleCanvasPaint() {
     });
 }
 
+/**
+ * Applies the current crop selection to the document.
+ */
 function applyCrop() {
     const r = normalizeRect(state.cropRect);
     const nx = Math.min(r.x, state.doc.width - 10);
@@ -363,10 +420,13 @@ function applyCrop() {
         l.y -= ny;
     }
     state.cropMode = false;
-    setStatus(`Imagem recortada para ${nw}×${nh} px.`);
+    setStatus(`Image cropped to ${nw}×${nh} px.`);
     render();
 }
 
+/**
+ * Displays the canvas resize dialog.
+ */
 function openResizeModal() {
     const wIn = el('input', { type: 'number', class: 'ie-input', value: String(state.doc.width), min: '32', max: '4000' });
     const hIn = el('input', { type: 'number', class: 'ie-input', value: String(state.doc.height), min: '32', max: '4000' });
@@ -386,7 +446,7 @@ function openResizeModal() {
     });
 
     const close = () => back.remove();
-    const applyBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: 'Aplicar redimensionamento' });
+    const applyBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: 'Apply resize' });
     applyBtn.addEventListener('click', () => {
         const nw = Math.max(32, Math.min(4000, Number(wIn.value) || state.doc.width));
         const nh = Math.max(32, Math.min(4000, Number(hIn.value) || state.doc.height));
@@ -407,7 +467,7 @@ function openResizeModal() {
         render();
     });
 
-    const cancelBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Cancelar' });
+    const cancelBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'ie-modal' }, [
@@ -416,7 +476,7 @@ function openResizeModal() {
             el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Largura (px)' }), wIn]),
             el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Altura (px)' }), hIn])
         ]),
-        el('label', { class: 'ie-check-row' }, [lockIn, el('span', { text: 'Manter proporção original' })]),
+        el('label', { class: 'ie-check-row' }, [lockIn, el('span', { text: 'Keep original aspect ratio' })]),
         el('div', { class: 'ie-group' }, [applyBtn])
     ]);
     const back = el('div', { class: 'ie-modal-back' }, [modal]);
@@ -424,12 +484,15 @@ function openResizeModal() {
     document.body.append(back);
 }
 
+/**
+ * Displays the image export dialog.
+ */
 async function openExportModal() {
     const off = document.createElement('canvas');
     await compositeToCanvas(off, false);
 
     const formats = [
-        { mime: 'image/png', ext: 'png', label: 'PNG (sem perdas)' },
+        { mime: 'image/png', ext: 'png', label: 'PNG (lossless)' },
         { mime: 'image/jpeg', ext: 'jpg', label: 'JPEG' }
     ];
     const webpProbe = off.toDataURL('image/webp');
@@ -440,12 +503,12 @@ async function openExportModal() {
     let chosen = formats[0];
     let quality = 0.92;
 
-    const previewImg = el('img', { class: 'ie-preview-img', alt: 'Pré-visualização' });
+    const previewImg = el('img', { class: 'ie-preview-img', alt: 'Preview' });
     const metaInfo = el('div', { class: 'ie-slider-head' });
 
     const fmtSel = el('select', { class: 'ie-select' }, formats.map((f, i) => el('option', { value: String(i), text: f.label })));
     const qRange = el('input', { type: 'range', class: 'ie-range', min: '0.3', max: '1', step: '0.02', value: String(quality) });
-    const nameIn = el('input', { type: 'text', class: 'ie-input', value: 'imagem-editada' });
+    const nameIn = el('input', { type: 'text', class: 'ie-input', value: 'edited-image' });
 
     const refreshPreview = () => {
         const dataUrl = off.toDataURL(chosen.mime, quality);
@@ -469,16 +532,16 @@ async function openExportModal() {
     refreshPreview();
 
     const close = () => back.remove();
-    const downloadBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-export', text: 'Baixar imagem' });
+    const downloadBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-export', text: 'Download image' });
     downloadBtn.addEventListener('click', async () => {
         const dataUrl = off.toDataURL(chosen.mime, quality);
-        const baseName = (nameIn.value.trim() || 'imagem-editada').replace(/\.[a-z0-9]+$/i, '');
+        const baseName = (nameIn.value.trim() || 'edited-image').replace(/\.[a-z0-9]+$/i, '');
         try {
             await window.pluggeding.files.downloadImage(`${baseName}.${chosen.ext}`, dataUrl);
             setStatus(`Exportado como ${baseName}.${chosen.ext}`);
             close();
         } catch (err) {
-            setStatus(err?.message || 'Erro ao exportar imagem.', true);
+            setStatus(err?.message || 'Image export failed.', true);
         }
     });
 
@@ -486,11 +549,11 @@ async function openExportModal() {
     cancelBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'ie-modal' }, [
-        el('div', { class: 'ie-modal-head' }, [el('h3', { text: 'Pré-visualizar e exportar' }), cancelBtn]),
+        el('div', { class: 'ie-modal-head' }, [el('h3', { text: 'Preview and export' }), cancelBtn]),
         previewImg,
         metaInfo,
         el('div', { class: 'ie-row-2' }, [
-            el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Nome do arquivo' }), nameIn]),
+            el('div', { class: 'ie-slider-row' }, [el('span', { text: 'File name' }), nameIn]),
             el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Formato' }), fmtSel])
         ]),
         el('div', { class: 'ie-slider-row' }, [
@@ -504,6 +567,15 @@ async function openExportModal() {
     document.body.append(back);
 }
 
+/**
+ * Creates a labeled range control.
+ * @param {*} label Control label.
+ * @param {*} min Minimum allowed value.
+ * @param {*} max Maximum allowed value.
+ * @param {*} step Control step size.
+ * @param {*} value Current value.
+ * @param {*} onInput Callback invoked when the value changes.
+ */
 function sliderControl(label, min, max, step, value, onInput) {
     const valNode = el('span', { text: String(value) });
     const range = el('input', { type: 'range', class: 'ie-range', min: String(min), max: String(max), step: String(step), value: String(value) });
@@ -517,11 +589,15 @@ function sliderControl(label, min, max, step, value, onInput) {
     ]);
 }
 
+/**
+ * Builds the selected layer properties panel.
+ * @param {*} layer Layer configuration.
+ */
 function renderPropertiesPanel(layer) {
     if (!layer) {
         return el('div', { class: 'ie-sec' }, [
             el('h4', { text: 'Propriedades' }),
-            el('span', { text: 'Selecione uma camada ou adicione texto, forma ou imagem.' })
+            el('span', { text: 'Select a layer or add text, a shape, or an image.' })
         ]);
     }
 
@@ -607,6 +683,9 @@ function renderPropertiesPanel(layer) {
     return el('div', { class: 'ie-sec' }, items);
 }
 
+/**
+ * Updates the plugin interface.
+ */
 function render() {
     const root = getRoot();
     if (!state.selectedLayerId && state.doc.layers.length) {
@@ -614,7 +693,7 @@ function render() {
     }
     const selectedLayer = state.doc.layers.find(l => l.id === state.selectedLayerId) || null;
 
-    const importBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: 'Importar imagem' });
+    const importBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: 'Import image' });
     importBtn.addEventListener('click', async () => {
         try {
             const file = await window.pluggeding.files.pickImage();
@@ -626,7 +705,7 @@ function render() {
             const layer = {
                 id: uid(),
                 type: 'image',
-                name: file.name || 'Imagem',
+                name: file.name || 'Image',
                 visible: true,
                 opacity: 1,
                 src: file.dataUrl,
@@ -643,10 +722,10 @@ function render() {
             state.doc.layers = [layer];
             state.selectedLayerId = layer.id;
             state.zoom = Math.min(1, Math.max(0.3, Number((560 / Math.max(state.doc.width, state.doc.height)).toFixed(2))));
-            setStatus(`Imagem "${file.name}" carregada (${state.doc.width}×${state.doc.height} px).`);
+            setStatus(`Image "${file.name}" carregada (${state.doc.width}×${state.doc.height} px).`);
             render();
         } catch (err) {
-            setStatus(err?.message || 'Erro ao importar imagem.', true);
+            setStatus(err?.message || 'Image import failed.', true);
         }
     });
 
@@ -671,7 +750,7 @@ function render() {
     const cropBtn = el('button', {
         type: 'button',
         class: `ie-btn${state.cropMode ? ' ie-btn-active' : ''}`,
-        text: state.cropMode ? 'Cancelar recorte' : 'Recortar'
+        text: state.cropMode ? 'Cancel recorte' : 'Recortar'
     });
     cropBtn.addEventListener('click', () => {
         state.cropMode = !state.cropMode;
@@ -699,7 +778,7 @@ function render() {
     const zoomInBtn = el('button', { type: 'button', class: 'ie-btn', text: '+' });
     zoomInBtn.addEventListener('click', () => { state.zoom = Math.min(2.5, Number((state.zoom + 0.15).toFixed(2))); render(); });
 
-    const saveBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Salvar projeto' });
+    const saveBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Save project' });
     saveBtn.addEventListener('click', saveProjectToSdk);
 
     const exportBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-export', text: 'Exportar' });
@@ -714,16 +793,16 @@ function render() {
         el('div', { class: 'ie-group' }, [zoomOutBtn, zoomResetBtn, zoomInBtn, saveBtn, exportBtn])
     ]);
 
-    const addTextBtn = el('button', { type: 'button', class: 'ie-btn', text: '+ Adicionar texto' });
+    const addTextBtn = el('button', { type: 'button', class: 'ie-btn', text: '+ Add text' });
     addTextBtn.addEventListener('click', () => {
         pushUndo();
         const l = {
             id: uid(),
             type: 'text',
-            name: 'Novo texto',
+            name: 'New text',
             visible: true,
             opacity: 1,
-            text: 'Seu texto',
+            text: 'Your text',
             x: Math.round(state.doc.width / 2),
             y: Math.round(state.doc.height / 2),
             fontSize: 34,
@@ -768,11 +847,11 @@ function render() {
 
     const leftSidebar = el('aside', { class: 'ie-sidebar-left' }, [
         el('div', { class: 'ie-sec' }, [
-            el('h4', { text: 'Elementos & Texto' }),
+            el('h4', { text: 'Elements & Text' }),
             addTextBtn
         ]),
         el('div', { class: 'ie-sec' }, [
-            el('h4', { text: 'Formas geométricas' }),
+            el('h4', { text: 'Geometric shapes' }),
             el('div', { class: 'ie-filter-grid' }, shapeBtns)
         ]),
         el('div', { class: 'ie-sec' }, [
@@ -861,7 +940,7 @@ function render() {
             render();
         });
 
-        const delBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-sm ie-btn-danger', text: '✕', title: 'Excluir camada' });
+        const delBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-sm ie-btn-danger', text: '✕', title: 'Delete layer' });
         delBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             pushUndo();
@@ -901,6 +980,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Initializes the plugin after the SDK is ready.
+ */
 async function onInit() {
     if (initialized) return;
     initialized = true;
