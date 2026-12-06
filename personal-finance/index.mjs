@@ -8,28 +8,37 @@ const STORAGE_KEY = 'finance_v1';
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/**
+ * Handles the current month operation.
+ */
 function currentMonth() {
     return new Date().toISOString().slice(0, 7);
 }
 
+/**
+ * Handles the default data operation.
+ */
 function defaultData() {
     const m = currentMonth();
     return {
         categories: [
-            { id: 'cat-sal', name: 'Salário', type: 'income', color: '#01875f' },
+            { id: 'cat-sal', name: 'Salary', type: 'income', color: '#01875f' },
             { id: 'cat-freela', name: 'Renda Extra', type: 'income', color: '#26a69a' },
             { id: 'cat-moradia', name: 'Moradia', type: 'expense', color: '#1e88e5' },
-            { id: 'cat-alim', name: 'Alimentação', type: 'expense', color: '#fb8c00' },
+            { id: 'cat-alim', name: 'Food', type: 'expense', color: '#fb8c00' },
             { id: 'cat-transp', name: 'Transporte', type: 'expense', color: '#8e24aa' },
             { id: 'cat-lazer', name: 'Lazer', type: 'expense', color: '#d81b60' }
         ],
         accounts: [
             { id: 'acc-cc', name: 'Conta Corrente', kind: 'Conta', initial: 1500 },
-            { id: 'acc-card', name: 'Cartão de Crédito', kind: 'Cartão', initial: 0 },
+            { id: 'acc-card', name: 'Credit Card', kind: 'Card', initial: 0 },
             { id: 'acc-cash', name: 'Carteira', kind: 'Dinheiro', initial: 200 }
         ],
         budgets: {
@@ -38,10 +47,10 @@ function defaultData() {
             [`${m}:cat-lazer`]: 350
         },
         transactions: [
-            { id: uid(), type: 'income', description: 'Salário mensal', amount: 4200, date: `${m}-05`, categoryId: 'cat-sal', accountId: 'acc-cc' },
-            { id: uid(), type: 'expense', description: 'Aluguel e condomínio', amount: 1450, date: `${m}-06`, categoryId: 'cat-moradia', accountId: 'acc-cc' },
+            { id: uid(), type: 'income', description: 'Salary mensal', amount: 4200, date: `${m}-05`, categoryId: 'cat-sal', accountId: 'acc-cc' },
+            { id: uid(), type: 'expense', description: 'Rent and utilities', amount: 1450, date: `${m}-06`, categoryId: 'cat-moradia', accountId: 'acc-cc' },
             { id: uid(), type: 'expense', description: 'Supermercado semanal', amount: 380.5, date: `${m}-08`, categoryId: 'cat-alim', accountId: 'acc-card' },
-            { id: uid(), type: 'expense', description: 'Combustível / app', amount: 145, date: `${m}-10`, categoryId: 'cat-transp', accountId: 'acc-card' }
+            { id: uid(), type: 'expense', description: 'Fuel / ride-hailing', amount: 145, date: `${m}-10`, categoryId: 'cat-transp', accountId: 'acc-card' }
         ]
     };
 }
@@ -57,6 +66,12 @@ const state = {
     data: defaultData()
 };
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -69,18 +84,33 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the persist operation.
+ */
 async function persist() {
     await window.pluggeding.storage.set(STORAGE_KEY, state.data);
 }
 
+/**
+ * Handles the cat by id operation.
+ * @param {*} id Input value for id.
+ */
 function catById(id) {
     return state.data.categories.find(c => c.id === id) || { name: 'Outros', color: '#5f6368', type: 'expense' };
 }
 
+/**
+ * Handles the acc by id operation.
+ * @param {*} id Input value for id.
+ */
 function accById(id) {
     return state.data.accounts.find(a => a.id === id) || { name: 'Conta', kind: 'Conta', initial: 0 };
 }
 
+/**
+ * Handles the account balance operation.
+ * @param {*} acc Input value for acc.
+ */
 function accountBalance(acc) {
     let bal = Number(acc.initial) || 0;
     for (const tx of state.data.transactions) {
@@ -90,6 +120,9 @@ function accountBalance(acc) {
     return bal;
 }
 
+/**
+ * Handles the filtered transactions operation.
+ */
 function filteredTransactions() {
     const now = new Date();
     const d30 = new Date(now);
@@ -112,6 +145,10 @@ function filteredTransactions() {
         .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+/**
+ * Handles the copy text operation.
+ * @param {*} text Input value for text.
+ */
 function copyText(text) {
     let copied = false;
     const ta = document.createElement('textarea');
@@ -132,6 +169,10 @@ function copyText(text) {
     return Promise.resolve(copied);
 }
 
+/**
+ * Handles the csv cell operation.
+ * @param {*} val Input value for val.
+ */
 function csvCell(val) {
     let s = String(val ?? '');
     if (/^[=+\-@]/.test(s)) s = `'${s}`;
@@ -144,14 +185,21 @@ const modalBox = el('div', { class: 'fn-modal' });
 modalBackdrop.append(modalBox);
 document.body.append(app, modalBackdrop);
 
+/**
+ * Handles the close modal operation.
+ */
 function closeModal() {
     modalBackdrop.classList.add('hidden');
     modalBox.replaceChildren();
 }
 modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
 
+/**
+ * Handles the open tx modal operation.
+ * @param {*} existing Input value for existing.
+ */
 function openTxModal(existing = null) {
-    const title = el('h3', { text: existing ? 'Editar movimentação' : 'Nova movimentação' });
+    const title = el('h3', { text: existing ? 'Edit transaction' : 'New transaction' });
     title.style.margin = '0';
 
     const typeSel = el('select', { class: 'fn-select' }, [
@@ -160,7 +208,7 @@ function openTxModal(existing = null) {
     ]);
     typeSel.value = existing?.type || 'expense';
 
-    const descInput = el('input', { type: 'text', class: 'fn-input', value: existing?.description || '', placeholder: 'Ex: Mercado, Salário...' });
+    const descInput = el('input', { type: 'text', class: 'fn-input', value: existing?.description || '', placeholder: 'Ex: Mercado, Salary...' });
     const amountInput = el('input', { type: 'number', class: 'fn-input', step: '0.01', min: '0.01', value: existing ? String(existing.amount) : '' });
     const dateInput = el('input', { type: 'date', class: 'fn-input', value: existing?.date || new Date().toISOString().slice(0, 10) });
 
@@ -176,8 +224,8 @@ function openTxModal(existing = null) {
     const accSel = el('select', { class: 'fn-select' }, state.data.accounts.map(a => el('option', { value: a.id, text: `${a.name} (${a.kind})` })));
     if (existing) accSel.value = existing.accountId;
 
-    const saveBtn = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: existing ? 'Salvar' : 'Registrar' });
-    const cancelBtn = el('button', { type: 'button', class: 'fn-btn', text: 'Cancelar' });
+    const saveBtn = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: existing ? 'Save' : 'Registrar' });
+    const cancelBtn = el('button', { type: 'button', class: 'fn-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', closeModal);
 
     async function submit() {
@@ -216,20 +264,24 @@ function openTxModal(existing = null) {
             el('div', { class: 'fn-field' }, [el('label', { text: 'Tipo' }), typeSel]),
             el('div', { class: 'fn-field' }, [el('label', { text: 'Data' }), dateInput])
         ]),
-        el('div', { class: 'fn-field' }, [el('label', { text: 'Descrição' }), descInput]),
+        el('div', { class: 'fn-field' }, [el('label', { text: 'Description' }), descInput]),
         el('div', { class: 'fn-grid-2' }, [
-            el('div', { class: 'fn-field' }, [el('label', { text: 'Valor (R$)' }), amountInput]),
+            el('div', { class: 'fn-field' }, [el('label', { text: 'Amount (R$)' }), amountInput]),
             el('div', { class: 'fn-field' }, [el('label', { text: 'Categoria' }), catSel])
         ]),
-        el('div', { class: 'fn-field' }, [el('label', { text: 'Conta / Cartão' }), accSel]),
+        el('div', { class: 'fn-field' }, [el('label', { text: 'Conta / Card' }), accSel]),
         footer
     );
     modalBackdrop.classList.remove('hidden');
     descInput.focus();
 }
 
+/**
+ * Handles the open export modal operation.
+ * @param {*} rows Input value for rows.
+ */
 function openExportModal(rows) {
-    const header = ['Data', 'Tipo', 'Descrição', 'Categoria', 'Conta', 'Valor'].map(csvCell).join(',');
+    const header = ['Data', 'Tipo', 'Description', 'Categoria', 'Conta', 'Amount'].map(csvCell).join(',');
     const lines = rows.map(tx => [
         tx.date,
         tx.type === 'income' ? 'Receita' : 'Despesa',
@@ -240,17 +292,17 @@ function openExportModal(rows) {
     ].map(csvCell).join(','));
     const csv = [header, ...lines].join('\n');
 
-    const title = el('h3', { text: `Exportar CSV (${rows.length} movimentações)` });
+    const title = el('h3', { text: `Export CSV (${rows.length} transactions)` });
     title.style.margin = '0';
     const area = el('textarea', { class: 'fn-textarea', rows: '9', readonly: 'true' });
     area.value = csv;
     const status = el('span', { class: 'fn-kpi-label', text: '' });
-    const copyBtn = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: 'Copiar CSV' });
+    const copyBtn = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: 'Copy CSV' });
     const closeBtn = el('button', { type: 'button', class: 'fn-btn', text: 'Fechar' });
     closeBtn.addEventListener('click', closeModal);
     copyBtn.addEventListener('click', async () => {
         const ok = await copyText(csv);
-        status.textContent = ok ? 'CSV copiado para a área de transferência!' : 'Selecione o texto acima para copiar.';
+        status.textContent = ok ? 'CSV copied to clipboard!' : 'Select the text above to copy.';
     });
 
     const footer = el('div', { class: 'fn-actions' }, [closeBtn, copyBtn]);
@@ -260,6 +312,10 @@ function openExportModal(rows) {
     modalBackdrop.classList.remove('hidden');
 }
 
+/**
+ * Handles the draw monthly chart operation.
+ * @param {*} canvas Input value for canvas.
+ */
 function drawMonthlyChart(canvas) {
     const months = [];
     const base = new Date(`${state.month}-01T00:00:00`);
@@ -317,6 +373,11 @@ function drawMonthlyChart(canvas) {
     });
 }
 
+/**
+ * Handles the draw category chart operation.
+ * @param {*} canvas Input value for canvas.
+ * @param {*} txs Input value for txs.
+ */
 function drawCategoryChart(canvas, txs) {
     const expMap = new Map();
     for (const tx of txs) {
@@ -339,7 +400,7 @@ function drawCategoryChart(canvas, txs) {
         ctx.fillStyle = '#5f6368';
         ctx.font = '13px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Sem despesas no período.', w / 2, h / 2);
+        ctx.fillText('No expenses for this period.', w / 2, h / 2);
         return entries;
     }
 
@@ -381,6 +442,10 @@ function drawCategoryChart(canvas, txs) {
     return entries;
 }
 
+/**
+ * Handles the render overview operation.
+ * @param {*} txs Input value for txs.
+ */
 function renderOverview(txs) {
     const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
@@ -397,7 +462,7 @@ function renderOverview(txs) {
             el('div', { class: 'fn-kpi-val fn-neg', text: brl.format(expense) })
         ]),
         el('div', { class: 'fn-kpi' }, [
-            el('div', { class: 'fn-kpi-label', text: 'Saldo do período' }),
+            el('div', { class: 'fn-kpi-label', text: 'Period balance' }),
             el('div', { class: `fn-kpi-val ${net >= 0 ? 'fn-pos' : 'fn-neg'}`, text: brl.format(net) })
         ]),
         el('div', { class: 'fn-kpi' }, [
@@ -423,10 +488,10 @@ function renderOverview(txs) {
     ]);
 
     const periodSel = el('select', { class: 'fn-select' }, [
-        el('option', { value: 'month', text: 'Mês selecionado' }),
-        el('option', { value: '30d', text: 'Últimos 30 dias' }),
+        el('option', { value: 'month', text: 'Selected month' }),
+        el('option', { value: '30d', text: 'Last 30 days' }),
         el('option', { value: 'year', text: 'Ano selecionado' }),
-        el('option', { value: 'all', text: 'Todo o período' })
+        el('option', { value: 'all', text: 'All time' })
     ]);
     periodSel.value = state.period;
     periodSel.addEventListener('change', () => { state.period = periodSel.value; render(); });
@@ -456,7 +521,7 @@ function renderOverview(txs) {
     accSel.value = state.filterAccount;
     accSel.addEventListener('change', () => { state.filterAccount = accSel.value; render(); });
 
-    const searchInput = el('input', { type: 'search', class: 'fn-input', value: state.search, placeholder: 'Buscar descrição...' });
+    const searchInput = el('input', { type: 'search', class: 'fn-input', value: state.search, placeholder: 'Search description...' });
     searchInput.addEventListener('input', () => { state.search = searchInput.value; renderTxTableOnly(); });
 
     const txTableSlot = el('div', { class: 'fn-tx-list' });
@@ -464,16 +529,16 @@ function renderOverview(txs) {
         const list = filteredTransactions();
         const head = el('div', { class: 'fn-tx-row fn-tx-head' }, [
             el('span', { text: 'Data' }),
-            el('span', { text: 'Descrição' }),
+            el('span', { text: 'Description' }),
             el('span', { text: 'Categoria' }),
             el('span', { text: 'Conta' }),
-            el('span', { text: 'Valor' }),
-            el('span', { text: 'Ações' })
+            el('span', { text: 'Amount' }),
+            el('span', { text: 'Actions' })
         ]);
         const rows = list.map(tx => {
             const cat = catById(tx.categoryId);
             const acc = accById(tx.accountId);
-            const edit = el('button', { type: 'button', class: 'fn-btn fn-btn-sm', text: 'Editar' });
+            const edit = el('button', { type: 'button', class: 'fn-btn fn-btn-sm', text: 'Edit' });
             edit.addEventListener('click', () => openTxModal(tx));
             const del = el('button', { type: 'button', class: 'fn-btn fn-btn-danger fn-btn-sm', text: '×' });
             del.addEventListener('click', async () => {
@@ -495,13 +560,13 @@ function renderOverview(txs) {
         });
         txTableSlot.replaceChildren(
             head,
-            ...(rows.length ? rows : [el('div', { class: 'fn-empty', text: 'Nenhuma movimentação encontrada.' })])
+            ...(rows.length ? rows : [el('div', { class: 'fn-empty', text: 'No transactions found.' })])
         );
     }
     renderTxTableOnly();
 
     const listCard = el('section', { class: 'fn-card' }, [
-        el('h3', { text: `Movimentações (${txs.length})` }),
+        el('h3', { text: `Transactions (${txs.length})` }),
         el('div', { class: 'fn-filters' }, [periodSel, monthInput, typeSel, catSel, accSel, searchInput]),
         txTableSlot
     ]);
@@ -510,6 +575,9 @@ function renderOverview(txs) {
     return [kpis, charts, listCard];
 }
 
+/**
+ * Handles the render budgets operation.
+ */
 function renderBudgets() {
     const monthInput = el('input', { type: 'month', class: 'fn-input', value: state.month });
     monthInput.addEventListener('change', () => { if (monthInput.value) { state.month = monthInput.value; render(); } });
@@ -555,24 +623,27 @@ function renderBudgets() {
     });
 
     const top = el('div', { class: 'fn-topbar' }, [
-        el('h3', { text: 'Orçamentos mensais por categoria' }),
+        el('h3', { text: 'Monthly budgets by category' }),
         monthInput
     ]);
     return [el('section', { class: 'fn-card' }, [top, ...rows])];
 }
 
+/**
+ * Handles the render manage operation.
+ */
 function renderManage() {
     // Accounts & Cards
-    const accName = el('input', { type: 'text', class: 'fn-input', placeholder: 'Nome da conta ou cartão...' });
+    const accName = el('input', { type: 'text', class: 'fn-input', placeholder: 'Account or card name...' });
     const accKind = el('select', { class: 'fn-select' }, [
         el('option', { value: 'Conta', text: 'Conta' }),
-        el('option', { value: 'Cartão', text: 'Cartão' }),
+        el('option', { value: 'Card', text: 'Card' }),
         el('option', { value: 'Dinheiro', text: 'Dinheiro' }),
-        el('option', { value: 'Poupança', text: 'Poupança' })
+        el('option', { value: 'Savings', text: 'Savings' })
     ]);
     const accInit = el('input', { type: 'number', class: 'fn-input', step: '0.01', value: '0', placeholder: 'Saldo inicial' });
     accInit.style.width = '120px';
-    const accAdd = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: 'Adicionar' });
+    const accAdd = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: 'Add' });
     accAdd.addEventListener('click', async () => {
         const name = accName.value.trim();
         if (!name) return;
@@ -583,7 +654,7 @@ function renderManage() {
 
     const accList = state.data.accounts.map(a => {
         const bal = accountBalance(a);
-        const del = el('button', { type: 'button', class: 'fn-btn fn-btn-danger fn-btn-sm', text: 'Remover' });
+        const del = el('button', { type: 'button', class: 'fn-btn fn-btn-danger fn-btn-sm', text: 'Remove' });
         del.disabled = state.data.accounts.length <= 1;
         del.addEventListener('click', async () => {
             state.data.accounts = state.data.accounts.filter(x => x.id !== a.id);
@@ -608,7 +679,7 @@ function renderManage() {
     const catColor = el('input', { type: 'color', class: 'fn-input', value: '#0288d1' });
     catColor.style.padding = '2px';
     catColor.style.width = '44px';
-    const catAdd = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: 'Adicionar' });
+    const catAdd = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: 'Add' });
     catAdd.addEventListener('click', async () => {
         const name = catName.value.trim();
         if (!name) return;
@@ -620,7 +691,7 @@ function renderManage() {
     const catList = state.data.categories.map(c => {
         const dot = el('span', { class: 'fn-dot' });
         dot.style.backgroundColor = c.color;
-        const del = el('button', { type: 'button', class: 'fn-btn fn-btn-danger fn-btn-sm', text: 'Remover' });
+        const del = el('button', { type: 'button', class: 'fn-btn fn-btn-danger fn-btn-sm', text: 'Remove' });
         del.disabled = state.data.categories.length <= 2;
         del.addEventListener('click', async () => {
             state.data.categories = state.data.categories.filter(x => x.id !== c.id);
@@ -635,7 +706,7 @@ function renderManage() {
 
     return [el('div', { class: 'fn-grid-2' }, [
         el('section', { class: 'fn-card' }, [
-            el('h3', { text: 'Contas e cartões' }),
+            el('h3', { text: 'Accounts and cards' }),
             el('div', { class: 'fn-filters' }, [accName, accKind, accInit, accAdd]),
             el('div', { class: 'fn-legend' }, accList)
         ]),
@@ -647,12 +718,15 @@ function renderManage() {
     ])];
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const txs = filteredTransactions();
 
     const tabs = [
-        ['overview', 'Visão Geral & Relatórios'],
-        ['budgets', 'Orçamentos'],
+        ['overview', 'Overview & Reports'],
+        ['budgets', 'Budgets'],
         ['manage', 'Contas & Categorias']
     ].map(([id, label]) => {
         const b = el('button', { type: 'button', class: `fn-tab ${state.tab === id ? 'active' : ''}`.trim(), text: label });
@@ -660,7 +734,7 @@ function render() {
         return b;
     });
 
-    const addBtn = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: '+ Movimentação' });
+    const addBtn = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: '+ Transaction' });
     addBtn.addEventListener('click', () => openTxModal(null));
 
     const csvBtn = el('button', { type: 'button', class: 'fn-btn', text: 'Exportar CSV' });
@@ -679,6 +753,9 @@ function render() {
     app.replaceChildren(topbar, ...body);
 }
 
+/**
+ * Handles the on init operation.
+ */
 async function onInit() {
     try {
         const saved = await window.pluggeding.storage.get(STORAGE_KEY);
