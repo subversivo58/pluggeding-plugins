@@ -81,7 +81,7 @@ const totalLine = document.createElement('div');
 totalLine.className = 'pg-line';
 summary.append(perLabel, perVal, tipLine, totalLine);
 
-const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const brl = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' });
 
 /**
  * Updates the plugin interface.
