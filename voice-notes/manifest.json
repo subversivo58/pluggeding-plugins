@@ -15,8 +15,8 @@
     "icon": "icon.webp",
     "banner": "banner.webp",
     "categories": [
-        "produtividade",
-        "ferramentas"
+        "productivity",
+        "tools"
     ],
     "display": "panel",
     "panelSize": 50,
