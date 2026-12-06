@@ -357,7 +357,7 @@ function renderSidebar() {
         const isActive = p.id === activeProject()?.id;
         const textWrap = el('div', {}, [
             el('div', { class: 'gp-project-name', text: p.name }),
-            el('div', { class: 'gp-project-meta', text: `${done}/${total} tarefas · ${pct}%` })
+            el('div', { class: 'gp-project-meta', text: `${done}/${total} tasks · ${pct}%` })
         ]);
         textWrap.style.minWidth = '0';
         textWrap.style.flex = '1';
@@ -400,7 +400,7 @@ function buildTaskCard(project, task) {
         cb.checked = Boolean(sub.done);
         cb.addEventListener('change', async () => {
             sub.done = cb.checked;
-            logActivity(project, `Subtarefa "${sub.text}" ${sub.done ? 'concluída' : 'reaberta'}.`);
+            logActivity(project, `Subtarefa "${sub.text}" ${sub.done ? 'done' : 'reaberta'}.`);
             await persist();
             render();
         });
@@ -648,7 +648,7 @@ function renderMain() {
     if (state.showActivity) {
         const logs = (project.activity || []).map(item => el('li', { class: 'gp-activity-item' }, [
             el('span', { text: item.text }),
-            el('span', { text: new Date(item.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) })
+            el('span', { text: new Date(item.at).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' }) })
         ]));
         parts.push(el('section', { class: 'gp-activity-card' }, [
             el('strong', { text: `History de atividades (${logs.length})` }),
