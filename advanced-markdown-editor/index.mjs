@@ -111,7 +111,7 @@ async function persistNow() {
             activeId: state.activeId,
             splitPct: state.splitPct
         });
-        state.saveStatus = `Saved automaticamente (${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`;
+        state.saveStatus = `Saved automaticamente (${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })})`;
     } catch {
         state.saveStatus = 'Unable to save';
     }
@@ -234,7 +234,7 @@ function renderMarkdownToDom(container, mdText) {
             }
             if (i < lines.length) i++;
             const codeEl = el('code', { text: buf.join('\n') });
-            if (lang) codeEl.setAttribute('data-lang', lang);
+            if (lang) codeEl.setAttribute('date-lang', lang);
             frag.append(el('pre', {}, [codeEl]));
             continue;
         }
@@ -488,14 +488,14 @@ function render() {
             state.docs.unshift(nd);
             state.activeId = nd.id;
             await persistNow();
-            setNotice(`Arquivo "${nd.title}" aberto no editor.`, false);
+            setNotice(`File "${nd.title}" aberto no editor.`, false);
         } catch (err) {
             setNotice(err?.message || 'Unable to open the file.', true);
         }
     });
 
-    const exportMdBtn = el('button', { type: 'button', class: 'md-btn md-btn-primary', text: 'Exportar .md' });
-    const exportTxtBtn = el('button', { type: 'button', class: 'md-btn', text: 'Exportar .txt' });
+    const exportMdBtn = el('button', { type: 'button', class: 'md-btn md-btn-primary', text: 'Export .md' });
+    const exportTxtBtn = el('button', { type: 'button', class: 'md-btn', text: 'Export .txt' });
 
     const handleDownload = async (ext, mime) => {
         if (!window.pluggeding?.granted?.includes('files:download')) {
@@ -547,7 +547,7 @@ function render() {
         ['Code', () => insertSnippet('\n```\n', '\n```\n', 'código')],
         ['Tabela', () => insertSnippet('\n| Coluna 1 | Coluna 2 |\n| :--- | :--- |\n| Dado 1 | Dado 2 |\n', '', '')],
         ['Link', () => insertSnippet('[', '](https://exemplo.com)', 'text do link')],
-        ['Imagem', () => insertSnippet('![', '](https://exemplo.com/imagem.png)', 'descrição')]
+        ['Image', () => insertSnippet('![', '](https://exemplo.com/image.png)', 'description')]
     ].map(([label, fn]) => {
         const b = el('button', { type: 'button', class: 'md-btn md-btn-sm', text: label });
         b.addEventListener('click', fn);
