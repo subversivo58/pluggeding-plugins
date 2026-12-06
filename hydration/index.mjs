@@ -56,7 +56,7 @@ for (const ml of [200, 350, 500]) {
     btn.textContent = `+${ml} ml`;
     btn.addEventListener('click', () => {
         state.total += ml;
-        state.log.unshift({ ml, time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
+        state.log.unshift({ ml, time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) });
         render();
     });
     actions.append(btn);
