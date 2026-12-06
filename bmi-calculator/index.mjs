@@ -7,6 +7,14 @@
 const root = document.createElement('div');
 root.className = 'pg-app';
 
+/**
+ * Creates a labeled form field.
+ * @param {*} labelText Field label.
+ * @param {*} defaultVal Initial field value.
+ * @param {*} min Minimum allowed value.
+ * @param {*} max Maximum allowed value.
+ * @param {*} step Control step size.
+ */
 function field(labelText, defaultVal, min, max, step) {
     const wrap = document.createElement('div');
     wrap.className = 'pg-field';
@@ -47,6 +55,10 @@ const segs = ['pg-seg-under', 'pg-seg-normal', 'pg-seg-over', 'pg-seg-obese'].ma
 
 result.append(valEl, statusEl, scale, idealEl);
 
+/**
+ * Classifies the supplied body mass index.
+ * @param {*} bmi Body mass index value.
+ */
 function classify(bmi) {
     if (bmi < 18.5) return { label: 'Abaixo do peso', index: 0, color: '#0288d1' };
     if (bmi < 25) return { label: 'Peso normal', index: 1, color: '#01875f' };
@@ -54,12 +66,15 @@ function classify(bmi) {
     return { label: 'Obesidade', index: 3, color: '#d32f2f' };
 }
 
+/**
+ * Recalculates values and refreshes the interface.
+ */
 function update() {
     const w = Number(weight.input.value);
     const hCm = Number(height.input.value);
     if (!Number.isFinite(w) || !Number.isFinite(hCm) || w <= 0 || hCm <= 0) {
         valEl.textContent = '--';
-        statusEl.textContent = 'Informe peso e altura válidos';
+        statusEl.textContent = 'Enter a valid weight and height.';
         idealEl.textContent = '';
         segs.forEach(s => s.classList.remove('active'));
         return;
@@ -72,7 +87,7 @@ function update() {
     valEl.textContent = bmi.toFixed(1);
     valEl.style.color = info.color;
     statusEl.textContent = info.label;
-    idealEl.textContent = `Faixa ideal para ${hCm} cm: ${minW} kg – ${maxW} kg`;
+    idealEl.textContent = `Healthy weight range for ${hCm} cm: ${minW} kg – ${maxW} kg`;
     segs.forEach((s, i) => s.classList.toggle('active', i === info.index));
 }
 
