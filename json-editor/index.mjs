@@ -105,11 +105,20 @@ function lineColFromIndex(text, index) {
 function findJsonSyntaxIndexFallback(text) {
     let i = 0;
     const n = text.length;
+    /**
+      * Handles the skip ws operation.
+     */
     const skipWs = () => {
         while (i < n && /\s/.test(text[i])) i++;
     };
+    /**
+      * Handles the fail operation.
+     */
     const fail = () => i;
 
+    /**
+      * Handles the parse value operation.
+     */
     const parseValue = () => {
         skipWs();
         if (i >= n) return false;
@@ -124,6 +133,10 @@ function findJsonSyntaxIndexFallback(text) {
         return false;
     };
 
+    /**
+      * Handles the match literal operation.
+     * @param {*} lit Input value for lit.
+     */
     const matchLiteral = (lit) => {
         for (let k = 0; k < lit.length; k++) {
             if (text[i] !== lit[k]) return false;
@@ -132,6 +145,9 @@ function findJsonSyntaxIndexFallback(text) {
         return true;
     };
 
+    /**
+      * Handles the parse string operation.
+     */
     const parseString = () => {
         if (text[i] !== '"') return false;
         i++;
@@ -158,6 +174,9 @@ function findJsonSyntaxIndexFallback(text) {
         return false;
     };
 
+    /**
+      * Handles the parse number operation.
+     */
     const parseNumber = () => {
         if (text[i] === '-') i++;
         if (i >= n) return false;
@@ -182,6 +201,9 @@ function findJsonSyntaxIndexFallback(text) {
         return true;
     };
 
+    /**
+      * Handles the parse array operation.
+     */
     const parseArray = () => {
         i++;
         skipWs();
@@ -196,6 +218,9 @@ function findJsonSyntaxIndexFallback(text) {
         return false;
     };
 
+    /**
+      * Handles the parse object operation.
+     */
     const parseObject = () => {
         i++;
         skipWs();
@@ -377,6 +402,9 @@ function showFlash(msg) {
 function openExportModal(title, content) {
     const ta = el('textarea', { class: 'je-plain-textarea', readonly: '' });
     ta.value = content;
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
     const copyBtn = el('button', { type: 'button', class: 'je-btn je-btn-primary', text: 'Copy JSON' });
     copyBtn.addEventListener('click', () => {
@@ -402,6 +430,9 @@ function openExportModal(title, content) {
  */
 function openSaveModal() {
     const nameIn = el('input', { type: 'text', class: 'je-input', value: state.docName || 'documento.json', placeholder: 'Nome do documento' });
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
 
     const saveBtn = el('button', { type: 'button', class: 'je-btn je-btn-primary', text: 'Save no histórico' });
@@ -565,6 +596,9 @@ function renderEditorTab(rootContainer) {
     });
     const treeBody = el('div', { class: 'je-tree-body' });
 
+    /**
+      * Handles the sync scroll operation.
+     */
     const syncScroll = () => {
         pre.scrollTop = textarea.scrollTop;
         pre.scrollLeft = textarea.scrollLeft;
@@ -678,6 +712,9 @@ function renderCompareTab(rootContainer) {
     const diffList = el('div', { class: 'je-diff-list' });
     const summaryText = el('span', { class: 'je-t-meta' });
 
+    /**
+      * Handles the draw diff operation.
+     */
     const drawDiff = () => {
         const va = validateJson(state.text);
         const vb = validateJson(state.compareText);
