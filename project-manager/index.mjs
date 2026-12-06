@@ -9,19 +9,25 @@ const STORAGE_KEY = 'projects_v1';
 const STATUSES = [
     { id: 'todo', label: 'A fazer' },
     { id: 'doing', label: 'Em progresso' },
-    { id: 'done', label: 'Concluído' }
+    { id: 'done', label: 'Done' }
 ];
 
 const PRIORITIES = {
     high: { label: 'Alta', cls: 'gp-prio-high' },
-    medium: { label: 'Média', cls: 'gp-prio-medium' },
+    medium: { label: 'Medium', cls: 'gp-prio-medium' },
     low: { label: 'Baixa', cls: 'gp-prio-low' }
 };
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/**
+ * Handles the default projects operation.
+ */
 function defaultProjects() {
     const today = new Date();
     const plusDays = n => {
@@ -31,8 +37,8 @@ function defaultProjects() {
     };
     return [{
         id: uid(),
-        name: 'Lançamento Portal Web',
-        description: 'Planejamento inicial, revisão de interface e publicação.',
+        name: 'Web Portal Launch',
+        description: 'Initial planning, interface review, and release.',
         deadline: plusDays(14),
         tasks: [
             {
@@ -49,19 +55,19 @@ function defaultProjects() {
             },
             {
                 id: uid(),
-                title: 'Implementar módulos centrais',
+                title: 'Implement core modules',
                 status: 'doing',
                 priority: 'high',
                 dueDate: plusDays(4),
                 tags: ['dev', 'core'],
                 subtasks: [
-                    { id: uid(), text: 'Integração com SDK', done: true },
+                    { id: uid(), text: 'SDK integration', done: true },
                     { id: uid(), text: 'Testes de persistência', done: false }
                 ]
             },
             {
                 id: uid(),
-                title: 'Revisar documentação final',
+                title: 'Review final documentation',
                 status: 'todo',
                 priority: 'medium',
                 dueDate: plusDays(9),
@@ -70,7 +76,7 @@ function defaultProjects() {
             }
         ],
         activity: [
-            { at: Date.now() - 3600000, text: 'Projeto criado com tarefas iniciais.' }
+            { at: Date.now() - 3600000, text: 'Project created with initial tasks.' }
         ]
     }];
 }
@@ -87,6 +93,12 @@ const state = {
     dragTaskId: null
 };
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -99,10 +111,18 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the active project operation.
+ */
 function activeProject() {
     return state.projects.find(p => p.id === state.activeId) || state.projects[0] || null;
 }
 
+/**
+ * Handles the log activity operation.
+ * @param {*} project Input value for project.
+ * @param {*} message Input value for message.
+ */
 function logActivity(project, message) {
     if (!project) return;
     if (!Array.isArray(project.activity)) project.activity = [];
@@ -110,6 +130,9 @@ function logActivity(project, message) {
     if (project.activity.length > 50) project.activity.length = 50;
 }
 
+/**
+ * Handles the persist operation.
+ */
 async function persist() {
     await window.pluggeding.storage.set(STORAGE_KEY, {
         activeId: state.activeId,
@@ -117,11 +140,19 @@ async function persist() {
     });
 }
 
+/**
+ * Handles the is overdue operation.
+ * @param {*} task Input value for task.
+ */
 function isOverdue(task) {
     if (!task.dueDate || task.status === 'done') return false;
     return task.dueDate < new Date().toISOString().slice(0, 10);
 }
 
+/**
+ * Handles the project stats operation.
+ * @param {*} project Input value for project.
+ */
 function projectStats(project) {
     const tasks = project?.tasks || [];
     const total = tasks.length;
@@ -130,6 +161,10 @@ function projectStats(project) {
     return { total, done, pct };
 }
 
+/**
+ * Handles the filtered tasks operation.
+ * @param {*} project Input value for project.
+ */
 function filteredTasks(project) {
     const q = state.search.trim().toLowerCase();
     return (project?.tasks || []).filter(t => {
@@ -154,6 +189,9 @@ modalBackdrop.append(modalBox);
 shell.append(sidebar, main);
 document.body.append(shell, modalBackdrop);
 
+/**
+ * Handles the close modal operation.
+ */
 function closeModal() {
     modalBackdrop.classList.add('hidden');
     modalBox.replaceChildren();
@@ -162,16 +200,20 @@ modalBackdrop.addEventListener('click', e => {
     if (e.target === modalBackdrop) closeModal();
 });
 
+/**
+ * Handles the open project modal operation.
+ * @param {*} existing Input value for existing.
+ */
 function openProjectModal(existing = null) {
-    const title = el('h3', { text: existing ? 'Editar projeto' : 'Novo projeto' });
+    const title = el('h3', { text: existing ? 'Edit project' : 'New project' });
     title.style.margin = '0';
     const nameInput = el('input', { type: 'text', class: 'gp-input', value: existing?.name || '', placeholder: 'Ex: Redesign do site' });
     const descInput = el('textarea', { class: 'gp-textarea', rows: '2', placeholder: 'Objetivo do projeto...' });
     descInput.value = existing?.description || '';
     const deadlineInput = el('input', { type: 'date', class: 'gp-input', value: existing?.deadline || '' });
 
-    const saveBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-primary', text: existing ? 'Salvar' : 'Criar projeto' });
-    const cancelBtn = el('button', { type: 'button', class: 'gp-btn', text: 'Cancelar' });
+    const saveBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-primary', text: existing ? 'Save' : 'Criar projeto' });
+    const cancelBtn = el('button', { type: 'button', class: 'gp-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', closeModal);
 
     async function submit() {
@@ -208,7 +250,7 @@ function openProjectModal(existing = null) {
     modalBox.replaceChildren(
         title,
         el('div', { class: 'gp-field' }, [el('label', { text: 'Nome do projeto' }), nameInput]),
-        el('div', { class: 'gp-field' }, [el('label', { text: 'Descrição' }), descInput]),
+        el('div', { class: 'gp-field' }, [el('label', { text: 'Description' }), descInput]),
         el('div', { class: 'gp-field' }, [el('label', { text: 'Prazo final' }), deadlineInput]),
         footerRow
     );
@@ -216,10 +258,16 @@ function openProjectModal(existing = null) {
     nameInput.focus();
 }
 
+/**
+ * Handles the open task modal operation.
+ * @param {*} project Input value for project.
+ * @param {*} existing Input value for existing.
+ * @param {*} defaultStatus Input value for defaultStatus.
+ */
 function openTaskModal(project, existing = null, defaultStatus = 'todo') {
-    const title = el('h3', { text: existing ? 'Editar tarefa' : 'Nova tarefa' });
+    const title = el('h3', { text: existing ? 'Edit task' : 'New task' });
     title.style.margin = '0';
-    const nameInput = el('input', { type: 'text', class: 'gp-input', value: existing?.title || '', placeholder: 'Título da tarefa...' });
+    const nameInput = el('input', { type: 'text', class: 'gp-input', value: existing?.title || '', placeholder: 'Task title...' });
 
     const prioSelect = el('select', { class: 'gp-select' }, Object.entries(PRIORITIES).map(([k, v]) => {
         const opt = el('option', { value: k, text: v.label });
@@ -236,8 +284,8 @@ function openTaskModal(project, existing = null, defaultStatus = 'todo') {
     const dueInput = el('input', { type: 'date', class: 'gp-input', value: existing?.dueDate || '' });
     const tagsInput = el('input', { type: 'text', class: 'gp-input', value: (existing?.tags || []).join(', '), placeholder: 'Ex: ui, backend, urgente' });
 
-    const saveBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-primary', text: existing ? 'Salvar alterações' : 'Adicionar tarefa' });
-    const cancelBtn = el('button', { type: 'button', class: 'gp-btn', text: 'Cancelar' });
+    const saveBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-primary', text: existing ? 'Save alterações' : 'Add task' });
+    const cancelBtn = el('button', { type: 'button', class: 'gp-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', closeModal);
 
     async function submit() {
@@ -255,7 +303,7 @@ function openTaskModal(project, existing = null, defaultStatus = 'todo') {
                 const stLabel = STATUSES.find(s => s.id === existing.status)?.label || existing.status;
                 logActivity(project, `"${text}" movida para ${stLabel}.`);
             } else {
-                logActivity(project, `Tarefa "${text}" atualizada.`);
+                logActivity(project, `Task "${text}" updated.`);
             }
         } else {
             project.tasks.unshift({
@@ -267,7 +315,7 @@ function openTaskModal(project, existing = null, defaultStatus = 'todo') {
                 tags,
                 subtasks: []
             });
-            logActivity(project, `Tarefa "${text}" adicionada.`);
+            logActivity(project, `Task "${text}" added.`);
         }
         await persist();
         closeModal();
@@ -282,14 +330,14 @@ function openTaskModal(project, existing = null, defaultStatus = 'todo') {
 
     modalBox.replaceChildren(
         title,
-        el('div', { class: 'gp-field' }, [el('label', { text: 'Título' }), nameInput]),
+        el('div', { class: 'gp-field' }, [el('label', { text: 'Title' }), nameInput]),
         el('div', { class: 'gp-row-2' }, [
             el('div', { class: 'gp-field' }, [el('label', { text: 'Prioridade' }), prioSelect]),
             el('div', { class: 'gp-field' }, [el('label', { text: 'Status' }), statusSelect])
         ]),
         el('div', { class: 'gp-row-2' }, [
             el('div', { class: 'gp-field' }, [el('label', { text: 'Prazo' }), dueInput]),
-            el('div', { class: 'gp-field' }, [el('label', { text: 'Etiquetas (vírgula)' }), tagsInput])
+            el('div', { class: 'gp-field' }, [el('label', { text: 'Tags (comma-separated)' }), tagsInput])
         ]),
         footerRow
     );
@@ -297,6 +345,9 @@ function openTaskModal(project, existing = null, defaultStatus = 'todo') {
     nameInput.focus();
 }
 
+/**
+ * Handles the render sidebar operation.
+ */
 function renderSidebar() {
     const newBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-primary gp-btn-sm', text: '+ Projeto' });
     newBtn.addEventListener('click', () => openProjectModal(null));
@@ -322,10 +373,15 @@ function renderSidebar() {
 
     sidebar.replaceChildren(
         el('div', { class: 'gp-brand' }, [el('h1', { text: 'Projetos' }), newBtn]),
-        el('ul', { class: 'gp-project-list' }, items.length ? items : [el('li', { class: 'gp-empty', text: 'Nenhum projeto.' })])
+        el('ul', { class: 'gp-project-list' }, items.length ? items : [el('li', { class: 'gp-empty', text: 'No projects.' })])
     );
 }
 
+/**
+ * Handles the build task card operation.
+ * @param {*} project Input value for project.
+ * @param {*} task Input value for task.
+ */
 function buildTaskCard(project, task) {
     const prio = PRIORITIES[task.priority] || PRIORITIES.medium;
     const subTotal = (task.subtasks || []).length;
@@ -348,7 +404,7 @@ function buildTaskCard(project, task) {
             await persist();
             render();
         });
-        const delSub = el('button', { type: 'button', class: 'gp-btn gp-btn-sm', text: '×', title: 'Remover subtarefa' });
+        const delSub = el('button', { type: 'button', class: 'gp-btn gp-btn-sm', text: '×', title: 'Remove subtask' });
         delSub.style.marginLeft = 'auto';
         delSub.addEventListener('click', async () => {
             task.subtasks = task.subtasks.filter(s => s.id !== sub.id);
@@ -388,12 +444,12 @@ function buildTaskCard(project, task) {
         render();
     });
 
-    const editBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-sm', text: 'Editar' });
+    const editBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-sm', text: 'Edit' });
     editBtn.addEventListener('click', () => openTaskModal(project, task));
-    const delBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-danger gp-btn-sm', text: 'Excluir' });
+    const delBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-danger gp-btn-sm', text: 'Delete' });
     delBtn.addEventListener('click', async () => {
         project.tasks = project.tasks.filter(t => t.id !== task.id);
-        logActivity(project, `Tarefa "${task.title}" excluída.`);
+        logActivity(project, `Task "${task.title}" deleted.`);
         await persist();
         render();
     });
@@ -412,13 +468,16 @@ function buildTaskCard(project, task) {
     return card;
 }
 
+/**
+ * Handles the render main operation.
+ */
 function renderMain() {
     const project = activeProject();
     if (!project) {
         const createBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-primary', text: 'Criar primeiro projeto' });
         createBtn.addEventListener('click', () => openProjectModal(null));
         main.replaceChildren(el('div', { class: 'gp-empty' }, [
-            el('p', { text: 'Nenhum projeto cadastrado.' }),
+            el('p', { text: 'No projects have been created.' }),
             createBtn
         ]));
         return;
@@ -427,23 +486,23 @@ function renderMain() {
     const stats = projectStats(project);
     const allTags = [...new Set((project.tasks || []).flatMap(t => t.tags || []))].sort();
 
-    const editProjBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-sm', text: 'Editar projeto' });
+    const editProjBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-sm', text: 'Edit project' });
     editProjBtn.addEventListener('click', () => openProjectModal(project));
-    const delProjBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-danger gp-btn-sm', text: 'Excluir projeto' });
+    const delProjBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-danger gp-btn-sm', text: 'Delete projeto' });
     delProjBtn.addEventListener('click', async () => {
         state.projects = state.projects.filter(p => p.id !== project.id);
         state.activeId = state.projects[0]?.id || null;
         await persist();
         render();
     });
-    const newTaskBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-success gp-btn-sm', text: '+ Nova tarefa' });
+    const newTaskBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-success gp-btn-sm', text: '+ New task' });
     newTaskBtn.addEventListener('click', () => openTaskModal(project));
 
     const fill = el('div', { class: 'gp-progress-fill' });
     fill.style.width = `${stats.pct}%`;
 
     const metaLine = [
-        project.description || 'Sem descrição',
+        project.description || 'No description',
         project.deadline ? `Prazo: ${project.deadline}` : null,
         `${stats.done} de ${stats.total} concluídas`
     ].filter(Boolean).join(' · ');
@@ -462,7 +521,7 @@ function renderMain() {
         ])
     ]);
 
-    const searchInput = el('input', { type: 'search', class: 'gp-input gp-search', value: state.search, placeholder: 'Pesquisar tarefas ou etiquetas...' });
+    const searchInput = el('input', { type: 'search', class: 'gp-input gp-search', value: state.search, placeholder: 'Search tasks or tags...' });
     searchInput.addEventListener('input', () => { state.search = searchInput.value; renderBodyOnly(); });
 
     const statusSel = el('select', { class: 'gp-select' }, [
@@ -488,7 +547,7 @@ function renderMain() {
 
     const kanbanBtn = el('button', { type: 'button', class: `gp-btn gp-btn-sm ${state.view === 'kanban' ? 'active' : ''}`.trim(), text: 'Kanban' });
     const listBtn = el('button', { type: 'button', class: `gp-btn gp-btn-sm ${state.view === 'list' ? 'active' : ''}`.trim(), text: 'Lista' });
-    const actBtn = el('button', { type: 'button', class: `gp-btn gp-btn-sm ${state.showActivity ? 'active' : ''}`.trim(), text: 'Histórico' });
+    const actBtn = el('button', { type: 'button', class: `gp-btn gp-btn-sm ${state.showActivity ? 'active' : ''}`.trim(), text: 'History' });
 
     kanbanBtn.addEventListener('click', () => { state.view = 'kanban'; render(); });
     listBtn.addEventListener('click', () => { state.view = 'list'; render(); });
@@ -513,7 +572,7 @@ function renderMain() {
                     ]),
                     ...(colTasks.length
                         ? colTasks.map(t => buildTaskCard(project, t))
-                        : [el('div', { class: 'gp-empty', text: 'Sem tarefas aqui.' })])
+                        : [el('div', { class: 'gp-empty', text: 'No tasks here.' })])
                 ]);
                 col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
                 col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
@@ -533,11 +592,11 @@ function renderMain() {
             bodySlot.replaceChildren(el('div', { class: 'gp-kanban' }, cols));
         } else {
             const head = el('div', { class: 'gp-list-row gp-list-head' }, [
-                el('span', { text: 'Tarefa' }),
+                el('span', { text: 'Task' }),
                 el('span', { text: 'Status' }),
                 el('span', { text: 'Prioridade' }),
                 el('span', { text: 'Prazo' }),
-                el('span', { text: 'Ações' })
+                el('span', { text: 'Actions' })
             ]);
             const rows = shown.map(t => {
                 const prio = PRIORITIES[t.priority] || PRIORITIES.medium;
@@ -553,12 +612,12 @@ function renderMain() {
                     await persist();
                     render();
                 });
-                const edit = el('button', { type: 'button', class: 'gp-btn gp-btn-sm', text: 'Editar' });
+                const edit = el('button', { type: 'button', class: 'gp-btn gp-btn-sm', text: 'Edit' });
                 edit.addEventListener('click', () => openTaskModal(project, t));
-                const del = el('button', { type: 'button', class: 'gp-btn gp-btn-danger gp-btn-sm', text: 'Excluir' });
+                const del = el('button', { type: 'button', class: 'gp-btn gp-btn-danger gp-btn-sm', text: 'Delete' });
                 del.addEventListener('click', async () => {
                     project.tasks = project.tasks.filter(x => x.id !== t.id);
-                    logActivity(project, `Tarefa "${t.title}" excluída.`);
+                    logActivity(project, `Task "${t.title}" excluída.`);
                     await persist();
                     render();
                 });
@@ -578,7 +637,7 @@ function renderMain() {
             });
             bodySlot.replaceChildren(el('div', { class: 'gp-list-table' }, [
                 head,
-                ...(rows.length ? rows : [el('div', { class: 'gp-empty', text: 'Nenhuma tarefa encontrada.' })])
+                ...(rows.length ? rows : [el('div', { class: 'gp-empty', text: 'No tasks found.' })])
             ]));
         }
     }
@@ -592,18 +651,24 @@ function renderMain() {
             el('span', { text: new Date(item.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) })
         ]));
         parts.push(el('section', { class: 'gp-activity-card' }, [
-            el('strong', { text: `Histórico de atividades (${logs.length})` }),
-            el('ul', { class: 'gp-activity-list' }, logs.length ? logs : [el('li', { class: 'gp-empty', text: 'Sem registros ainda.' })])
+            el('strong', { text: `History de atividades (${logs.length})` }),
+            el('ul', { class: 'gp-activity-list' }, logs.length ? logs : [el('li', { class: 'gp-empty', text: 'No records yet.' })])
         ]));
     }
     main.replaceChildren(...parts);
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     renderSidebar();
     renderMain();
 }
 
+/**
+ * Handles the on init operation.
+ */
 async function onInit() {
     try {
         const saved = await window.pluggeding.storage.get(STORAGE_KEY);
