@@ -258,6 +258,10 @@ function renderMarkdownToDom(container, mdText) {
 
         // Table
         if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+            /**
+              * Handles the split row operation.
+             * @param {*} r Input value for r.
+             */
             const splitRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
             const headers = splitRow(line);
             i += 2;
@@ -497,6 +501,11 @@ function render() {
     const exportMdBtn = el('button', { type: 'button', class: 'md-btn md-btn-primary', text: 'Export .md' });
     const exportTxtBtn = el('button', { type: 'button', class: 'md-btn', text: 'Export .txt' });
 
+    /**
+      * Handles the handle download operation.
+     * @param {*} ext Input value for ext.
+     * @param {*} mime Input value for mime.
+     */
     const handleDownload = async (ext, mime) => {
         if (!window.pluggeding?.granted?.includes('files:download')) {
             setNotice('Optional permission "files:download" is disabled. Enable it in the app details to export files.', true);
@@ -629,6 +638,9 @@ function render() {
 
     const metricsSpan = el('span', {});
 
+    /**
+      * Handles the sync editor content operation.
+     */
     const syncEditorContent = () => {
         const linesCount = doc.content.split('\n').length;
         const gFrag = document.createDocumentFragment();
