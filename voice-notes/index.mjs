@@ -160,7 +160,7 @@ async function toggleRecording() {
             setFeedback('Recording audio from the microphone...');
             render();
         } catch (error) {
-            setFeedback(`Microfone indisponível (${error.message}). Você pode usar "Record audio de teste".`, true);
+            setFeedback(`Microphone unavailable (${error.message}). Você pode usar "Record audio de teste".`, true);
         }
     } else {
         try {
@@ -221,7 +221,7 @@ function render() {
         t.textContent = note.title;
         const meta = document.createElement('span');
         meta.className = 'pg-note-meta';
-        const dt = new Date(note.createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        const dt = new Date(note.createdAt).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' });
         meta.textContent = `${fmtSec(note.durationSec)} · ${dt}`;
         head.append(t, meta);
 
@@ -237,7 +237,7 @@ function render() {
         dlBtn.type = 'button';
         dlBtn.className = 'pg-btn';
         dlBtn.textContent = hasDownload ? 'Download audio' : 'Download (permission required)';
-        dlBtn.title = hasDownload ? 'Download audio file' : 'Permissão opcional audio:download não foi granted na instalação';
+        dlBtn.title = hasDownload ? 'Download audio file' : 'Optional permission audio:download não foi granted na instalação';
         dlBtn.addEventListener('click', async () => {
             try {
                 const ext = (note.mimeType || '').includes('wav') ? 'wav' : 'webm';
