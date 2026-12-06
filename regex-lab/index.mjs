@@ -507,6 +507,12 @@ function renderExamplesTab(app) {
  * @param {*} app Input value for app.
  */
 function renderSavedTab(app) {
+    /**
+      * Handles the make list operation.
+     * @param {*} title Input value for title.
+     * @param {*} list Input value for list.
+     * @param {*} onDelete Input value for onDelete.
+     */
     const makeList = (title, list, onDelete) => {
         const box = el('div', { class: 'rx-matches-list' });
         if (!list.length) {
