@@ -7,29 +7,36 @@
 const STORAGE_KEY = 'agenda_v1';
 
 const MONTHS_PT = [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+    'Janeiro', 'Fevereiro', 'March', 'Abril', 'Maio', 'Junho',
     'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
 ];
-const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sat'];
 const RECURRENCE_LABELS = {
-    none: 'Não se repete',
-    daily: 'Diário',
+    none: 'Does not repeat',
+    daily: 'Daily',
     weekly: 'Semanal',
     monthly: 'Mensal',
     yearly: 'Anual'
 };
 const REMINDER_OPTIONS = [
-    { value: '', label: 'Sem lembrete' },
-    { value: '0', label: 'Na hora do evento' },
+    { value: '', label: 'No reminder' },
+    { value: '0', label: 'At event time' },
     { value: '10', label: '10 minutos antes' },
     { value: '30', label: '30 minutos antes' },
-    { value: '60', label: '1 hora antes' }
+    { value: '60', label: '1 hour before' }
 ];
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/**
+ * Handles the to i s o date operation.
+ * @param {*} d Input value for d.
+ */
 function toISODate(d) {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -37,22 +44,38 @@ function toISODate(d) {
     return `${y}-${m}-${day}`;
 }
 
+/**
+ * Handles the parse i s o date operation.
+ * @param {*} str Input value for str.
+ */
 function parseISODate(str) {
     const [y, m, d] = String(str).split('-').map(Number);
     return new Date(y, (m || 1) - 1, d || 1, 0, 0, 0, 0);
 }
 
+/**
+ * Handles the add days i s o operation.
+ * @param {*} str Input value for str.
+ * @param {*} delta Input value for delta.
+ */
 function addDaysISO(str, delta) {
     const d = parseISODate(str);
     d.setDate(d.getDate() + delta);
     return toISODate(d);
 }
 
+/**
+ * Handles the format date b r operation.
+ * @param {*} str Input value for str.
+ */
 function formatDateBR(str) {
     const [y, m, d] = str.split('-');
     return `${d}/${m}/${y}`;
 }
 
+/**
+ * Handles the default data operation.
+ */
 function defaultData() {
     const today = toISODate(new Date());
     const tomorrow = addDaysISO(today, 1);
@@ -61,20 +84,20 @@ function defaultData() {
         categories: [
             { id: 'cat-work', name: 'Trabalho', color: '#0277bd' },
             { id: 'cat-personal', name: 'Pessoal', color: '#00897b' },
-            { id: 'cat-health', name: 'Saúde', color: '#e53935' },
+            { id: 'cat-health', name: 'Health', color: '#e53935' },
             { id: 'cat-study', name: 'Estudos', color: '#8e24aa' },
             { id: 'cat-other', name: 'Outros', color: '#fb8c00' }
         ],
         events: [
             {
                 id: uid(),
-                title: 'Reunião de alinhamento',
+                title: 'Alignment meeting',
                 date: today,
                 startTime: '09:30',
                 endTime: '10:30',
                 allDay: false,
                 categoryId: 'cat-work',
-                description: 'Revisão de metas da semana e próximos passos.',
+                description: 'Review weekly goals and next steps.',
                 recurrence: 'weekly',
                 recurrenceEnd: '',
                 reminderMinutes: 10
@@ -100,20 +123,20 @@ function defaultData() {
                 endTime: '21:30',
                 allDay: false,
                 categoryId: 'cat-study',
-                description: 'Leitura técnica e prática.',
+                description: 'Technical and practical reading.',
                 recurrence: 'none',
                 recurrenceEnd: '',
                 reminderMinutes: 10
             },
             {
                 id: uid(),
-                title: 'Dia sem reuniões',
+                title: 'Meeting-free day',
                 date: inTwoDays,
                 startTime: '09:00',
                 endTime: '18:00',
                 allDay: true,
                 categoryId: 'cat-personal',
-                description: 'Foco profundo em tarefas prioritárias.',
+                description: 'Deep focus on priority tasks.',
                 recurrence: 'none',
                 recurrenceEnd: '',
                 reminderMinutes: null
@@ -133,6 +156,12 @@ const state = {
     data: defaultData()
 };
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -145,14 +174,26 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the persist operation.
+ */
 async function persist() {
     await window.pluggeding.storage.set(STORAGE_KEY, state.data);
 }
 
+/**
+ * Handles the cat by id operation.
+ * @param {*} id Input value for id.
+ */
 function catById(id) {
     return state.data.categories.find(c => c.id === id) || { id: 'cat-other', name: 'Geral', color: '#0277bd' };
 }
 
+/**
+ * Handles the occurs on date operation.
+ * @param {*} ev Input value for ev.
+ * @param {*} dateStr Input value for dateStr.
+ */
 function occursOnDate(ev, dateStr) {
     if (dateStr < ev.date) return false;
     if (ev.recurrenceEnd && dateStr > ev.recurrenceEnd) return false;
@@ -169,6 +210,11 @@ function occursOnDate(ev, dateStr) {
     return false;
 }
 
+/**
+ * Handles the events for range operation.
+ * @param {*} startStr Input value for startStr.
+ * @param {*} endStr Input value for endStr.
+ */
 function eventsForRange(startStr, endStr) {
     const q = state.search.trim().toLowerCase();
     const filteredEvents = state.data.events.filter(ev => {
@@ -201,6 +247,10 @@ function eventsForRange(startStr, endStr) {
     return map;
 }
 
+/**
+ * Handles the month bounds operation.
+ * @param {*} dateStr Input value for dateStr.
+ */
 function monthBounds(dateStr) {
     const d = parseISODate(dateStr);
     const first = new Date(d.getFullYear(), d.getMonth(), 1);
@@ -216,6 +266,10 @@ function monthBounds(dateStr) {
     };
 }
 
+/**
+ * Handles the week bounds operation.
+ * @param {*} dateStr Input value for dateStr.
+ */
 function weekBounds(dateStr) {
     const d = parseISODate(dateStr);
     const start = new Date(d);
@@ -228,6 +282,9 @@ function weekBounds(dateStr) {
     };
 }
 
+/**
+ * Handles the period title operation.
+ */
 function periodTitle() {
     const d = parseISODate(state.cursorDate);
     if (state.view === 'month') {
@@ -240,6 +297,10 @@ function periodTitle() {
     return `${WEEKDAYS_SHORT[d.getDay()]}, ${d.getDate()} de ${MONTHS_PT[d.getMonth()]} de ${d.getFullYear()}`;
 }
 
+/**
+ * Handles the navigate operation.
+ * @param {*} dir Input value for dir.
+ */
 function navigate(dir) {
     const d = parseISODate(state.cursorDate);
     if (state.view === 'month') {
@@ -254,6 +315,9 @@ function navigate(dir) {
     render();
 }
 
+/**
+ * Handles the active reminders operation.
+ */
 function activeReminders() {
     const now = new Date();
     const today = toISODate(now);
@@ -284,6 +348,9 @@ function activeReminders() {
     return due.sort((a, b) => a.startMs - b.startMs);
 }
 
+/**
+ * Handles the upcoming reminders list operation.
+ */
 function upcomingRemindersList() {
     const today = toISODate(new Date());
     const end = addDaysISO(today, 6);
@@ -301,12 +368,18 @@ function upcomingRemindersList() {
     return items.slice(0, 6);
 }
 
+/**
+ * Handles the open event modal operation.
+ * @param {*} existing Input value for existing.
+ * @param {*} defaultDate Input value for defaultDate.
+ * @param {*} defaultHour Input value for defaultHour.
+ */
 function openEventModal(existing = null, defaultDate = state.selectedDate, defaultHour = null) {
     const isEdit = Boolean(existing);
     const startDefault = defaultHour !== null ? `${String(defaultHour).padStart(2, '0')}:00` : (existing?.startTime || '09:00');
     const endDefault = defaultHour !== null ? `${String(Math.min(23, defaultHour + 1)).padStart(2, '0')}:00` : (existing?.endTime || '10:00');
 
-    const titleIn = el('input', { type: 'text', class: 'ag-input', value: existing?.title || '', placeholder: 'Título do compromisso' });
+    const titleIn = el('input', { type: 'text', class: 'ag-input', value: existing?.title || '', placeholder: 'Event title' });
     const dateIn = el('input', { type: 'date', class: 'ag-input', value: existing?.date || defaultDate });
     const catSel = el('select', { class: 'ag-select' },
         state.data.categories.map(c => {
@@ -347,7 +420,7 @@ function openEventModal(existing = null, defaultDate = state.selectedDate, defau
         })
     );
 
-    const descIn = el('textarea', { class: 'ag-textarea', rows: '3', placeholder: 'Detalhes, local ou observações...' });
+    const descIn = el('textarea', { class: 'ag-textarea', rows: '3', placeholder: 'Details, location, or notes...' });
     descIn.value = existing?.description || '';
 
     const errMsg = el('div', { class: 'ag-empty' });
@@ -359,7 +432,7 @@ function openEventModal(existing = null, defaultDate = state.selectedDate, defau
     const save = async () => {
         const title = titleIn.value.trim();
         if (!title) {
-            errMsg.textContent = 'Informe o título do compromisso.';
+            errMsg.textContent = 'Enter an event title.';
             errMsg.style.display = 'block';
             titleIn.focus();
             return;
@@ -391,7 +464,7 @@ function openEventModal(existing = null, defaultDate = state.selectedDate, defau
 
     const footLeft = [];
     if (isEdit) {
-        const delBtn = el('button', { type: 'button', class: 'ag-btn ag-btn-danger', text: 'Excluir' });
+        const delBtn = el('button', { type: 'button', class: 'ag-btn ag-btn-danger', text: 'Delete' });
         delBtn.addEventListener('click', async () => {
             state.data.events = state.data.events.filter(e => e.id !== existing.id);
             await persist();
@@ -401,9 +474,9 @@ function openEventModal(existing = null, defaultDate = state.selectedDate, defau
         footLeft.push(delBtn);
     }
 
-    const cancelBtn = el('button', { type: 'button', class: 'ag-btn', text: 'Cancelar' });
+    const cancelBtn = el('button', { type: 'button', class: 'ag-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', close);
-    const saveBtn = el('button', { type: 'button', class: 'ag-btn ag-btn-primary', text: isEdit ? 'Salvar alterações' : 'Criar evento' });
+    const saveBtn = el('button', { type: 'button', class: 'ag-btn ag-btn-primary', text: isEdit ? 'Save changes' : 'Criar evento' });
     saveBtn.addEventListener('click', save);
 
     const closeX = el('button', { type: 'button', class: 'ag-btn ag-btn-sm', text: '✕' });
@@ -411,25 +484,25 @@ function openEventModal(existing = null, defaultDate = state.selectedDate, defau
 
     const modal = el('div', { class: 'ag-modal' }, [
         el('div', { class: 'ag-modal-head' }, [
-            el('h3', { text: isEdit ? 'Editar compromisso' : 'Novo compromisso' }),
+            el('h3', { text: isEdit ? 'Edit event' : 'New event' }),
             closeX
         ]),
-        el('div', { class: 'ag-field' }, [el('label', { text: 'Título' }), titleIn]),
+        el('div', { class: 'ag-field' }, [el('label', { text: 'Title' }), titleIn]),
         el('div', { class: 'ag-row-2' }, [
             el('div', { class: 'ag-field' }, [el('label', { text: 'Data' }), dateIn]),
             el('div', { class: 'ag-field' }, [el('label', { text: 'Categoria' }), catSel])
         ]),
-        el('label', { class: 'ag-check-row' }, [allDayIn, el('span', { text: 'Evento o dia inteiro' })]),
+        el('label', { class: 'ag-check-row' }, [allDayIn, el('span', { text: 'All-day event' })]),
         el('div', { class: 'ag-row-2' }, [
-            el('div', { class: 'ag-field' }, [el('label', { text: 'Início' }), startIn]),
-            el('div', { class: 'ag-field' }, [el('label', { text: 'Término' }), endIn])
+            el('div', { class: 'ag-field' }, [el('label', { text: 'Start' }), startIn]),
+            el('div', { class: 'ag-field' }, [el('label', { text: 'End' }), endIn])
         ]),
         el('div', { class: 'ag-row-2' }, [
             el('div', { class: 'ag-field' }, [el('label', { text: 'Recorrência' }), recSel]),
-            el('div', { class: 'ag-field' }, [el('label', { text: 'Repetir até (opcional)' }), recEndIn])
+            el('div', { class: 'ag-field' }, [el('label', { text: 'Repeat until (optional)' }), recEndIn])
         ]),
         el('div', { class: 'ag-field' }, [el('label', { text: 'Lembrete interno' }), remSel]),
-        el('div', { class: 'ag-field' }, [el('label', { text: 'Descrição' }), descIn]),
+        el('div', { class: 'ag-field' }, [el('label', { text: 'Description' }), descIn]),
         errMsg,
         el('div', { class: 'ag-modal-foot' }, [
             ...footLeft,
@@ -443,6 +516,9 @@ function openEventModal(existing = null, defaultDate = state.selectedDate, defau
     titleIn.focus();
 }
 
+/**
+ * Handles the open categories modal operation.
+ */
 function openCategoriesModal() {
     const nameIn = el('input', { type: 'text', class: 'ag-input', placeholder: 'Nova categoria (ex: Viagens)' });
     const colorIn = el('input', { type: 'color', class: 'ag-input', value: '#00897b' });
@@ -461,7 +537,7 @@ function openCategoriesModal() {
                 el('div', { class: 'ag-cat-left' }, [dot, el('span', { text: c.name })])
             ]);
             if (state.data.categories.length > 1) {
-                const del = el('button', { type: 'button', class: 'ag-btn ag-btn-sm ag-btn-danger', text: 'Remover' });
+                const del = el('button', { type: 'button', class: 'ag-btn ag-btn-sm ag-btn-danger', text: 'Remove' });
                 del.addEventListener('click', async () => {
                     const fallback = state.data.categories.find(x => x.id !== c.id)?.id || 'cat-other';
                     state.data.categories = state.data.categories.filter(x => x.id !== c.id);
@@ -480,7 +556,7 @@ function openCategoriesModal() {
     };
     drawList();
 
-    const addBtn = el('button', { type: 'button', class: 'ag-btn ag-btn-primary', text: 'Adicionar' });
+    const addBtn = el('button', { type: 'button', class: 'ag-btn ag-btn-primary', text: 'Add' });
     addBtn.addEventListener('click', async () => {
         const name = nameIn.value.trim();
         if (!name) return;
@@ -512,6 +588,10 @@ function openCategoriesModal() {
     document.body.append(back);
 }
 
+/**
+ * Handles the make pill operation.
+ * @param {*} ev Input value for ev.
+ */
 function makePill(ev) {
     const cat = catById(ev.categoryId);
     const label = ev.allDay ? ev.title : `${ev.startTime} ${ev.title}`;
@@ -525,6 +605,10 @@ function makePill(ev) {
     return pill;
 }
 
+/**
+ * Handles the render month view operation.
+ * @param {*} today Input value for today.
+ */
 function renderMonthView(today) {
     const { month, gridStart, gridEnd } = monthBounds(state.cursorDate);
     const occMap = eventsForRange(gridStart, gridEnd);
@@ -541,7 +625,7 @@ function renderMonthView(today) {
         if (dateStr === today) cellClasses.push('today');
         if (dateStr === state.selectedDate) cellClasses.push('selected');
 
-        const addBtn = el('button', { type: 'button', class: 'ag-day-add', text: '+', title: 'Adicionar evento neste dia' });
+        const addBtn = el('button', { type: 'button', class: 'ag-day-add', text: '+', title: 'Add evento neste dia' });
         addBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             state.selectedDate = dateStr;
@@ -573,6 +657,10 @@ function renderMonthView(today) {
     return el('div', { class: 'ag-main-card' }, [head, grid]);
 }
 
+/**
+ * Handles the render week view operation.
+ * @param {*} today Input value for today.
+ */
 function renderWeekView(today) {
     const { start, end } = weekBounds(state.cursorDate);
     const occMap = eventsForRange(start, end);
@@ -600,7 +688,7 @@ function renderWeekView(today) {
         } else {
             for (const ev of list) {
                 const cat = catById(ev.categoryId);
-                const timeText = ev.allDay ? 'Dia inteiro' : `${ev.startTime} – ${ev.endTime}`;
+                const timeText = ev.allDay ? 'All day' : `${ev.startTime} – ${ev.endTime}`;
                 const card = el('div', { class: 'ag-week-ev' }, [
                     el('div', { class: 'ag-week-ev-time', text: `${timeText}${ev.recurrence !== 'none' ? ' • ↻' : ''}` }),
                     el('div', { class: 'ag-week-ev-title', text: ev.title })
@@ -621,6 +709,9 @@ function renderWeekView(today) {
     return el('div', { class: 'ag-main-card' }, [grid]);
 }
 
+/**
+ * Handles the render day view operation.
+ */
 function renderDayView() {
     const dateStr = state.cursorDate;
     const occMap = eventsForRange(dateStr, dateStr);
@@ -630,10 +721,10 @@ function renderDayView() {
     const timedEvents = list.filter(e => !e.allDay);
 
     const allDayStrip = el('div', { class: 'ag-allday-strip' }, [
-        el('strong', { text: 'Dia inteiro:' })
+        el('strong', { text: 'All day:' })
     ]);
     if (!allDayEvents.length) {
-        allDayStrip.append(el('span', { class: 'ag-empty', text: 'Nenhum evento de dia inteiro' }));
+        allDayStrip.append(el('span', { class: 'ag-empty', text: 'No all-day events' }));
     } else {
         allDayEvents.forEach(ev => allDayStrip.append(makePill(ev)));
     }
@@ -675,13 +766,16 @@ function renderDayView() {
     return el('div', { class: 'ag-main-card ag-day-view' }, [allDayStrip, hourList]);
 }
 
+/**
+ * Handles the render sidebar operation.
+ */
 function renderSidebar() {
     const selectedMap = eventsForRange(state.selectedDate, state.selectedDate);
     const dayEvents = selectedMap[state.selectedDate] || [];
 
     const dayList = el('div', { class: 'ag-side-list' });
     if (!dayEvents.length) {
-        dayList.append(el('div', { class: 'ag-empty', text: 'Nenhum compromisso para esta data.' }));
+        dayList.append(el('div', { class: 'ag-empty', text: 'No events on this date.' }));
     } else {
         for (const ev of dayEvents) {
             const cat = catById(ev.categoryId);
@@ -689,7 +783,7 @@ function renderSidebar() {
                 el('div', { class: 'ag-side-item-title', text: ev.title }),
                 el('div', {
                     class: 'ag-side-item-meta',
-                    text: `${ev.allDay ? 'Dia inteiro' : `${ev.startTime} – ${ev.endTime}`} • ${cat.name}${ev.recurrence !== 'none' ? ` • ${RECURRENCE_LABELS[ev.recurrence]}` : ''}`
+                    text: `${ev.allDay ? 'All day' : `${ev.startTime} – ${ev.endTime}`} • ${cat.name}${ev.recurrence !== 'none' ? ` • ${RECURRENCE_LABELS[ev.recurrence]}` : ''}`
                 })
             ]);
             item.style.borderLeftColor = cat.color;
@@ -707,7 +801,7 @@ function renderSidebar() {
     const reminders = upcomingRemindersList();
     const remList = el('div', { class: 'ag-side-list' });
     if (!reminders.length) {
-        remList.append(el('div', { class: 'ag-empty', text: 'Nenhum lembrete nos próximos 7 dias.' }));
+        remList.append(el('div', { class: 'ag-empty', text: 'No reminders in the next 7 days.' }));
     } else {
         for (const { ev, dateStr } of reminders) {
             const cat = catById(ev.categoryId);
@@ -734,12 +828,15 @@ function renderSidebar() {
             addOnSelected
         ]),
         el('div', { class: 'ag-side-card' }, [
-            el('h3', { text: 'Próximos lembretes' }),
+            el('h3', { text: 'Upcoming reminders' }),
             remList
         ])
     ]);
 }
 
+/**
+ * Handles the render reminders bar operation.
+ */
 function renderRemindersBar() {
     const due = activeReminders();
     if (!due.length) return null;
@@ -763,7 +860,7 @@ function renderRemindersBar() {
                 el('div', { class: 'ag-reminder-title', text: `🔔 Lembrete: ${ev.title}` }),
                 el('div', {
                     class: 'ag-reminder-meta',
-                    text: `${formatDateBR(dateStr)} • ${ev.allDay ? 'Dia inteiro' : `${ev.startTime} – ${ev.endTime}`} (${catById(ev.categoryId).name})`
+                    text: `${formatDateBR(dateStr)} • ${ev.allDay ? 'All day' : `${ev.startTime} – ${ev.endTime}`} (${catById(ev.categoryId).name})`
                 })
             ]),
             el('div', { class: 'ag-reminder-actions' }, [snoozeBtn, dismissBtn])
@@ -772,6 +869,9 @@ function renderRemindersBar() {
     return bar;
 }
 
+/**
+ * Handles the get root operation.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -782,6 +882,9 @@ function getRoot() {
     return root;
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const root = getRoot();
     const today = toISODate(new Date());
@@ -789,7 +892,7 @@ function render() {
     const prevBtn = el('button', { type: 'button', class: 'ag-btn', text: '◀' });
     prevBtn.addEventListener('click', () => navigate(-1));
 
-    const todayBtn = el('button', { type: 'button', class: 'ag-btn', text: 'Hoje' });
+    const todayBtn = el('button', { type: 'button', class: 'ag-btn', text: 'Today' });
     todayBtn.addEventListener('click', () => {
         state.cursorDate = today;
         state.selectedDate = today;
@@ -817,7 +920,7 @@ function render() {
     const catsBtn = el('button', { type: 'button', class: 'ag-btn', text: 'Categorias' });
     catsBtn.addEventListener('click', openCategoriesModal);
 
-    const newBtn = el('button', { type: 'button', class: 'ag-btn ag-btn-primary', text: '+ Novo evento' });
+    const newBtn = el('button', { type: 'button', class: 'ag-btn ag-btn-primary', text: '+ New event' });
     newBtn.addEventListener('click', () => openEventModal(null, state.selectedDate));
 
     const header = el('header', { class: 'ag-header' }, [
@@ -851,7 +954,7 @@ function render() {
         type: 'search',
         class: 'ag-input ag-search',
         value: state.search,
-        placeholder: 'Pesquisar eventos...'
+        placeholder: 'Search events...'
     });
     searchIn.addEventListener('input', () => {
         const pos = searchIn.selectionStart;
@@ -882,6 +985,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Handles the init plugin operation.
+ */
 async function initPlugin() {
     if (initialized) return;
     initialized = true;
