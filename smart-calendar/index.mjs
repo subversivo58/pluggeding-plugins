@@ -21,8 +21,8 @@ const RECURRENCE_LABELS = {
 const REMINDER_OPTIONS = [
     { value: '', label: 'No reminder' },
     { value: '0', label: 'At event time' },
-    { value: '10', label: '10 minutos antes' },
-    { value: '30', label: '30 minutos antes' },
+    { value: '10', label: '10 minutes antes' },
+    { value: '30', label: '30 minutes antes' },
     { value: '60', label: '1 hour before' }
 ];
 
@@ -489,7 +489,7 @@ function openEventModal(existing = null, defaultDate = state.selectedDate, defau
         ]),
         el('div', { class: 'ag-field' }, [el('label', { text: 'Title' }), titleIn]),
         el('div', { class: 'ag-row-2' }, [
-            el('div', { class: 'ag-field' }, [el('label', { text: 'Data' }), dateIn]),
+            el('div', { class: 'ag-field' }, [el('label', { text: 'Date' }), dateIn]),
             el('div', { class: 'ag-field' }, [el('label', { text: 'Categoria' }), catSel])
         ]),
         el('label', { class: 'ag-check-row' }, [allDayIn, el('span', { text: 'All-day event' })]),
@@ -567,7 +567,7 @@ function openCategoriesModal() {
         render();
     });
 
-    const closeBtn = el('button', { type: 'button', class: 'ag-btn', text: 'Fechar' });
+    const closeBtn = el('button', { type: 'button', class: 'ag-btn', text: 'Close' });
     const close = () => back.remove();
     closeBtn.addEventListener('click', close);
 
@@ -625,7 +625,7 @@ function renderMonthView(today) {
         if (dateStr === today) cellClasses.push('today');
         if (dateStr === state.selectedDate) cellClasses.push('selected');
 
-        const addBtn = el('button', { type: 'button', class: 'ag-day-add', text: '+', title: 'Add evento neste dia' });
+        const addBtn = el('button', { type: 'button', class: 'ag-day-add', text: '+', title: 'Add evento neste day' });
         addBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             state.selectedDate = dateStr;
