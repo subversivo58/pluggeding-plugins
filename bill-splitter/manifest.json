@@ -15,7 +15,7 @@
     "icon": "icon.webp",
     "banner": "banner.webp",
     "categories": [
-        "comida"
+        "food"
     ],
     "display": "panel",
     "panelSize": 25,
