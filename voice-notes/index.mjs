@@ -89,6 +89,11 @@ function createSampleWavDataUrl() {
     const numSamples = Math.floor(sampleRate * durationSec);
     const buffer = new ArrayBuffer(44 + numSamples * 2);
     const view = new DataView(buffer);
+    /**
+      * Handles the write str operation.
+     * @param {*} off Input value for off.
+     * @param {*} str Input value for str.
+     */
     const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
 
     writeStr(0, 'RIFF');
