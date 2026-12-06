@@ -395,6 +395,9 @@ function openEventModal(existing = null, defaultDate = state.selectedDate, defau
     const startIn = el('input', { type: 'time', class: 'ag-input', value: startDefault });
     const endIn = el('input', { type: 'time', class: 'ag-input', value: endDefault });
 
+    /**
+      * Handles the toggle time disabled operation.
+     */
     const toggleTimeDisabled = () => {
         startIn.disabled = allDayIn.checked;
         endIn.disabled = allDayIn.checked;
@@ -427,8 +430,14 @@ function openEventModal(existing = null, defaultDate = state.selectedDate, defau
     errMsg.style.color = '#b91c1c';
     errMsg.style.display = 'none';
 
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
 
+    /**
+      * Handles the save operation.
+     */
     const save = async () => {
         const title = titleIn.value.trim();
         if (!title) {
@@ -528,6 +537,9 @@ function openCategoriesModal() {
 
     const listBox = el('div', { class: 'ag-side-list' });
 
+    /**
+      * Handles the draw list operation.
+     */
     const drawList = () => {
         listBox.replaceChildren();
         for (const c of state.data.categories) {
@@ -568,6 +580,9 @@ function openCategoriesModal() {
     });
 
     const closeBtn = el('button', { type: 'button', class: 'ag-btn', text: 'Close' });
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
     closeBtn.addEventListener('click', close);
 
