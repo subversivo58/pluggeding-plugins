@@ -304,6 +304,12 @@ function buildCharSegments(strA, strB) {
     }
     const leftSegs = [];
     const rightSegs = [];
+    /**
+      * Handles the push seg operation.
+     * @param {*} arr Input value for arr.
+     * @param {*} ch Input value for ch.
+     * @param {*} changed Input value for changed.
+     */
     const pushSeg = (arr, ch, changed) => {
         if (arr.length && arr[arr.length - 1].changed === changed) arr[arr.length - 1].text += ch;
         else arr.push({ text: ch, changed });
