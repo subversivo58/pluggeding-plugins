@@ -42,7 +42,7 @@ function defaultSnippets() {
             tags: ['dict', 'helper'],
             favorite: false,
             notes: 'Traverses nested keys and returns a default value when a key is missing.',
-            code: `def deep_get(data, keys, default=None):\n    cur = data\n    for key in keys:\n        if isinstance(cur, dict) and key in cur:\n            cur = cur[key]\n        else:\n            return default\n    return cur`,
+            code: `def deep_get(date, keys, default=None):\n    cur = date\n    for key in keys:\n        if isinstance(cur, dict) and key in cur:\n            cur = cur[key]\n        else:\n            return default\n    return cur`,
             updatedAt: now
         },
         {
@@ -417,7 +417,7 @@ function openImportModal() {
             close();
             showFlash(`${added} trecho(s) importado(s).`);
         } catch {
-            msg.textContent = 'Erro ao ler JSON. Verifique a sintaxe do texto colado.';
+            msg.textContent = 'Error ao ler JSON. Verifique a sintaxe do text colado.';
         }
     });
 
@@ -533,7 +533,7 @@ function renderDetail(snippet) {
     const copyBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm cb-btn-primary', text: 'Copy code' });
     copyBtn.addEventListener('click', () => {
         copyText(snippet.code);
-        showFlash(`"${snippet.title}" copiado!`);
+        showFlash(`"${snippet.title}" copied!`);
     });
 
     const editBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm', text: 'Edit' });
@@ -647,7 +647,7 @@ function render() {
                 render();
             });
 
-            const copyBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm', text: 'Copiar' });
+            const copyBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm', text: 'Copy' });
             copyBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 copyText(s.code);
