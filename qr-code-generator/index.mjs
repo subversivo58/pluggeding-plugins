@@ -50,12 +50,21 @@ const GF_LOG = new Uint8Array(256);
     for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
 })();
 
+/**
+ * Handles the gf mul operation.
+ * @param {*} a Input value for a.
+ * @param {*} b Input value for b.
+ */
 function gfMul(a, b) {
     if (a === 0 || b === 0) return 0;
     return GF_EXP[GF_LOG[a] + GF_LOG[b]];
 }
 
 const POLY_CACHE = new Map();
+/**
+ * Handles the rs generator poly operation.
+ * @param {*} degree Input value for degree.
+ */
 function rsGeneratorPoly(degree) {
     if (POLY_CACHE.has(degree)) return POLY_CACHE.get(degree);
     let poly = new Uint8Array([1]);
@@ -72,6 +81,11 @@ function rsGeneratorPoly(degree) {
     return poly;
 }
 
+/**
+ * Handles the rs compute ecc operation.
+ * @param {*} data Input value for data.
+ * @param {*} ecCount Input value for ecCount.
+ */
 function rsComputeEcc(data, ecCount) {
     const gen = rsGeneratorPoly(ecCount);
     const buf = new Uint8Array(data.length + ecCount);
@@ -87,6 +101,11 @@ function rsComputeEcc(data, ecCount) {
     return buf.slice(data.length);
 }
 
+/**
+ * Handles the encode qr matrix operation.
+ * @param {*} text Input value for text.
+ * @param {*} eccLevel Input value for eccLevel.
+ */
 function encodeQrMatrix(text, eccLevel = 'M') {
     const bytes = new TextEncoder().encode(text);
     let version = 0;
@@ -105,7 +124,7 @@ function encodeQrMatrix(text, eccLevel = 'M') {
     }
 
     if (!version) {
-        throw new Error('Conteúdo excede a capacidade máxima suportada (Versão 16). Reduza o texto ou o nível de correção.');
+        throw new Error('Content exceeds the maximum supported capacity (Version 16). Shorten the text or lower the error correction level.');
     }
 
     const totalDataCw = spec[1] * spec[2] + spec[3] * spec[4];
@@ -387,7 +406,7 @@ function encodeQrMatrix(text, eccLevel = 'M') {
 const BUILTIN_TEMPLATES = [
     {
         id: 'tpl-url',
-        name: 'Site / Portfólio',
+        name: 'Website / Portfolio',
         mode: 'url',
         url: 'https://pluggeding.org',
         moduleColor: '#00838f',
@@ -416,12 +435,12 @@ const BUILTIN_TEMPLATES = [
     },
     {
         id: 'tpl-vcard',
-        name: 'Cartão de Visita Digital',
+        name: 'Digital Business Card',
         mode: 'vcard',
         vcardName: 'Ana Clara Silva',
         vcardPhone: '+55 11 99999-0000',
         vcardEmail: 'ana@estudio.com.br',
-        vcardOrg: 'Estúdio Criativo',
+        vcardOrg: 'Creative Studio',
         moduleColor: '#1e3a8a',
         bgColor: '#ffffff',
         moduleStyle: 'dots',
@@ -435,10 +454,19 @@ const BUILTIN_TEMPLATES = [
 const COLOR_SWATCHES = ['#0f172a', '#00838f', '#01875f', '#1d4ed8', '#6d28d9', '#b91c1c'];
 const BG_SWATCHES = ['#ffffff', '#f0fdfa', '#f8fafc', '#fefce8', '#eef2ff'];
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -451,6 +479,9 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the get root operation.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -461,14 +492,24 @@ function getRoot() {
     return root;
 }
 
+/**
+ * Handles the has storage perm operation.
+ */
 function hasStoragePerm() {
     return Boolean(window.pluggeding?.granted?.includes('storage:local'));
 }
 
+/**
+ * Handles the has image download perm operation.
+ */
 function hasImageDownloadPerm() {
     return Boolean(window.pluggeding?.granted?.includes('image:download'));
 }
 
+/**
+ * Handles the copy text operation.
+ * @param {*} text Input value for text.
+ */
 function copyText(text) {
     let ok = false;
     const ta = document.createElement('textarea');
@@ -494,10 +535,18 @@ function copyText(text) {
     return ok;
 }
 
+/**
+ * Handles the escape wifi field operation.
+ * @param {*} val Input value for val.
+ */
 function escapeWifiField(val) {
     return String(val || '').replace(/([\\;,:"])/g, '\\$1');
 }
 
+/**
+ * Handles the hex luminance operation.
+ * @param {*} hex Input value for hex.
+ */
 function hexLuminance(hex) {
     const clean = String(hex || '#000000').replace('#', '');
     if (clean.length !== 6) return 0;
@@ -508,6 +557,11 @@ function hexLuminance(hex) {
     return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
+/**
+ * Handles the contrast ratio operation.
+ * @param {*} hexA Input value for hexA.
+ * @param {*} hexB Input value for hexB.
+ */
 function contrastRatio(hexA, hexB) {
     const l1 = hexLuminance(hexA);
     const l2 = hexLuminance(hexB);
@@ -516,6 +570,12 @@ function contrastRatio(hexA, hexB) {
     return (hi + 0.05) / (lo + 0.05);
 }
 
+/**
+ * Handles the is in finder zone operation.
+ * @param {*} r Input value for r.
+ * @param {*} c Input value for c.
+ * @param {*} size Input value for size.
+ */
 function isInFinderZone(r, c, size) {
     if (r < 7 && c < 7) return true;
     if (r < 7 && c >= size - 7) return true;
@@ -523,6 +583,13 @@ function isInFinderZone(r, c, size) {
     return false;
 }
 
+/**
+ * Handles the is in center logo zone operation.
+ * @param {*} r Input value for r.
+ * @param {*} c Input value for c.
+ * @param {*} size Input value for size.
+ * @param {*} badgeEnabled Input value for badgeEnabled.
+ */
 function isInCenterLogoZone(r, c, size, badgeEnabled) {
     if (!badgeEnabled) return false;
     const half = Math.max(2, Math.floor(size * 0.12));
@@ -530,6 +597,15 @@ function isInCenterLogoZone(r, c, size, badgeEnabled) {
     return Math.abs(r - center) <= half && Math.abs(c - center) <= half;
 }
 
+/**
+ * Handles the draw rounded rect path operation.
+ * @param {*} ctx Input value for ctx.
+ * @param {*} x Input value for x.
+ * @param {*} y Input value for y.
+ * @param {*} w Input value for w.
+ * @param {*} h Input value for h.
+ * @param {*} r Input value for r.
+ */
 function drawRoundedRectPath(ctx, x, y, w, h, r) {
     const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
@@ -549,6 +625,18 @@ function drawRoundedRectPath(ctx, x, y, w, h, r) {
     ctx.closePath();
 }
 
+/**
+ * Handles the draw finder on canvas operation.
+ * @param {*} ctx Input value for ctx.
+ * @param {*} row Input value for row.
+ * @param {*} col Input value for col.
+ * @param {*} modPx Input value for modPx.
+ * @param {*} originX Input value for originX.
+ * @param {*} originY Input value for originY.
+ * @param {*} style Input value for style.
+ * @param {*} fg Input value for fg.
+ * @param {*} bg Input value for bg.
+ */
 function drawFinderOnCanvas(ctx, row, col, modPx, originX, originY, style, fg, bg) {
     const x = originX + col * modPx;
     const y = originY + row * modPx;
@@ -587,6 +675,12 @@ function drawFinderOnCanvas(ctx, row, col, modPx, originX, originY, style, fg, b
     }
 }
 
+/**
+ * Handles the render qr to canvas operation.
+ * @param {*} canvas Input value for canvas.
+ * @param {*} encoded Input value for encoded.
+ * @param {*} opts Input value for opts.
+ */
 function renderQrToCanvas(canvas, encoded, opts) {
     const pxSize = opts.pxSize;
     const margin = opts.margin;
@@ -649,10 +743,19 @@ function renderQrToCanvas(canvas, encoded, opts) {
     }
 }
 
+/**
+ * Handles the escape xml operation.
+ * @param {*} str Input value for str.
+ */
 function escapeXml(str) {
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/**
+ * Handles the build qr svg operation.
+ * @param {*} encoded Input value for encoded.
+ * @param {*} opts Input value for opts.
+ */
 function buildQrSvg(encoded, opts) {
     const px = opts.pxSize;
     const totalMods = encoded.size + opts.margin * 2;
@@ -727,9 +830,9 @@ function buildQrSvg(encoded, opts) {
 const DEFAULT_DRAFT = {
     mode: 'url',
     url: 'https://pluggeding.org',
-    text: 'Olá! Este QR Code foi gerado localmente sem conexão externa.',
+    text: 'Hello! This QR code was generated locally without an external connection.',
     wifiSsid: 'MinhaRedeWiFi',
-    wifiPass: 'SenhaForte123',
+    wifiPass: 'PasswordForte123',
     wifiSecurity: 'WPA',
     wifiHidden: false,
     vcardName: 'Maria Oliveira',
@@ -760,23 +863,27 @@ let state = {
 
 let statusTimer = null;
 
+/**
+ * Handles the build payload operation.
+ * @param {*} d Input value for d.
+ */
 function buildPayload(d) {
     switch (d.mode) {
         case 'url': {
             const raw = (d.url || '').trim();
-            if (!raw) return { payload: '', error: 'Informe uma URL ou endereço para gerar o QR Code.' };
+            if (!raw) return { payload: '', error: 'Enter a URL or address to generate the QR code.' };
             const normalized = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw) ? raw : `https://${raw}`;
             let warning = '';
             try {
                 new URL(normalized);
             } catch {
-                warning = 'A URL informada parece incompleta, mas o QR Code será gerado com o texto digitado.';
+                warning = 'The URL appears incomplete, but the QR code will be generated using the entered text.';
             }
             return { payload: normalized, warning };
         }
         case 'text': {
             const raw = (d.text || '').trim();
-            if (!raw) return { payload: '', error: 'Digite algum texto para gerar o QR Code.' };
+            if (!raw) return { payload: '', error: 'Enter some text to generate the QR code.' };
             return { payload: d.text };
         }
         case 'wifi': {
@@ -791,7 +898,7 @@ function buildPayload(d) {
         }
         case 'vcard': {
             const fn = (d.vcardName || '').trim();
-            if (!fn) return { payload: '', error: 'Informe ao menos o nome do contato para o vCard.' };
+            if (!fn) return { payload: '', error: 'Enter at least the contact name for the vCard.' };
             const lines = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${fn}`];
             if (d.vcardPhone.trim()) lines.push(`TEL:${d.vcardPhone.trim()}`);
             if (d.vcardEmail.trim()) lines.push(`EMAIL:${d.vcardEmail.trim()}`);
@@ -801,7 +908,7 @@ function buildPayload(d) {
         }
         case 'custom': {
             const val = (d.customValue || '').trim();
-            if (!val) return { payload: '', error: 'Informe o conteúdo personalizado.' };
+            if (!val) return { payload: '', error: 'Enter the custom content.' };
             return { payload: `${d.customScheme || ''}${val}` };
         }
         default:
@@ -809,6 +916,9 @@ function buildPayload(d) {
     }
 }
 
+/**
+ * Handles the persist data operation.
+ */
 async function persistData() {
     if (!hasStoragePerm()) return;
     try {
@@ -822,6 +932,9 @@ async function persistData() {
     }
 }
 
+/**
+ * Handles the load data operation.
+ */
 async function loadData() {
     if (!hasStoragePerm()) return;
     try {
@@ -836,6 +949,10 @@ async function loadData() {
     }
 }
 
+/**
+ * Handles the show status operation.
+ * @param {*} msg Input value for msg.
+ */
 function showStatus(msg) {
     state.statusMsg = msg;
     const box = document.getElementById('qr-status-box');
@@ -853,6 +970,10 @@ function showStatus(msg) {
     }
 }
 
+/**
+ * Handles the add history entry operation.
+ * @param {*} payload Input value for payload.
+ */
 function addHistoryEntry(payload) {
     if (!payload) return;
     const first = state.history[0];
@@ -868,6 +989,9 @@ function addHistoryEntry(payload) {
     persistData();
 }
 
+/**
+ * Handles the update preview only operation.
+ */
 function updatePreviewOnly() {
     const canvas = document.getElementById('qr-live-canvas');
     const metaEl = document.getElementById('qr-meta-line');
@@ -876,13 +1000,13 @@ function updatePreviewOnly() {
     if (!canvas || !metaEl || !errEl) return;
 
     const { payload, error, warning } = buildPayload(state.draft);
-    if (payloadEl) payloadEl.textContent = payload || '(aguardando conteúdo válido)';
+    if (payloadEl) payloadEl.textContent = payload || '(waiting for valid content)';
 
     if (error) {
         errEl.className = 'qr-error';
         errEl.textContent = error;
         errEl.hidden = false;
-        metaEl.textContent = 'Preencha os campos obrigatórios para gerar.';
+        metaEl.textContent = 'Complete the required fields to generate.';
         return null;
     }
 
@@ -898,7 +1022,7 @@ function updatePreviewOnly() {
         const warnings = [];
         if (warning) warnings.push(warning);
         if (ratio < 3) {
-            warnings.push('Contraste baixo entre módulos e fundo: câmeras podem ter dificuldade para ler o código.');
+            warnings.push('Low contrast between modules and background: cameras may have difficulty reading the code.');
         }
         if (warnings.length) {
             errEl.className = 'qr-notice';
@@ -908,7 +1032,7 @@ function updatePreviewOnly() {
             errEl.hidden = true;
         }
 
-        const badgeHint = effectiveEcc !== state.draft.eccLevel ? ' (elevado para H pelo emblema)' : '';
+        const badgeHint = effectiveEcc !== state.draft.eccLevel ? ' (increased to H for the central badge)' : '';
         metaEl.textContent = `Versão ${encoded.version} (${encoded.size}×${encoded.size} módulos) • Correção ${encoded.eccLevel}${badgeHint} • ${encoded.byteLength} bytes`;
         return { payload, encoded };
     } catch (e) {
@@ -919,6 +1043,10 @@ function updatePreviewOnly() {
     }
 }
 
+/**
+ * Handles the render mode fields operation.
+ * @param {*} container Input value for container.
+ */
 function renderModeFields(container) {
     const d = state.draft;
     const onUpdate = () => {
@@ -930,29 +1058,29 @@ function renderModeFields(container) {
         const inp = el('input', { class: 'qr-input', type: 'url', placeholder: 'https://exemplo.com.br', value: d.url });
         inp.addEventListener('input', (e) => { d.url = e.target.value; onUpdate(); });
         container.append(el('div', { class: 'qr-field' }, [
-            el('label', { text: 'Endereço / URL' }),
+            el('label', { text: 'Address / URL' }),
             inp
         ]));
     } else if (d.mode === 'text') {
-        const ta = el('textarea', { class: 'qr-textarea', placeholder: 'Digite qualquer mensagem, código ou nota...' });
+        const ta = el('textarea', { class: 'qr-textarea', placeholder: 'Enter any message, code, or note...' });
         ta.value = d.text;
         ta.addEventListener('input', (e) => { d.text = e.target.value; onUpdate(); });
         container.append(el('div', { class: 'qr-field' }, [
-            el('label', { text: 'Texto livre' }),
+            el('label', { text: 'Free text' }),
             ta
         ]));
     } else if (d.mode === 'wifi') {
         const ssidInp = el('input', { class: 'qr-input', placeholder: 'Nome da rede Wi-Fi', value: d.wifiSsid });
         ssidInp.addEventListener('input', (e) => { d.wifiSsid = e.target.value; onUpdate(); });
 
-        const passInp = el('input', { class: 'qr-input', type: 'text', placeholder: 'Senha da rede', value: d.wifiPass });
+        const passInp = el('input', { class: 'qr-input', type: 'text', placeholder: 'Network password', value: d.wifiPass });
         passInp.disabled = d.wifiSecurity === 'nopass';
         passInp.addEventListener('input', (e) => { d.wifiPass = e.target.value; onUpdate(); });
 
         const secSel = el('select', { class: 'qr-select' }, [
             el('option', { value: 'WPA', text: 'WPA / WPA2 / WPA3' }),
             el('option', { value: 'WEP', text: 'WEP' }),
-            el('option', { value: 'nopass', text: 'Sem senha (Aberta)' })
+            el('option', { value: 'nopass', text: 'No password (Open)' })
         ]);
         secSel.value = d.wifiSecurity;
         secSel.addEventListener('change', (e) => {
@@ -968,9 +1096,9 @@ function renderModeFields(container) {
         container.append(
             el('div', { class: 'qr-two-cols' }, [
                 el('div', { class: 'qr-field' }, [el('label', { text: 'Nome da rede (SSID)' }), ssidInp]),
-                el('div', { class: 'qr-field' }, [el('label', { text: 'Tipo de segurança' }), secSel])
+                el('div', { class: 'qr-field' }, [el('label', { text: 'Security type' }), secSel])
             ]),
-            el('div', { class: 'qr-field' }, [el('label', { text: 'Senha' }), passInp]),
+            el('div', { class: 'qr-field' }, [el('label', { text: 'Password' }), passInp]),
             el('label', { class: 'qr-check' }, [hiddenChk, document.createTextNode('Rede Wi-Fi oculta')])
         );
     } else if (d.mode === 'vcard') {
@@ -983,7 +1111,7 @@ function renderModeFields(container) {
         const emailInp = el('input', { class: 'qr-input', type: 'email', placeholder: 'nome@empresa.com', value: d.vcardEmail });
         emailInp.addEventListener('input', (e) => { d.vcardEmail = e.target.value; onUpdate(); });
 
-        const orgInp = el('input', { class: 'qr-input', placeholder: 'Empresa / Organização', value: d.vcardOrg });
+        const orgInp = el('input', { class: 'qr-input', placeholder: 'Company / Organization', value: d.vcardOrg });
         orgInp.addEventListener('input', (e) => { d.vcardOrg = e.target.value; onUpdate(); });
 
         container.append(
@@ -993,43 +1121,47 @@ function renderModeFields(container) {
             ]),
             el('div', { class: 'qr-two-cols' }, [
                 el('div', { class: 'qr-field' }, [el('label', { text: 'E-mail' }), emailInp]),
-                el('div', { class: 'qr-field' }, [el('label', { text: 'Organização' }), orgInp])
+                el('div', { class: 'qr-field' }, [el('label', { text: 'Organization' }), orgInp])
             ])
         );
     } else if (d.mode === 'custom') {
         const schemeSel = el('select', { class: 'qr-select' }, [
             el('option', { value: 'mailto:', text: 'E-mail (mailto:)' }),
-            el('option', { value: 'tel:', text: 'Ligação (tel:)' }),
+            el('option', { value: 'tel:', text: 'Phone call (tel:)' }),
             el('option', { value: 'smsto:', text: 'SMS (smsto:)' }),
             el('option', { value: 'geo:', text: 'Coordenadas (geo:)' }),
-            el('option', { value: '', text: 'String bruta (sem prefixo)' })
+            el('option', { value: '', text: 'Raw string (no prefix)' })
         ]);
         schemeSel.value = d.customScheme;
         schemeSel.addEventListener('change', (e) => { d.customScheme = e.target.value; onUpdate(); });
 
-        const valInp = el('input', { class: 'qr-input', placeholder: 'Ex.: contato@dominio.com ou -23.55,-46.63', value: d.customValue });
+        const valInp = el('input', { class: 'qr-input', placeholder: 'E.g. contact@domain.com or -23.55,-46.63', value: d.customValue });
         valInp.addEventListener('input', (e) => { d.customValue = e.target.value; onUpdate(); });
 
         container.append(
             el('div', { class: 'qr-two-cols' }, [
                 el('div', { class: 'qr-field' }, [el('label', { text: 'Prefixo / Esquema' }), schemeSel]),
-                el('div', { class: 'qr-field' }, [el('label', { text: 'Valor' }), valInp])
+                el('div', { class: 'qr-field' }, [el('label', { text: 'Value' }), valInp])
             ])
         );
     }
 }
 
+/**
+ * Handles the render generator tab operation.
+ * @param {*} main Input value for main.
+ */
 function renderGeneratorTab(main) {
     const d = state.draft;
     const grid = el('div', { class: 'qr-grid' });
 
     // Left column: Configuration
     const leftCard = el('div', { class: 'qr-card' });
-    leftCard.append(el('h3', { class: 'qr-section-title', text: 'Conteúdo do QR Code' }));
+    leftCard.append(el('h3', { class: 'qr-section-title', text: 'QR code content' }));
 
     const modes = [
         { id: 'url', label: 'URL / Link' },
-        { id: 'text', label: 'Texto' },
+        { id: 'text', label: 'Text' },
         { id: 'wifi', label: 'Wi-Fi' },
         { id: 'vcard', label: 'Contato' },
         { id: 'custom', label: 'Personalizado' }
@@ -1059,7 +1191,7 @@ function renderGeneratorTab(main) {
         sw.addEventListener('click', () => { d.moduleColor = hex; render(); persistData(); });
         fgSwatches.append(sw);
     }
-    const fgPicker = el('input', { type: 'color', class: 'qr-color-input', value: d.moduleColor, title: 'Cor personalizada dos módulos' });
+    const fgPicker = el('input', { type: 'color', class: 'qr-color-input', value: d.moduleColor, title: 'Custom module color' });
     fgPicker.addEventListener('input', (e) => { d.moduleColor = e.target.value; updatePreviewOnly(); persistData(); });
     fgSwatches.append(fgPicker);
 
@@ -1076,13 +1208,13 @@ function renderGeneratorTab(main) {
     bgSwatches.append(bgPicker);
 
     leftCard.append(el('div', { class: 'qr-two-cols' }, [
-        el('div', { class: 'qr-field' }, [el('label', { text: 'Cor dos módulos' }), fgSwatches]),
+        el('div', { class: 'qr-field' }, [el('label', { text: 'Module color' }), fgSwatches]),
         el('div', { class: 'qr-field' }, [el('label', { text: 'Cor de fundo' }), bgSwatches])
     ]));
 
     // Style & Eyes
     const modStyleSel = el('select', { class: 'qr-select' }, [
-        el('option', { value: 'square', text: 'Quadrado clássico' }),
+        el('option', { value: 'square', text: 'Classic square' }),
         el('option', { value: 'rounded', text: 'Arredondado' }),
         el('option', { value: 'dots', text: 'Pontos circulares' })
     ]);
@@ -1098,7 +1230,7 @@ function renderGeneratorTab(main) {
     eyeStyleSel.addEventListener('change', (e) => { d.eyeStyle = e.target.value; updatePreviewOnly(); persistData(); });
 
     leftCard.append(el('div', { class: 'qr-two-cols' }, [
-        el('div', { class: 'qr-field' }, [el('label', { text: 'Estilo dos módulos' }), modStyleSel]),
+        el('div', { class: 'qr-field' }, [el('label', { text: 'Module style' }), modStyleSel]),
         el('div', { class: 'qr-field' }, [el('label', { text: 'Estilo dos cantos' }), eyeStyleSel])
     ]));
 
@@ -1113,9 +1245,9 @@ function renderGeneratorTab(main) {
     sizeSel.addEventListener('change', (e) => { d.pxSize = Number(e.target.value) || 360; updatePreviewOnly(); persistData(); });
 
     const marginSel = el('select', { class: 'qr-select' }, [
-        el('option', { value: '0', text: 'Sem margem (0)' }),
+        el('option', { value: '0', text: 'No margin (0)' }),
         el('option', { value: '1', text: 'Compacta (1)' }),
-        el('option', { value: '2', text: 'Padrão (2)' }),
+        el('option', { value: '2', text: 'Default (2)' }),
         el('option', { value: '4', text: 'Ampla (4)' })
     ]);
     marginSel.value = String(d.margin);
@@ -1123,15 +1255,15 @@ function renderGeneratorTab(main) {
 
     const eccSel = el('select', { class: 'qr-select' }, [
         el('option', { value: 'L', text: 'Baixa (L - 7%)' }),
-        el('option', { value: 'M', text: 'Média (M - 15%)' }),
+        el('option', { value: 'M', text: 'Medium (M - 15%)' }),
         el('option', { value: 'Q', text: 'Alta (Q - 25%)' }),
-        el('option', { value: 'H', text: 'Máxima (H - 30%)' })
+        el('option', { value: 'H', text: 'High (H - 30%)' })
     ]);
     eccSel.value = d.eccLevel;
     eccSel.addEventListener('change', (e) => { d.eccLevel = e.target.value; updatePreviewOnly(); persistData(); });
 
     leftCard.append(el('div', { class: 'qr-two-cols' }, [
-        el('div', { class: 'qr-field' }, [el('label', { text: 'Resolução de exportação' }), sizeSel]),
+        el('div', { class: 'qr-field' }, [el('label', { text: 'Export resolution' }), sizeSel]),
         el('div', { class: 'qr-field' }, [el('label', { text: 'Margem externa' }), marginSel])
     ]));
 
@@ -1148,18 +1280,18 @@ function renderGeneratorTab(main) {
 
     leftCard.append(
         el('div', { class: 'qr-two-cols' }, [
-            el('div', { class: 'qr-field' }, [el('label', { text: 'Nível de correção de erro' }), eccSel]),
+            el('div', { class: 'qr-field' }, [el('label', { text: 'Error correction level' }), eccSel]),
             el('div', { class: 'qr-field' }, [
                 el('label', { text: 'Emblema / Monograma central' }),
                 el('div', { class: 'qr-swatches' }, [badgeTxt, badgeCol])
             ])
         ]),
-        el('label', { class: 'qr-check' }, [badgeChk, document.createTextNode('Exibir emblema central (ativa correção H automática)')])
+        el('label', { class: 'qr-check' }, [badgeChk, document.createTextNode('Show central badge (automatically enables H correction)')])
     );
 
     // Right column: Preview & Export
     const rightCard = el('div', { class: 'qr-card' });
-    rightCard.append(el('h3', { class: 'qr-section-title', text: 'Pré-visualização em tempo real' }));
+    rightCard.append(el('h3', { class: 'qr-section-title', text: 'Live preview' }));
 
     const previewBox = el('div', { class: 'qr-preview-box' });
     const canvas = el('canvas', { id: 'qr-live-canvas', class: 'qr-canvas' });
@@ -1170,7 +1302,7 @@ function renderGeneratorTab(main) {
     validationBox.hidden = true;
 
     const payloadBox = el('div', { class: 'qr-field' }, [
-        el('label', { text: 'Conteúdo codificado' }),
+        el('label', { text: 'Encoded content' }),
         el('div', { id: 'qr-payload-preview', class: 'qr-item-sub' })
     ]);
 
@@ -1183,7 +1315,7 @@ function renderGeneratorTab(main) {
         const res = updatePreviewOnly();
         if (!res) return;
         if (!hasImageDownloadPerm()) {
-            showStatus('Permissão opcional "image:download" desativada. Ative em Aplicativos Instalados para exportar arquivos.');
+            showStatus('Optional permission "image:download" is disabled. Enable it in Installed Apps to export files.');
             return;
         }
         const hiCanvas = document.createElement('canvas');
@@ -1193,9 +1325,9 @@ function renderGeneratorTab(main) {
         try {
             await window.pluggeding.files.downloadImage(slug, dataUrl);
             addHistoryEntry(res.payload);
-            showStatus('QR Code PNG exportado com sucesso.');
+            showStatus('QR code PNG exported successfully.');
         } catch (err) {
-            showStatus(err?.message || 'Não foi possível exportar a imagem PNG.');
+            showStatus(err?.message || 'Unable to export the PNG image.');
         }
     });
 
@@ -1205,7 +1337,7 @@ function renderGeneratorTab(main) {
         const res = updatePreviewOnly();
         if (!res) return;
         if (!hasImageDownloadPerm()) {
-            showStatus('Permissão opcional "image:download" desativada. Use "Copiar SVG" ou ative a permissão.');
+            showStatus('Optional permission "image:download" is disabled. Use "Copy SVG" or enable the permission.');
             return;
         }
         const svgStr = buildQrSvg(res.encoded, state.draft);
@@ -1214,40 +1346,40 @@ function renderGeneratorTab(main) {
         try {
             await window.pluggeding.files.downloadImage(slug, dataUrl);
             addHistoryEntry(res.payload);
-            showStatus('QR Code SVG exportado com sucesso.');
+            showStatus('QR code SVG exported successfully.');
         } catch (err) {
-            showStatus(err?.message || 'Não foi possível exportar o arquivo SVG.');
+            showStatus(err?.message || 'Unable to export the SVG file.');
         }
     });
 
-    const copyPayloadBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Copiar conteúdo' });
+    const copyPayloadBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Copy content' });
     copyPayloadBtn.addEventListener('click', () => {
         const res = updatePreviewOnly();
         if (!res) return;
         copyText(res.payload);
         addHistoryEntry(res.payload);
-        showStatus('Conteúdo do QR Code copiado.');
+        showStatus('QR code content copiado.');
     });
 
-    const copySvgBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Copiar código SVG' });
+    const copySvgBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Copy SVG code' });
     copySvgBtn.addEventListener('click', () => {
         const res = updatePreviewOnly();
         if (!res) return;
         const svgStr = buildQrSvg(res.encoded, state.draft);
         copyText(svgStr);
         addHistoryEntry(res.payload);
-        showStatus('Código SVG vetorial copiado.');
+        showStatus('Vector SVG code copied.');
     });
 
-    const saveHistBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Salvar no histórico' });
+    const saveHistBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Save to history' });
     saveHistBtn.addEventListener('click', () => {
         const res = updatePreviewOnly();
         if (!res) return;
         addHistoryEntry(res.payload);
-        showStatus(hasStoragePerm() ? 'QR Code salvo no histórico local.' : 'Salvo no histórico desta sessão.');
+        showStatus(hasStoragePerm() ? 'QR code saved to local history.' : 'Saved to this session's history.');
     });
 
-    const saveTplBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Salvar como modelo' });
+    const saveTplBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Save as template' });
     saveTplBtn.addEventListener('click', () => {
         const { payload } = buildPayload(state.draft);
         const name = `${state.draft.mode.toUpperCase()} • ${(payload || 'Personalizado').slice(0, 26)}`;
@@ -1258,7 +1390,7 @@ function renderGeneratorTab(main) {
         });
         state.templates = state.templates.slice(0, 20);
         persistData();
-        showStatus('Modelo reutilizável salvo na aba Modelos.');
+        showStatus('Reusable template saved in the Templates tab.');
     });
 
     actions.append(pngBtn, svgBtn, copyPayloadBtn, copySvgBtn, saveHistBtn, saveTplBtn);
@@ -1267,7 +1399,7 @@ function renderGeneratorTab(main) {
     if (!canDownload) {
         rightCard.append(el('div', {
             class: 'qr-notice',
-            text: 'Permissão opcional "image:download" está desativada. A geração, pré-visualização e cópia do conteúdo/SVG funcionam normalmente; ative a permissão nos detalhes do app para baixar arquivos PNG/SVG.'
+            text: 'Optional permission "image:download" is disabled. Generation, preview, and content/SVG copying work normally; enable the permission in app details to download PNG/SVG files.'
         }));
     }
 
@@ -1276,6 +1408,10 @@ function renderGeneratorTab(main) {
     updatePreviewOnly();
 }
 
+/**
+ * Handles the render templates tab operation.
+ * @param {*} main Input value for main.
+ */
 function renderTemplatesTab(main) {
     const list = el('div', { class: 'qr-list' });
     const all = [
@@ -1286,7 +1422,7 @@ function renderTemplatesTab(main) {
     for (const tpl of all) {
         const item = el('div', { class: 'qr-list-item' });
         const info = el('div', { class: 'qr-item-info' }, [
-            el('span', { class: 'qr-badge-tag', text: tpl.custom ? 'Modelo salvo' : 'Modelo pronto' }),
+            el('span', { class: 'qr-badge-tag', text: tpl.custom ? 'Template saved' : 'Modelo pronto' }),
             el('div', { class: 'qr-item-title', text: tpl.name }),
             el('div', { class: 'qr-item-sub', text: `Modo: ${tpl.mode.toUpperCase()} • Módulos: ${tpl.moduleStyle} • Cor: ${tpl.moduleColor}` })
         ]);
@@ -1321,6 +1457,10 @@ function renderTemplatesTab(main) {
     main.append(list);
 }
 
+/**
+ * Handles the render history tab operation.
+ * @param {*} main Input value for main.
+ */
 function renderHistoryTab(main) {
     if (!state.history.length) {
         main.append(el('div', {
@@ -1381,6 +1521,9 @@ function renderHistoryTab(main) {
     main.append(header, list);
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const root = getRoot();
     root.textContent = '';
@@ -1433,6 +1576,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Handles the init operation.
+ */
 async function init() {
     if (initialized) return;
     initialized = true;
