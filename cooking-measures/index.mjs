@@ -5,18 +5,18 @@
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
 const INGREDIENTS = {
-    agua: { label: 'Água / Leite', density: 1.0 },
+    agua: { label: 'Water / Milk', density: 1.0 },
     farinha: { label: 'Farinha de trigo', density: 0.53 },
-    acucar: { label: 'Açúcar refinado', density: 0.85 },
+    acucar: { label: 'Granulated sugar', density: 0.85 },
     manteiga: { label: 'Manteiga', density: 0.91 },
     arroz: { label: 'Arroz cru', density: 0.82 },
-    oleo: { label: 'Óleo vegetal', density: 0.92 }
+    oleo: { label: 'Vegetable oil', density: 0.92 }
 };
 
 const UNITS = [
-    { id: 'xicara', label: 'Xícara (240 ml)', ml: 240, weight: false },
+    { id: 'xicara', label: 'Cup (240 ml)', ml: 240, weight: false },
     { id: 'sopa', label: 'Colher de sopa (15 ml)', ml: 15, weight: false },
-    { id: 'cha', label: 'Colher de chá (5 ml)', ml: 5, weight: false },
+    { id: 'cha', label: 'Teaspoon (5 ml)', ml: 5, weight: false },
     { id: 'ml', label: 'Mililitros (ml)', ml: 1, weight: false },
     { id: 'g', label: 'Gramas (g)', ml: 1, weight: true }
 ];
@@ -72,10 +72,17 @@ grid.append(qtyWrap, unitWrap);
 const list = document.createElement('div');
 list.className = 'pg-list';
 
+/**
+ * Handles the format num operation.
+ * @param {*} value Input value for value.
+ */
 function formatNum(value) {
     return Number.isFinite(value) ? Number(value.toFixed(2)).toString() : '0';
 }
 
+/**
+ * Handles the update operation.
+ */
 function update() {
     const amount = Math.max(0, Number(qtyInput.value) || 0);
     const ing = INGREDIENTS[ingSelect.value];
