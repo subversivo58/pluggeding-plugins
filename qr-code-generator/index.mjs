@@ -129,6 +129,11 @@ function encodeQrMatrix(text, eccLevel = 'M') {
 
     const totalDataCw = spec[1] * spec[2] + spec[3] * spec[4];
     const bits = [];
+    /**
+      * Handles the push bits operation.
+     * @param {*} val Input value for val.
+     * @param {*} len Input value for len.
+     */
     const pushBits = (val, len) => {
         for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
     };
@@ -190,12 +195,23 @@ function encodeQrMatrix(text, eccLevel = 'M') {
     const modules = Array.from({ length: size }, () => new Uint8Array(size));
     const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
 
+    /**
+      * Handles the set func operation.
+     * @param {*} r Input value for r.
+     * @param {*} c Input value for c.
+     * @param {*} dark Input value for dark.
+     */
     const setFunc = (r, c, dark) => {
         if (r < 0 || r >= size || c < 0 || c >= size) return;
         modules[r][c] = dark ? 1 : 0;
         isFunc[r][c] = 1;
     };
 
+    /**
+      * Handles the draw finder operation.
+     * @param {*} row Input value for row.
+     * @param {*} col Input value for col.
+     */
     const drawFinder = (row, col) => {
         for (let dr = -1; dr <= 7; dr++) {
             for (let dc = -1; dc <= 7; dc++) {
@@ -291,6 +307,12 @@ function encodeQrMatrix(text, eccLevel = 'M') {
         upward = !upward;
     }
 
+    /**
+      * Handles the mask fn operation.
+     * @param {*} mask Input value for mask.
+     * @param {*} r Input value for r.
+     * @param {*} c Input value for c.
+     */
     const maskFn = (mask, r, c) => {
         switch (mask) {
             case 0: return (r + c) % 2 === 0;
@@ -305,6 +327,11 @@ function encodeQrMatrix(text, eccLevel = 'M') {
         }
     };
 
+    /**
+      * Handles the write format bits operation.
+     * @param {*} grid Input value for grid.
+     * @param {*} mask Input value for mask.
+     */
     const writeFormatBits = (grid, mask) => {
         const data = (ECC_BITS[eccLevel] << 3) | mask;
         let rem = data;
@@ -319,6 +346,10 @@ function encodeQrMatrix(text, eccLevel = 'M') {
         for (let i = 8; i < 15; i++) grid[size - 15 + i][8] = (fBits >>> i) & 1;
     };
 
+    /**
+      * Handles the eval penalty operation.
+     * @param {*} grid Input value for grid.
+     */
     const evalPenalty = (grid) => {
         let penalty = 0;
         // Rule 1: 5+ adjacent same color in row/col
@@ -350,6 +381,10 @@ function encodeQrMatrix(text, eccLevel = 'M') {
             }
         }
         // Rule 3: finder-like patterns
+        /**
+          * Handles the match pattern operation.
+         * @param {*} line Input value for line.
+         */
         const matchPattern = (line) => {
             let count = 0;
             for (let i = 0; i <= line.length - 11; i++) {
@@ -553,6 +588,10 @@ function hexLuminance(hex) {
     const r = parseInt(clean.slice(0, 2), 16) / 255;
     const g = parseInt(clean.slice(2, 4), 16) / 255;
     const b = parseInt(clean.slice(4, 6), 16) / 255;
+    /**
+      * Handles the lin operation.
+     * @param {*} c Input value for c.
+     */
     const lin = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
     return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
@@ -765,6 +804,11 @@ function buildQrSvg(encoded, opts) {
     parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${px} ${px}" width="${px}" height="${px}">`);
     parts.push(`<rect width="${px}" height="${px}" fill="${escapeXml(opts.bgColor)}"/>`);
 
+    /**
+      * Handles the add finder operation.
+     * @param {*} row Input value for row.
+     * @param {*} col Input value for col.
+     */
     const addFinder = (row, col) => {
         const x = (off + col * m).toFixed(2);
         const y = (off + row * m).toFixed(2);
@@ -1049,6 +1093,9 @@ function updatePreviewOnly() {
  */
 function renderModeFields(container) {
     const d = state.draft;
+    /**
+      * Handles the on update operation.
+     */
     const onUpdate = () => {
         updatePreviewOnly();
         persistData();
