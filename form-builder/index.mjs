@@ -7,18 +7,24 @@
 const STORAGE_KEY = 'forms_v1';
 
 const FIELD_TYPES = [
-    { type: 'text', label: 'Texto curto', badge: 'Texto' },
-    { type: 'number', label: 'Número', badge: 'Número' },
-    { type: 'date', label: 'Data', badge: 'Data' },
-    { type: 'select', label: 'Lista de seleção', badge: 'Seleção' },
-    { type: 'checkbox', label: 'Caixa de seleção', badge: 'Checkbox' },
-    { type: 'textarea', label: 'Área de texto', badge: 'Texto longo' }
+    { type: 'text', label: 'Short text', badge: 'Text' },
+    { type: 'number', label: 'Number', badge: 'Number' },
+    { type: 'date', label: 'Date', badge: 'Date' },
+    { type: 'select', label: 'Select list', badge: 'Selection' },
+    { type: 'checkbox', label: 'Checkbox', badge: 'Checkbox' },
+    { type: 'textarea', label: 'Text area', badge: 'Text longo' }
 ];
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/**
+ * Handles the default forms operation.
+ */
 function defaultForms() {
     const f1 = uid();
     const f2 = uid();
@@ -27,8 +33,8 @@ function defaultForms() {
     return [
         {
             id: uid(),
-            title: 'Pesquisa de Satisfação',
-            description: 'Avalie sua experiência e envie sugestões de melhoria.',
+            title: 'Customer Satisfaction Survey',
+            description: 'Rate your experience and send suggestions for improvement.',
             fields: [
                 {
                     id: f1,
@@ -54,14 +60,14 @@ function defaultForms() {
                 {
                     id: f3,
                     type: 'select',
-                    label: 'Área avaliada',
+                    label: 'Area reviewed',
                     required: true,
                     options: ['Atendimento', 'Produto', 'Entrega', 'Suporte']
                 },
                 {
                     id: f4,
                     type: 'textarea',
-                    label: 'Comentários',
+                    label: 'Comments',
                     placeholder: 'Conte mais detalhes...',
                     required: false,
                     minLength: null,
@@ -77,7 +83,7 @@ function defaultForms() {
                         [f1]: 'Marina Costa',
                         [f2]: 9,
                         [f3]: 'Produto',
-                        [f4]: 'Interface muito prática e rápida.'
+                        [f4]: 'Very practical and fast interface.'
                     }
                 }
             ]
@@ -97,6 +103,12 @@ const state = {
     dragFieldId: null
 };
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -109,10 +121,16 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the persist operation.
+ */
 async function persist() {
     await window.pluggeding.storage.set(STORAGE_KEY, { forms: state.forms });
 }
 
+/**
+ * Handles the active form operation.
+ */
 function activeForm() {
     let f = state.forms.find(x => x.id === state.activeFormId);
     if (!f && state.forms.length) {
@@ -122,6 +140,10 @@ function activeForm() {
     return f || null;
 }
 
+/**
+ * Handles the show flash operation.
+ * @param {*} msg Input value for msg.
+ */
 function showFlash(msg) {
     state.flash = msg;
     render();
@@ -133,6 +155,10 @@ function showFlash(msg) {
     }, 2600);
 }
 
+/**
+ * Handles the copy text operation.
+ * @param {*} text Input value for text.
+ */
 function copyText(text) {
     let copied = false;
     const ta = document.createElement('textarea');
@@ -156,6 +182,10 @@ function copyText(text) {
     }
 }
 
+/**
+ * Handles the csv safe cell operation.
+ * @param {*} value Input value for value.
+ */
 function csvSafeCell(value) {
     let str = value === null || value === undefined ? '' : String(value);
     if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
@@ -163,13 +193,17 @@ function csvSafeCell(value) {
     return str;
 }
 
+/**
+ * Handles the build csv operation.
+ * @param {*} form Input value for form.
+ */
 function buildCsv(form) {
-    const headers = ['Data de Envio', ...form.fields.map(f => f.label)];
+    const headers = ['Submission Date', ...form.fields.map(f => f.label)];
     const rows = form.responses.map(r => {
         const dt = new Date(r.submittedAt).toLocaleString('pt-BR');
         const cells = form.fields.map(f => {
             const v = r.values?.[f.id];
-            if (f.type === 'checkbox') return v ? 'Sim' : 'Não';
+            if (f.type === 'checkbox') return v ? 'Yes' : 'No';
             return v ?? '';
         });
         return [dt, ...cells].map(csvSafeCell).join(',');
@@ -177,19 +211,23 @@ function buildCsv(form) {
     return [headers.map(csvSafeCell).join(','), ...rows].join('\n');
 }
 
+/**
+ * Handles the open csv modal operation.
+ * @param {*} form Input value for form.
+ */
 function openCsvModal(form) {
     const csv = buildCsv(form);
     const ta = el('textarea', { class: 'fb-input fb-csv-ta', readonly: '' });
     ta.value = csv;
 
     const close = () => back.remove();
-    const copyBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-primary', text: 'Copiar CSV' });
+    const copyBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-primary', text: 'Copy CSV' });
     copyBtn.addEventListener('click', () => {
         copyText(csv);
-        copyBtn.textContent = 'Copiado!';
-        setTimeout(() => { copyBtn.textContent = 'Copiar CSV'; }, 1500);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy CSV'; }, 1500);
     });
-    const closeBtn = el('button', { type: 'button', class: 'fb-btn', text: 'Fechar' });
+    const closeBtn = el('button', { type: 'button', class: 'fb-btn', text: 'Close' });
     closeBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'fb-modal' }, [
@@ -205,6 +243,10 @@ function openCsvModal(form) {
     document.body.append(back);
 }
 
+/**
+ * Handles the create new field operation.
+ * @param {*} type Input value for type.
+ */
 function createNewField(type) {
     const meta = FIELD_TYPES.find(t => t.type === type) || FIELD_TYPES[0];
     const base = {
@@ -226,11 +268,17 @@ function createNewField(type) {
         base.min = '';
         base.max = '';
     } else if (type === 'select') {
-        base.options = ['Opção 1', 'Opção 2', 'Opção 3'];
+        base.options = ['Option 1', 'Option 2', 'Option 3'];
     }
     return base;
 }
 
+/**
+ * Handles the move field operation.
+ * @param {*} form Input value for form.
+ * @param {*} index Input value for index.
+ * @param {*} delta Input value for delta.
+ */
 function moveField(form, index, delta) {
     const target = index + delta;
     if (target < 0 || target >= form.fields.length) return;
@@ -238,20 +286,24 @@ function moveField(form, index, delta) {
     form.fields.splice(target, 0, item);
 }
 
+/**
+ * Handles the validate preview form operation.
+ * @param {*} form Input value for form.
+ */
 function validatePreviewForm(form) {
     const errors = {};
     for (const field of form.fields) {
         const raw = state.previewValues[field.id];
         if (field.type === 'checkbox') {
             if (field.required && !raw) {
-                errors[field.id] = field.errorMessage || 'Marque esta opção obrigatória.';
+                errors[field.id] = field.errorMessage || 'Check this required option.';
             }
             continue;
         }
 
         const str = raw === undefined || raw === null ? '' : String(raw).trim();
         if (field.required && !str) {
-            errors[field.id] = field.errorMessage || 'Este campo é obrigatório.';
+            errors[field.id] = field.errorMessage || 'This field is required.';
             continue;
         }
         if (!str) continue;
@@ -269,7 +321,7 @@ function validatePreviewForm(form) {
                 try {
                     const re = new RegExp(field.pattern);
                     if (!re.test(str)) {
-                        errors[field.id] = field.errorMessage || 'Formato inválido para este campo.';
+                        errors[field.id] = field.errorMessage || 'Invalid format for this field.';
                         continue;
                     }
                 } catch {
@@ -279,24 +331,24 @@ function validatePreviewForm(form) {
         } else if (field.type === 'number') {
             const num = Number(str);
             if (Number.isNaN(num)) {
-                errors[field.id] = field.errorMessage || 'Informe um número válido.';
+                errors[field.id] = field.errorMessage || 'Enter a valid number.';
                 continue;
             }
             if (field.min !== null && field.min !== '' && num < Number(field.min)) {
-                errors[field.id] = field.errorMessage || `Valor mínimo: ${field.min}.`;
+                errors[field.id] = field.errorMessage || `Minimum value: ${field.min}.`;
                 continue;
             }
             if (field.max !== null && field.max !== '' && num > Number(field.max)) {
-                errors[field.id] = field.errorMessage || `Valor máximo: ${field.max}.`;
+                errors[field.id] = field.errorMessage || `Maximum value: ${field.max}.`;
                 continue;
             }
         } else if (field.type === 'date') {
             if (field.min && str < field.min) {
-                errors[field.id] = field.errorMessage || `Data mínima: ${field.min}.`;
+                errors[field.id] = field.errorMessage || `Minimum date: ${field.min}.`;
                 continue;
             }
             if (field.max && str > field.max) {
-                errors[field.id] = field.errorMessage || `Data máxima: ${field.max}.`;
+                errors[field.id] = field.errorMessage || `Maximum date: ${field.max}.`;
                 continue;
             }
         }
@@ -304,17 +356,22 @@ function validatePreviewForm(form) {
     return errors;
 }
 
+/**
+ * Handles the render field inspector operation.
+ * @param {*} form Input value for form.
+ * @param {*} field Input value for field.
+ */
 function renderFieldInspector(form, field) {
     if (!field) {
         return el('div', { class: 'fb-card' }, [
-            el('h3', { text: 'Propriedades do campo' }),
-            el('div', { class: 'fb-empty', text: 'Selecione um campo ao lado para configurar rótulo e validações.' })
+            el('h3', { text: 'Field properties' }),
+            el('div', { class: 'fb-empty', text: 'Select a field to configure its label and validation rules.' })
         ]);
     }
 
     const labelIn = el('input', { type: 'text', class: 'fb-input', value: field.label });
     labelIn.addEventListener('change', async () => {
-        field.label = labelIn.value.trim() || 'Campo sem título';
+        field.label = labelIn.value.trim() || 'Untitled field';
         await persist();
         render();
     });
@@ -327,7 +384,7 @@ function renderFieldInspector(form, field) {
         render();
     });
 
-    const errMsgIn = el('input', { type: 'text', class: 'fb-input', value: field.errorMessage || '', placeholder: 'Mensagem personalizada de erro' });
+    const errMsgIn = el('input', { type: 'text', class: 'fb-input', value: field.errorMessage || '', placeholder: 'Custom error message' });
     errMsgIn.addEventListener('change', async () => {
         field.errorMessage = errMsgIn.value.trim();
         await persist();
@@ -335,8 +392,8 @@ function renderFieldInspector(form, field) {
 
     const items = [
         el('h3', { text: `Configurar: ${FIELD_TYPES.find(t => t.type === field.type)?.badge || field.type}` }),
-        el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Rótulo' }), labelIn]),
-        el('label', { class: 'fb-check-row' }, [reqIn, el('span', { text: 'Campo obrigatório' })])
+        el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Label' }), labelIn]),
+        el('label', { class: 'fb-check-row' }, [reqIn, el('span', { text: 'Required field' })])
     ];
 
     if (field.type !== 'checkbox' && field.type !== 'select') {
@@ -357,9 +414,9 @@ function renderFieldInspector(form, field) {
         maxIn.addEventListener('change', async () => { field.maxLength = maxIn.value === '' ? null : Number(maxIn.value); await persist(); });
         patIn.addEventListener('change', async () => { field.pattern = patIn.value.trim(); await persist(); });
         items.push(
-            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Mínimo de caracteres' }), minIn]),
-            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Máximo de caracteres' }), maxIn]),
-            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Regex de validação (opcional)' }), patIn])
+            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Minimum characters' }), minIn]),
+            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Maximum characters' }), maxIn]),
+            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Validation regex (optional)' }), patIn])
         );
     } else if (field.type === 'number') {
         const minIn = el('input', { type: 'number', class: 'fb-input', value: field.min ?? '' });
@@ -367,8 +424,8 @@ function renderFieldInspector(form, field) {
         minIn.addEventListener('change', async () => { field.min = minIn.value === '' ? null : Number(minIn.value); await persist(); });
         maxIn.addEventListener('change', async () => { field.max = maxIn.value === '' ? null : Number(maxIn.value); await persist(); });
         items.push(
-            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Valor mínimo' }), minIn]),
-            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Valor máximo' }), maxIn])
+            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Minimum value' }), minIn]),
+            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Maximum value' }), maxIn])
         );
     } else if (field.type === 'date') {
         const minIn = el('input', { type: 'date', class: 'fb-input', value: field.min || '' });
@@ -376,26 +433,30 @@ function renderFieldInspector(form, field) {
         minIn.addEventListener('change', async () => { field.min = minIn.value; await persist(); });
         maxIn.addEventListener('change', async () => { field.max = maxIn.value; await persist(); });
         items.push(
-            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Data mínima' }), minIn]),
-            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Data máxima' }), maxIn])
+            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Minimum date' }), minIn]),
+            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Maximum date' }), maxIn])
         );
     } else if (field.type === 'select') {
-        const optsTa = el('textarea', { class: 'fb-textarea', rows: '4', placeholder: 'Uma opção por linha' });
+        const optsTa = el('textarea', { class: 'fb-textarea', rows: '4', placeholder: 'One option per line' });
         optsTa.value = (field.options || []).join('\n');
         optsTa.addEventListener('change', async () => {
             const list = optsTa.value.split('\n').map(s => s.trim()).filter(Boolean);
-            field.options = list.length ? list : ['Opção 1'];
+            field.options = list.length ? list : ['Option 1'];
             await persist();
             render();
         });
-        items.push(el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Opções (uma por linha)' }), optsTa]));
+        items.push(el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Options (one per line)' }), optsTa]));
     }
 
-    items.push(el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Mensagem de erro customizada' }), errMsgIn]));
+    items.push(el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Custom error message' }), errMsgIn]));
 
     return el('div', { class: 'fb-card' }, items);
 }
 
+/**
+ * Handles the render builder tab operation.
+ * @param {*} form Input value for form.
+ */
 function renderBuilderTab(form) {
     const paletteBtns = FIELD_TYPES.map(ft => {
         const b = el('button', { type: 'button', class: 'fb-palette-btn' }, [
@@ -413,18 +474,18 @@ function renderBuilderTab(form) {
     });
 
     const paletteCard = el('div', { class: 'fb-card' }, [
-        el('h3', { text: 'Adicionar campo' }),
+        el('h3', { text: 'Add field' }),
         ...paletteBtns
     ]);
 
-    const titleIn = el('input', { type: 'text', class: 'fb-input', value: form.title, placeholder: 'Título do formulário' });
+    const titleIn = el('input', { type: 'text', class: 'fb-input', value: form.title, placeholder: 'Form title' });
     titleIn.addEventListener('change', async () => {
         form.title = titleIn.value.trim() || 'Formulário sem título';
         await persist();
         render();
     });
 
-    const descIn = el('input', { type: 'text', class: 'fb-input', value: form.description || '', placeholder: 'Descrição do formulário' });
+    const descIn = el('input', { type: 'text', class: 'fb-input', value: form.description || '', placeholder: 'Form description' });
     descIn.addEventListener('change', async () => {
         form.description = descIn.value.trim();
         await persist();
@@ -432,11 +493,11 @@ function renderBuilderTab(form) {
 
     const fieldsBox = el('div', { class: 'fb-fields-list' });
     if (!form.fields.length) {
-        fieldsBox.append(el('div', { class: 'fb-empty', text: 'Adicione campos pela barra à esquerda.' }));
+        fieldsBox.append(el('div', { class: 'fb-empty', text: 'Add fields using the toolbar on the left.' }));
     } else {
         form.fields.forEach((field, idx) => {
             const typeMeta = FIELD_TYPES.find(t => t.type === field.type) || { badge: field.type };
-            const upBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-sm', text: '↑', title: 'Mover acima' });
+            const upBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-sm', text: '↑', title: 'Move up' });
             upBtn.disabled = idx === 0;
             upBtn.addEventListener('click', async (e) => {
                 e.stopPropagation();
@@ -445,7 +506,7 @@ function renderBuilderTab(form) {
                 render();
             });
 
-            const downBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-sm', text: '↓', title: 'Mover abaixo' });
+            const downBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-sm', text: '↓', title: 'Move down' });
             downBtn.disabled = idx === form.fields.length - 1;
             downBtn.addEventListener('click', async (e) => {
                 e.stopPropagation();
@@ -454,7 +515,7 @@ function renderBuilderTab(form) {
                 render();
             });
 
-            const delBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-sm fb-btn-danger', text: 'Excluir' });
+            const delBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-sm fb-btn-danger', text: 'Delete' });
             delBtn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 form.fields = form.fields.filter(x => x.id !== field.id);
@@ -511,7 +572,7 @@ function renderBuilderTab(form) {
 
     const canvasCard = el('div', { class: 'fb-card' }, [
         el('div', { class: 'fb-form-meta' }, [
-            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Título do formulário' }), titleIn]),
+            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Form title' }), titleIn]),
             el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Descrição' }), descIn])
         ]),
         el('h3', { text: `Campos (${form.fields.length}) — clique para editar ou arraste para reordenar` }),
@@ -528,10 +589,14 @@ function renderBuilderTab(form) {
     ]);
 }
 
+/**
+ * Handles the render preview tab operation.
+ * @param {*} form Input value for form.
+ */
 function renderPreviewTab(form) {
     const children = [
         el('h2', { class: 'fb-preview-title', text: form.title }),
-        el('p', { class: 'fb-preview-desc', text: form.description || 'Preencha os campos abaixo.' })
+        el('p', { class: 'fb-preview-desc', text: form.description || 'Fill in the fields below.' })
     ];
 
     if (state.flash) {
@@ -539,7 +604,7 @@ function renderPreviewTab(form) {
     }
 
     if (!form.fields.length) {
-        children.push(el('div', { class: 'fb-empty', text: 'Este formulário ainda não possui campos configurados.' }));
+        children.push(el('div', { class: 'fb-empty', text: 'This form does not have any fields configured yet.' }));
         return el('div', { class: 'fb-preview-wrap' }, children);
     }
 
@@ -574,7 +639,7 @@ function renderPreviewTab(form) {
             ctrl.addEventListener('input', () => { state.previewValues[field.id] = ctrl.value; });
         } else if (field.type === 'select') {
             ctrl = el('select', { class: 'fb-select' }, [
-                el('option', { value: '', text: 'Selecione uma opção...' }),
+                el('option', { value: '', text: 'Select an option...' }),
                 ...(field.options || []).map(o => {
                     const opt = el('option', { value: o, text: o });
                     if (val === o) opt.selected = true;
@@ -597,7 +662,7 @@ function renderPreviewTab(form) {
         children.push(wrap);
     }
 
-    const submitBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-primary', text: 'Enviar resposta' });
+    const submitBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-primary', text: 'Submit response' });
     submitBtn.addEventListener('click', async () => {
         const errors = validatePreviewForm(form);
         state.previewErrors = errors;
@@ -622,10 +687,10 @@ function renderPreviewTab(form) {
         state.previewValues = {};
         state.previewErrors = {};
         await persist();
-        showFlash('Resposta registrada com sucesso!');
+        showFlash('Response submitted successfully!');
     });
 
-    const clearBtn = el('button', { type: 'button', class: 'fb-btn', text: 'Limpar' });
+    const clearBtn = el('button', { type: 'button', class: 'fb-btn', text: 'Clear' });
     clearBtn.addEventListener('click', () => {
         state.previewValues = {};
         state.previewErrors = {};
@@ -636,6 +701,10 @@ function renderPreviewTab(form) {
     return el('div', { class: 'fb-preview-wrap' }, children);
 }
 
+/**
+ * Handles the render responses tab operation.
+ * @param {*} form Input value for form.
+ */
 function renderResponsesTab(form) {
     const q = state.responseSearch.trim().toLowerCase();
     const list = form.responses.filter(r => {
@@ -647,7 +716,7 @@ function renderResponsesTab(form) {
         type: 'search',
         class: 'fb-input',
         value: state.responseSearch,
-        placeholder: 'Filtrar respostas...'
+        placeholder: 'Filter responses...'
     });
     searchIn.addEventListener('input', () => {
         const pos = searchIn.selectionStart;
@@ -661,7 +730,7 @@ function renderResponsesTab(form) {
     });
     searchIn.classList.add('fb-resp-search');
 
-    const csvBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-primary', text: 'Exportar CSV' });
+    const csvBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-primary', text: 'Export CSV' });
     csvBtn.addEventListener('click', () => openCsvModal(form));
 
     const children = [
@@ -672,18 +741,18 @@ function renderResponsesTab(form) {
     ];
 
     if (!list.length) {
-        children.push(el('div', { class: 'fb-empty', text: 'Nenhuma resposta encontrada.' }));
+        children.push(el('div', { class: 'fb-empty', text: 'No responses found.' }));
         return el('div', { class: 'fb-card' }, children);
     }
 
     const headRow = el('tr', {}, [
-        el('th', { text: 'Data' }),
+        el('th', { text: 'Date' }),
         ...form.fields.map(f => el('th', { text: f.label })),
-        el('th', { text: 'Ações' })
+        el('th', { text: 'Actions' })
     ]);
 
     const bodyRows = list.map(r => {
-        const delBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-sm fb-btn-danger', text: 'Excluir' });
+        const delBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-sm fb-btn-danger', text: 'Delete' });
         delBtn.addEventListener('click', async () => {
             form.responses = form.responses.filter(x => x.id !== r.id);
             await persist();
@@ -694,7 +763,7 @@ function renderResponsesTab(form) {
             el('td', { text: new Date(r.submittedAt).toLocaleString('pt-BR') }),
             ...form.fields.map(f => {
                 const v = r.values?.[f.id];
-                const txt = f.type === 'checkbox' ? (v ? 'Sim' : 'Não') : String(v ?? '—');
+                const txt = f.type === 'checkbox' ? (v ? 'Yes' : 'No') : String(v ?? '—');
                 return el('td', { text: txt });
             }),
             el('td', {}, [delBtn])
@@ -711,6 +780,9 @@ function renderResponsesTab(form) {
     return el('div', { class: 'fb-card' }, children);
 }
 
+/**
+ * Handles the get root operation.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -721,6 +793,9 @@ function getRoot() {
     return root;
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const root = getRoot();
     const form = activeForm();
@@ -738,12 +813,12 @@ function render() {
         render();
     });
 
-    const newFormBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-primary', text: '+ Novo formulário' });
+    const newFormBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-primary', text: '+ New form' });
     newFormBtn.addEventListener('click', async () => {
         const nf = {
             id: uid(),
             title: `Formulário ${state.forms.length + 1}`,
-            description: 'Descreva o objetivo deste formulário.',
+            description: 'Describe the purpose of this form.',
             fields: [createNewField('text')],
             responses: []
         };
@@ -757,7 +832,7 @@ function render() {
         render();
     });
 
-    const delFormBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-danger', text: 'Excluir formulário' });
+    const delFormBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-danger', text: 'Delete formulário' });
     delFormBtn.disabled = state.forms.length <= 1;
     delFormBtn.addEventListener('click', async () => {
         if (!form || state.forms.length <= 1) return;
@@ -769,8 +844,8 @@ function render() {
     });
 
     const tabs = [
-        { id: 'builder', label: 'Construtor' },
-        { id: 'preview', label: 'Pré-visualizar e Responder' },
+        { id: 'builder', label: 'Builder' },
+        { id: 'preview', label: 'Preview and Respond' },
         { id: 'responses', label: `Respostas (${form?.responses.length || 0})` }
     ].map(t => {
         const b = el('button', { type: 'button', class: `fb-tab${state.tab === t.id ? ' active' : ''}`, text: t.label });
@@ -794,6 +869,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Handles the init plugin operation.
+ */
 async function initPlugin() {
     if (initialized) return;
     initialized = true;
