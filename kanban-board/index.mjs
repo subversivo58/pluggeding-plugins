@@ -191,6 +191,9 @@ function cardMatchesFilters(card) {
 function openBoardModal(existing = null) {
     const isEdit = Boolean(existing);
     const nameIn = el('input', { type: 'text', class: 'kb-input', value: existing?.name || '', placeholder: 'Nome do quadro' });
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
 
     const saveBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: isEdit ? 'Save' : 'Criar quadro' });
@@ -244,6 +247,9 @@ function openBoardModal(existing = null) {
 function openColumnModal(board, existing = null) {
     const isEdit = Boolean(existing);
     const nameIn = el('input', { type: 'text', class: 'kb-input', value: existing?.name || '', placeholder: 'Nome da coluna' });
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
 
     const saveBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: isEdit ? 'Save' : 'Add column' });
@@ -303,6 +309,9 @@ function openCardModal(board, col, existing = null) {
         return opt;
     }));
 
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
 
     const saveBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: isEdit ? 'Save alterações' : 'Create card' });
