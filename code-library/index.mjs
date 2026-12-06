@@ -10,54 +10,60 @@ const LANGUAGES = [
     'JavaScript', 'TypeScript', 'Python', 'HTML', 'CSS', 'SQL', 'JSON', 'Bash', 'Outro'
 ];
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/**
+ * Handles the default snippets operation.
+ */
 function defaultSnippets() {
     const now = new Date().toISOString();
     return [
         {
             id: uid(),
-            title: 'Debounce genérico',
+            title: 'Generic debounce',
             language: 'JavaScript',
-            folder: 'Utilitários',
+            folder: 'Utilities',
             tags: ['performance', 'eventos', 'dom'],
             favorite: true,
-            notes: 'Atrasa a execução de uma função até que o usuário pare de disparar eventos.',
+            notes: 'Delays function execution until the user stops triggering events.',
             code: `export function debounce(fn, delay = 300) {\n  let timer = null;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}`,
             updatedAt: now
         },
         {
             id: uid(),
-            title: 'Leitura segura de dicionário aninhado',
+            title: 'Safe nested dictionary access',
             language: 'Python',
-            folder: 'Utilitários',
+            folder: 'Utilities',
             tags: ['dict', 'helper'],
             favorite: false,
-            notes: 'Navega chaves aninhadas retornando um valor padrão quando ausente.',
+            notes: 'Traverses nested keys and returns a default value when a key is missing.',
             code: `def deep_get(data, keys, default=None):\n    cur = data\n    for key in keys:\n        if isinstance(cur, dict) and key in cur:\n            cur = cur[key]\n        else:\n            return default\n    return cur`,
             updatedAt: now
         },
         {
             id: uid(),
-            title: 'Total de vendas por mês',
+            title: 'Monthly sales totals',
             language: 'SQL',
             folder: 'Banco de Dados',
-            tags: ['relatório', 'agregação'],
+            tags: ['report', 'aggregation'],
             favorite: true,
-            notes: 'Agrupa faturamento mensal em ordem cronológica.',
+            notes: 'Groups monthly revenue in chronological order.',
             code: `SELECT\n  DATE_TRUNC('month', created_at) AS mes,\n  COUNT(*) AS pedidos,\n  SUM(total_cents) / 100.0 AS receita\nFROM orders\nWHERE status = 'paid'\nGROUP BY 1\nORDER BY 1 DESC;`,
             updatedAt: now
         },
         {
             id: uid(),
-            title: 'Grid responsivo automático',
+            title: 'Automatic responsive grid',
             language: 'CSS',
             folder: 'UI / Estilo',
             tags: ['grid', 'layout', 'responsivo'],
             favorite: false,
-            notes: 'Cria colunas flexíveis que quebram automaticamente sem media queries.',
+            notes: 'Creates flexible columns that wrap automatically without media queries.',
             code: `.cards-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n  gap: 16px;\n}`,
             updatedAt: now
         }
@@ -75,6 +81,12 @@ const state = {
     flash: ''
 };
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -87,10 +99,17 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the persist operation.
+ */
 async function persist() {
     await window.pluggeding.storage.set(STORAGE_KEY, { snippets: state.snippets });
 }
 
+/**
+ * Handles the show flash operation.
+ * @param {*} msg Input value for msg.
+ */
 function showFlash(msg) {
     state.flash = msg;
     render();
@@ -102,6 +121,10 @@ function showFlash(msg) {
     }, 2200);
 }
 
+/**
+ * Handles the copy text operation.
+ * @param {*} text Input value for text.
+ */
 function copyText(text) {
     let copied = false;
     const ta = document.createElement('textarea');
@@ -125,6 +148,11 @@ function copyText(text) {
     }
 }
 
+/**
+ * Handles the render highlighted code operation.
+ * @param {*} preNode Input value for preNode.
+ * @param {*} code Input value for code.
+ */
 function renderHighlightedCode(preNode, code) {
     const frag = document.createDocumentFragment();
     const regex = /(\/\/[^\n]*|#[^\n]*|--[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|function|return|export|import|from|if|else|for|while|switch|case|break|async|await|try|catch|class|new|def|in|is|not|and|or|None|True|False|SELECT|FROM|WHERE|GROUP|BY|ORDER|DESC|ASC|AS|COUNT|SUM|INSERT|INTO|VALUES|UPDATE|SET|DELETE|JOIN|ON|display|grid|flex|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b|[{}()\[\].,:;=<>\-+*/])/g;
@@ -155,11 +183,14 @@ function renderHighlightedCode(preNode, code) {
     preNode.replaceChildren(frag);
 }
 
+/**
+ * Handles the filtered snippets operation.
+ */
 function filteredSnippets() {
     const q = state.search.trim().toLowerCase();
     return state.snippets.filter(s => {
         if (state.scope === 'fav' && !s.favorite) return false;
-        if (state.filterFolder !== 'all' && (s.folder || 'Geral') !== state.filterFolder) return false;
+        if (state.filterFolder !== 'all' && (s.folder || 'General') !== state.filterFolder) return false;
         if (state.filterLang !== 'all' && s.language !== state.filterLang) return false;
         if (state.filterTag !== 'all' && !(s.tags || []).includes(state.filterTag)) return false;
         if (q) {
@@ -170,6 +201,10 @@ function filteredSnippets() {
     });
 }
 
+/**
+ * Handles the open snippet modal operation.
+ * @param {*} existing Input value for existing.
+ */
 function openSnippetModal(existing = null) {
     const isEdit = Boolean(existing);
     const titleIn = el('input', { type: 'text', class: 'cb-input', value: existing?.title || '', placeholder: 'Ex: Validador de e-mail' });
@@ -178,9 +213,9 @@ function openSnippetModal(existing = null) {
         if (l === (existing?.language || 'JavaScript')) opt.selected = true;
         return opt;
     }));
-    const folderIn = el('input', { type: 'text', class: 'cb-input', value: existing?.folder || 'Utilitários', placeholder: 'Pasta (ex: Utilitários)' });
-    const tagsIn = el('input', { type: 'text', class: 'cb-input', value: (existing?.tags || []).join(', '), placeholder: 'Tags separadas por vírgula' });
-    const notesIn = el('input', { type: 'text', class: 'cb-input', value: existing?.notes || '', placeholder: 'Descrição breve ou observações' });
+    const folderIn = el('input', { type: 'text', class: 'cb-input', value: existing?.folder || 'Utilities', placeholder: 'Folder (ex: Utilities)' });
+    const tagsIn = el('input', { type: 'text', class: 'cb-input', value: (existing?.tags || []).join(', '), placeholder: 'Comma-separated tags' });
+    const notesIn = el('input', { type: 'text', class: 'cb-input', value: existing?.notes || '', placeholder: 'Brief description or notes' });
 
     const favIn = el('input', { type: 'checkbox' });
     favIn.checked = Boolean(existing?.favorite);
@@ -188,7 +223,7 @@ function openSnippetModal(existing = null) {
     // Highlighted editor inside modal
     const gutter = el('div', { class: 'cb-gutter' });
     const pre = el('pre', { class: 'cb-highlight-layer' });
-    const codeTa = el('textarea', { class: 'cb-code-textarea', spellcheck: 'false', placeholder: 'Cole ou escreva seu código aqui...' });
+    const codeTa = el('textarea', { class: 'cb-code-textarea', spellcheck: 'false', placeholder: 'Paste or write your code here...' });
     codeTa.value = existing?.code || '';
 
     const updateEditor = () => {
@@ -221,13 +256,13 @@ function openSnippetModal(existing = null) {
         const title = titleIn.value.trim();
         const code = codeTa.value;
         if (!title) {
-            errMsg.textContent = 'Informe o título do trecho.';
+            errMsg.textContent = 'Enter a snippet title.';
             errMsg.style.display = 'block';
             titleIn.focus();
             return;
         }
         if (!code.trim()) {
-            errMsg.textContent = 'Informe o código do trecho.';
+            errMsg.textContent = 'Enter the snippet code.';
             errMsg.style.display = 'block';
             codeTa.focus();
             return;
@@ -242,7 +277,7 @@ function openSnippetModal(existing = null) {
             id: existing?.id || uid(),
             title,
             language: langSel.value,
-            folder: folderIn.value.trim() || 'Geral',
+            folder: folderIn.value.trim() || 'General',
             tags: Array.from(new Set(tags)),
             favorite: favIn.checked,
             notes: notesIn.value.trim(),
@@ -259,34 +294,34 @@ function openSnippetModal(existing = null) {
         state.selectedId = item.id;
         await persist();
         close();
-        showFlash(isEdit ? 'Trecho atualizado.' : 'Trecho adicionado.');
+        showFlash(isEdit ? 'Snippet updated.' : 'Snippet added.');
     };
 
     const closeBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm', text: '✕' });
     closeBtn.addEventListener('click', close);
-    const cancelBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Cancelar' });
+    const cancelBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', close);
-    const saveBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: isEdit ? 'Salvar alterações' : 'Salvar trecho' });
+    const saveBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: isEdit ? 'Save changes' : 'Save snippet' });
     saveBtn.addEventListener('click', save);
 
-    const favLabel = el('label', { class: 'cb-actions' }, [favIn, el('span', { text: 'Marcar como favorito' })]);
+    const favLabel = el('label', { class: 'cb-actions' }, [favIn, el('span', { text: 'Mark as favorite' })]);
 
     const modal = el('div', { class: 'cb-modal' }, [
         el('div', { class: 'cb-modal-head' }, [
-            el('h3', { text: isEdit ? 'Editar trecho de código' : 'Novo trecho de código' }),
+            el('h3', { text: isEdit ? 'Edit trecho de código' : 'New code snippet' }),
             closeBtn
         ]),
         el('div', { class: 'cb-row-2' }, [
-            el('div', { class: 'cb-field' }, [el('label', { text: 'Título' }), titleIn]),
-            el('div', { class: 'cb-field' }, [el('label', { text: 'Linguagem' }), langSel])
+            el('div', { class: 'cb-field' }, [el('label', { text: 'Title' }), titleIn]),
+            el('div', { class: 'cb-field' }, [el('label', { text: 'Language' }), langSel])
         ]),
         el('div', { class: 'cb-row-2' }, [
-            el('div', { class: 'cb-field' }, [el('label', { text: 'Pasta' }), folderIn]),
-            el('div', { class: 'cb-field' }, [el('label', { text: 'Etiquetas (vírgula)' }), tagsIn])
+            el('div', { class: 'cb-field' }, [el('label', { text: 'Folder' }), folderIn]),
+            el('div', { class: 'cb-field' }, [el('label', { text: 'Tags (vírgula)' }), tagsIn])
         ]),
-        el('div', { class: 'cb-field' }, [el('label', { text: 'Notas' }), notesIn]),
+        el('div', { class: 'cb-field' }, [el('label', { text: 'Notes' }), notesIn]),
         el('div', { class: 'cb-field' }, [
-            el('label', { text: 'Código' }),
+            el('label', { text: 'Code' }),
             el('div', { class: 'cb-editor-shell' }, [gutter, el('div', { class: 'cb-code-stage' }, [pre, codeTa])])
         ]),
         favLabel,
@@ -300,24 +335,27 @@ function openSnippetModal(existing = null) {
     titleIn.focus();
 }
 
+/**
+ * Handles the open export modal operation.
+ */
 function openExportModal() {
     const payload = JSON.stringify({ exportedAt: new Date().toISOString(), snippets: state.snippets }, null, 2);
     const ta = el('textarea', { class: 'cb-plain-textarea', readonly: '' });
     ta.value = payload;
 
     const close = () => back.remove();
-    const copyBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: 'Copiar biblioteca JSON' });
+    const copyBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: 'Copy JSON library' });
     copyBtn.addEventListener('click', () => {
         copyText(payload);
-        copyBtn.textContent = 'Copiado!';
-        setTimeout(() => { copyBtn.textContent = 'Copiar biblioteca JSON'; }, 1500);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy JSON library'; }, 1500);
     });
-    const closeBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Fechar' });
+    const closeBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Close' });
     closeBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'cb-modal' }, [
-        el('div', { class: 'cb-modal-head' }, [el('h3', { text: 'Exportar biblioteca' }), closeBtn]),
-        el('span', { class: 'cb-notes', text: `${state.snippets.length} trecho(s) incluído(s). Copie o JSON abaixo para salvar backup ou compartilhar.` }),
+        el('div', { class: 'cb-modal-head' }, [el('h3', { text: 'Export biblioteca' }), closeBtn]),
+        el('span', { class: 'cb-notes', text: `${state.snippets.length} snippet(s) included. Copy the JSON below to save a backup or share it.` }),
         ta,
         el('div', { class: 'cb-modal-foot' }, [copyBtn])
     ]);
@@ -326,9 +364,12 @@ function openExportModal() {
     document.body.append(back);
 }
 
+/**
+ * Handles the open import modal operation.
+ */
 function openImportModal() {
-    const ta = el('textarea', { class: 'cb-plain-textarea', placeholder: 'Cole aqui o JSON exportado ou carregue um arquivo .json acima...' });
-    const msg = el('div', { class: 'cb-notes', text: 'Os trechos válidos serão adicionados à sua biblioteca.' });
+    const ta = el('textarea', { class: 'cb-plain-textarea', placeholder: 'Paste exported JSON here or load a .json file above...' });
+    const msg = el('div', { class: 'cb-notes', text: 'Valid snippets will be added to your library.' });
 
     const fileIn = el('input', { type: 'file', accept: '.json,application/json,text/plain', class: 'cb-hidden-file' });
     fileIn.addEventListener('change', () => {
@@ -342,12 +383,12 @@ function openImportModal() {
     });
 
     const fileLabel = el('label', { class: 'cb-btn cb-file-label' }, [
-        el('span', { text: 'Escolher arquivo .json' }),
+        el('span', { text: 'Choose .json file' }),
         fileIn
     ]);
 
     const close = () => back.remove();
-    const importBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: 'Importar trechos' });
+    const importBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: 'Import trechos' });
     importBtn.addEventListener('click', async () => {
         try {
             const parsed = JSON.parse(ta.value);
@@ -361,9 +402,9 @@ function openImportModal() {
                 if (!raw || typeof raw.title !== 'string' || typeof raw.code !== 'string') continue;
                 state.snippets.unshift({
                     id: uid(),
-                    title: raw.title.trim() || 'Sem título',
+                    title: raw.title.trim() || 'Untitled',
                     language: LANGUAGES.includes(raw.language) ? raw.language : 'Outro',
-                    folder: typeof raw.folder === 'string' && raw.folder.trim() ? raw.folder.trim() : 'Importados',
+                    folder: typeof raw.folder === 'string' && raw.folder.trim() ? raw.folder.trim() : 'Imported',
                     tags: Array.isArray(raw.tags) ? raw.tags.map(t => String(t).trim()).filter(Boolean) : [],
                     favorite: Boolean(raw.favorite),
                     notes: typeof raw.notes === 'string' ? raw.notes : '',
@@ -380,11 +421,11 @@ function openImportModal() {
         }
     });
 
-    const closeBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Cancelar' });
+    const closeBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Cancel' });
     closeBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'cb-modal' }, [
-        el('div', { class: 'cb-modal-head' }, [el('h3', { text: 'Importar biblioteca JSON' }), closeBtn]),
+        el('div', { class: 'cb-modal-head' }, [el('h3', { text: 'Import biblioteca JSON' }), closeBtn]),
         el('div', { class: 'cb-actions' }, [fileLabel]),
         ta,
         msg,
@@ -395,13 +436,16 @@ function openImportModal() {
     document.body.append(back);
 }
 
+/**
+ * Handles the render sidebar operation.
+ */
 function renderSidebar() {
     const foldersMap = new Map();
     const langsMap = new Map();
     const tagsMap = new Map();
 
     for (const s of state.snippets) {
-        const f = s.folder || 'Geral';
+        const f = s.folder || 'General';
         foldersMap.set(f, (foldersMap.get(f) || 0) + 1);
         langsMap.set(s.language, (langsMap.get(s.language) || 0) + 1);
         for (const t of (s.tags || [])) tagsMap.set(t, (tagsMap.get(t) || 0) + 1);
@@ -419,16 +463,16 @@ function renderSidebar() {
     };
 
     const viewSec = el('div', { class: 'cb-side-sec' }, [
-        el('h4', { text: 'Visualização' }),
+        el('h4', { text: 'View' }),
         el('div', { class: 'cb-nav-list' }, [
-            navItem('Todos os trechos', state.snippets.length, state.scope === 'all' && state.filterFolder === 'all' && state.filterLang === 'all' && state.filterTag === 'all', () => {
+            navItem('All snippets', state.snippets.length, state.scope === 'all' && state.filterFolder === 'all' && state.filterLang === 'all' && state.filterTag === 'all', () => {
                 state.scope = 'all';
                 state.filterFolder = 'all';
                 state.filterLang = 'all';
                 state.filterTag = 'all';
                 render();
             }),
-            navItem('★ Favoritos', favCount, state.scope === 'fav', () => {
+            navItem('★ Favorites', favCount, state.scope === 'fav', () => {
                 state.scope = state.scope === 'fav' ? 'all' : 'fav';
                 render();
             })
@@ -436,7 +480,7 @@ function renderSidebar() {
     ]);
 
     const folderSec = el('div', { class: 'cb-side-sec' }, [
-        el('h4', { text: 'Pastas' }),
+        el('h4', { text: 'Folders' }),
         el('div', { class: 'cb-nav-list' }, Array.from(foldersMap.entries()).map(([folder, count]) =>
             navItem(`📁 ${folder}`, count, state.filterFolder === folder, () => {
                 state.filterFolder = state.filterFolder === folder ? 'all' : folder;
@@ -446,7 +490,7 @@ function renderSidebar() {
     ]);
 
     const langSec = el('div', { class: 'cb-side-sec' }, [
-        el('h4', { text: 'Linguagens' }),
+        el('h4', { text: 'Languages' }),
         el('div', { class: 'cb-nav-list' }, Array.from(langsMap.entries()).map(([lang, count]) =>
             navItem(lang, count, state.filterLang === lang, () => {
                 state.filterLang = state.filterLang === lang ? 'all' : lang;
@@ -469,39 +513,43 @@ function renderSidebar() {
     }));
 
     const tagSec = el('div', { class: 'cb-side-sec' }, [
-        el('h4', { text: 'Etiquetas' }),
-        tagsWrap.childNodes.length ? tagsWrap : el('span', { class: 'cb-count', text: 'Sem etiquetas' })
+        el('h4', { text: 'Tags' }),
+        tagsWrap.childNodes.length ? tagsWrap : el('span', { class: 'cb-count', text: 'No tags' })
     ]);
 
     return el('aside', { class: 'cb-sidebar' }, [viewSec, folderSec, langSec, tagSec]);
 }
 
+/**
+ * Handles the render detail operation.
+ * @param {*} snippet Input value for snippet.
+ */
 function renderDetail(snippet) {
     if (!snippet) return null;
 
     const pre = el('pre', { class: 'cb-code-pre' });
     renderHighlightedCode(pre, snippet.code);
 
-    const copyBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm cb-btn-primary', text: 'Copiar código' });
+    const copyBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm cb-btn-primary', text: 'Copy code' });
     copyBtn.addEventListener('click', () => {
         copyText(snippet.code);
         showFlash(`"${snippet.title}" copiado!`);
     });
 
-    const editBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm', text: 'Editar' });
+    const editBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm', text: 'Edit' });
     editBtn.addEventListener('click', () => openSnippetModal(snippet));
 
-    const delBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm cb-btn-danger', text: 'Excluir' });
+    const delBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-sm cb-btn-danger', text: 'Delete' });
     delBtn.addEventListener('click', async () => {
         state.snippets = state.snippets.filter(s => s.id !== snippet.id);
         state.selectedId = state.snippets[0]?.id || null;
         await persist();
-        showFlash('Trecho excluído.');
+        showFlash('Snippet deleted.');
     });
 
     const meta = el('div', { class: 'cb-meta-row' }, [
         el('span', { class: 'cb-lang-badge', text: snippet.language }),
-        el('span', { class: 'cb-folder-badge', text: snippet.folder || 'Geral' }),
+        el('span', { class: 'cb-folder-badge', text: snippet.folder || 'General' }),
         ...(snippet.tags || []).map(t => el('span', { class: 'cb-tag-chip', text: `#${t}` }))
     ]);
 
@@ -519,6 +567,9 @@ function renderDetail(snippet) {
     return el('section', { class: 'cb-detail' }, children);
 }
 
+/**
+ * Handles the get root operation.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -529,6 +580,9 @@ function getRoot() {
     return root;
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const root = getRoot();
 
@@ -540,7 +594,7 @@ function render() {
         type: 'search',
         class: 'cb-input cb-search',
         value: state.search,
-        placeholder: 'Pesquisar por título, conteúdo, linguagem ou tag...'
+        placeholder: 'Search by title, content, language, or tag...'
     });
     searchIn.addEventListener('input', () => {
         const pos = searchIn.selectionStart;
@@ -553,13 +607,13 @@ function render() {
         }
     });
 
-    const importBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Importar' });
+    const importBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Import' });
     importBtn.addEventListener('click', openImportModal);
 
-    const exportBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Exportar' });
+    const exportBtn = el('button', { type: 'button', class: 'cb-btn', text: 'Export' });
     exportBtn.addEventListener('click', openExportModal);
 
-    const newBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: '+ Novo trecho' });
+    const newBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: '+ New snippet' });
     newBtn.addEventListener('click', () => openSnippetModal(null));
 
     const topbar = el('div', { class: 'cb-topbar' }, [
@@ -576,7 +630,7 @@ function render() {
     if (detailNode) mainCol.append(detailNode);
 
     if (!list.length) {
-        mainCol.append(el('div', { class: 'cb-empty', text: 'Nenhum trecho encontrado com os filtros atuais.' }));
+        mainCol.append(el('div', { class: 'cb-empty', text: 'No snippets match the current filters.' }));
     } else {
         const grid = el('div', { class: 'cb-grid' });
         for (const s of list) {
@@ -584,7 +638,7 @@ function render() {
                 type: 'button',
                 class: `cb-star${s.favorite ? ' fav' : ''}`,
                 text: s.favorite ? '★' : '☆',
-                title: 'Favoritar'
+                title: 'Add to favorites'
             });
             starBtn.addEventListener('click', async (e) => {
                 e.stopPropagation();
@@ -608,11 +662,11 @@ function render() {
                 ]),
                 el('div', { class: 'cb-meta-row' }, [
                     el('span', { class: 'cb-lang-badge', text: s.language }),
-                    el('span', { class: 'cb-folder-badge', text: s.folder || 'Geral' })
+                    el('span', { class: 'cb-folder-badge', text: s.folder || 'General' })
                 ]),
                 preview,
                 el('div', { class: 'cb-card-foot' }, [
-                    el('span', { class: 'cb-count', text: `${s.code.split('\n').length} linhas` }),
+                    el('span', { class: 'cb-count', text: `${s.code.split('\n').length} lines` }),
                     copyBtn
                 ])
             ]);
@@ -633,6 +687,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Handles the init plugin operation.
+ */
 async function initPlugin() {
     if (initialized) return;
     initialized = true;
