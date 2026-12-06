@@ -5,13 +5,16 @@
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
 const MODES = {
-    focus: { label: 'Foco (25m)', title: 'Hora de focar', sec: 25 * 60 },
+    focus: { label: 'Foco (25m)', title: 'Time to focus', sec: 25 * 60 },
     short: { label: 'Pausa (5m)', title: 'Pausa curta', sec: 5 * 60 },
     long: { label: 'Longa (15m)', title: 'Pausa longa', sec: 15 * 60 }
 };
 
 const state = { mode: 'focus', left: MODES.focus.sec, running: false, completed: 0, timer: null };
 
+/**
+ * Handles the chime operation.
+ */
 function chime() {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -66,12 +69,20 @@ controls.append(toggleBtn, resetBtn);
 const sessionsEl = document.createElement('div');
 sessionsEl.className = 'pg-sessions';
 
+/**
+ * Handles the fmt operation.
+ * @param {*} sec Input value for sec.
+ */
 function fmt(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
     const s = String(sec % 60).padStart(2, '0');
     return `${m}:${s}`;
 }
 
+/**
+ * Handles the switch mode operation.
+ * @param {*} key Input value for key.
+ */
 function switchMode(key) {
     state.running = false;
     clearInterval(state.timer);
@@ -80,13 +91,16 @@ function switchMode(key) {
     render();
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     tabBtns.forEach(({ key, btn }) => btn.classList.toggle('active', key === state.mode));
     card.classList.toggle('break', state.mode !== 'focus');
     timeEl.textContent = fmt(state.left);
     modeEl.textContent = MODES[state.mode].title;
-    toggleBtn.textContent = state.running ? 'Pausar' : 'Iniciar';
-    sessionsEl.textContent = `Sessões de foco concluídas: ${state.completed}`;
+    toggleBtn.textContent = state.running ? 'Pause' : 'Start';
+    sessionsEl.textContent = `Completed focus sessions: ${state.completed}`;
 }
 
 toggleBtn.addEventListener('click', () => {
