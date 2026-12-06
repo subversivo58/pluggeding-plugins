@@ -7,7 +7,7 @@
 const PRESETS = [
     ['Drip coffee (4m)', 240],
     ['Ovo mole (6m)', 360],
-    ['Pasta (8m)', 480],
+    ['Folder (8m)', 480],
     ['Assado (30m)', 1800]
 ];
 
