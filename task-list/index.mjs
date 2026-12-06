@@ -8,8 +8,8 @@ const state = {
     filter: 'all',
     nextId: 3,
     tasks: [
-        { id: 1, text: 'Testar instalação na loja Pluggeding', done: true },
-        { id: 2, text: 'Adicionar novas tarefas por aqui', done: false }
+        { id: 1, text: 'Test installation in the Pluggeding store', done: true },
+        { id: 2, text: 'Add new tasks here', done: false }
     ]
 };
 
@@ -21,11 +21,11 @@ form.className = 'pg-form';
 const input = document.createElement('input');
 input.type = 'text';
 input.className = 'pg-input';
-input.placeholder = 'Nova tarefa...';
+input.placeholder = 'New task...';
 const addBtn = document.createElement('button');
 addBtn.type = 'button';
 addBtn.className = 'pg-btn pg-btn-primary';
-addBtn.textContent = 'Adicionar';
+addBtn.textContent = 'Add';
 form.append(input, addBtn);
 
 const filters = document.createElement('div');
@@ -49,13 +49,16 @@ const countEl = document.createElement('span');
 const clearBtn = document.createElement('button');
 clearBtn.type = 'button';
 clearBtn.className = 'pg-btn';
-clearBtn.textContent = 'Limpar feitas';
+clearBtn.textContent = 'Clear completed';
 clearBtn.addEventListener('click', () => {
     state.tasks = state.tasks.filter(t => !t.done);
     render();
 });
 footer.append(countEl, clearBtn);
 
+/**
+ * Handles the add task operation.
+ */
 function addTask() {
     const text = input.value.trim();
     if (!text) {
@@ -77,6 +80,9 @@ input.addEventListener('keydown', e => {
     }
 });
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     filterBtns.forEach(({ id, btn }) => btn.classList.toggle('active', id === state.filter));
     const shown = state.tasks.filter(t => {
@@ -88,7 +94,7 @@ function render() {
     if (!shown.length) {
         const empty = document.createElement('li');
         empty.className = 'pg-empty';
-        empty.textContent = 'Nenhuma tarefa nesta lista.';
+        empty.textContent = 'No tasks in this list.';
         list.replaceChildren(empty);
     } else {
         list.replaceChildren(...shown.map(task => {
@@ -104,7 +110,7 @@ function render() {
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'pg-del';
-            del.setAttribute('aria-label', 'Excluir tarefa');
+            del.setAttribute('aria-label', 'Delete task');
             del.textContent = '×';
             del.addEventListener('click', () => {
                 state.tasks = state.tasks.filter(t => t.id !== task.id);
