@@ -24,7 +24,7 @@ summary.append(totalEl, goalEl, barWrap);
 
 const goalLabel = document.createElement('label');
 goalLabel.className = 'pg-label';
-goalLabel.textContent = 'Meta diária (ml)';
+goalLabel.textContent = 'Daily goal (ml)';
 const goalRow = document.createElement('div');
 goalRow.className = 'pg-row';
 const goalInput = document.createElement('input');
@@ -33,6 +33,9 @@ goalInput.min = '500';
 goalInput.step = '100';
 goalInput.value = String(state.goal);
 goalInput.className = 'pg-input';
+/**
+ * Handles the update goal operation.
+ */
 function updateGoal() {
     const val = Number(goalInput.value);
     if (Number.isFinite(val) && val >= 200) {
@@ -75,7 +78,7 @@ undoBtn.addEventListener('click', () => {
 const resetBtn = document.createElement('button');
 resetBtn.type = 'button';
 resetBtn.className = 'pg-btn';
-resetBtn.textContent = 'Zerar dia';
+resetBtn.textContent = 'Reset day';
 resetBtn.addEventListener('click', () => {
     state.total = 0;
     state.log = [];
@@ -89,6 +92,9 @@ historyLabel.textContent = 'Registros recentes';
 const historyList = document.createElement('ul');
 historyList.className = 'pg-history';
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const pct = Math.min(100, Math.round((state.total / state.goal) * 100));
     totalEl.textContent = `${state.total} ml`;
