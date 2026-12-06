@@ -8,32 +8,45 @@ const STORAGE_KEY = 'kanban_v1';
 
 const PRIORITIES = {
     high: { label: 'Alta', cls: 'kb-prio-high' },
-    medium: { label: 'Média', cls: 'kb-prio-medium' },
+    medium: { label: 'Medium', cls: 'kb-prio-medium' },
     low: { label: 'Baixa', cls: 'kb-prio-low' }
 };
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/**
+ * Handles the today i s o operation.
+ */
 function todayISO() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/**
+ * Handles the plus days i s o operation.
+ * @param {*} delta Input value for delta.
+ */
 function plusDaysISO(delta) {
     const d = new Date();
     d.setDate(d.getDate() + delta);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/**
+ * Handles the default boards operation.
+ */
 function defaultBoards() {
     const colTodo = uid();
     const colDoing = uid();
     const colDone = uid();
     return [{
         id: uid(),
-        name: 'Organização Pessoal',
+        name: 'Personal Organization',
         columns: [
             {
                 id: colTodo,
@@ -41,8 +54,8 @@ function defaultBoards() {
                 cards: [
                     {
                         id: uid(),
-                        title: 'Planejar metas do mês',
-                        description: 'Listar prioridades pessoais e prazos da semana.',
+                        title: 'Plan monthly goals',
+                        description: 'List personal priorities and weekly deadlines.',
                         priority: 'high',
                         tags: ['planejamento', 'foco'],
                         dueDate: plusDaysISO(2)
@@ -50,7 +63,7 @@ function defaultBoards() {
                     {
                         id: uid(),
                         title: 'Organizar leituras pendentes',
-                        description: 'Separar artigos técnicos para leitura.',
+                        description: 'Set aside technical articles to read.',
                         priority: 'low',
                         tags: ['estudos'],
                         dueDate: plusDaysISO(6)
@@ -63,8 +76,8 @@ function defaultBoards() {
                 cards: [
                     {
                         id: uid(),
-                        title: 'Revisar fluxo de tarefas',
-                        description: 'Arraste cartões entre colunas ou use as setas para reorganizar.',
+                        title: 'Review task workflow',
+                        description: 'Drag cards between columns or use the arrows to reorder them.',
                         priority: 'medium',
                         tags: ['kanban', 'rotina'],
                         dueDate: todayISO()
@@ -73,12 +86,12 @@ function defaultBoards() {
             },
             {
                 id: colDone,
-                name: 'Concluído',
+                name: 'Done',
                 cards: [
                     {
                         id: uid(),
                         title: 'Configurar quadro inicial',
-                        description: 'Estrutura padrão pronta para uso imediato.',
+                        description: 'Default board is ready to use.',
                         priority: 'low',
                         tags: ['setup'],
                         dueDate: ''
@@ -99,6 +112,12 @@ const state = {
     dragPayload: null // { colId, cardId }
 };
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -111,6 +130,9 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the get root operation.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -121,10 +143,16 @@ function getRoot() {
     return root;
 }
 
+/**
+ * Handles the persist operation.
+ */
 async function persist() {
     await window.pluggeding.storage.set(STORAGE_KEY, { boards: state.boards, activeBoardId: state.activeBoardId });
 }
 
+/**
+ * Handles the active board operation.
+ */
 function activeBoard() {
     let b = state.boards.find(x => x.id === state.activeBoardId);
     if (!b && state.boards.length) {
@@ -134,6 +162,10 @@ function activeBoard() {
     return b || null;
 }
 
+/**
+ * Handles the card matches filters operation.
+ * @param {*} card Input value for card.
+ */
 function cardMatchesFilters(card) {
     const q = state.search.trim().toLowerCase();
     if (q) {
@@ -152,12 +184,16 @@ function cardMatchesFilters(card) {
     return true;
 }
 
+/**
+ * Handles the open board modal operation.
+ * @param {*} existing Input value for existing.
+ */
 function openBoardModal(existing = null) {
     const isEdit = Boolean(existing);
     const nameIn = el('input', { type: 'text', class: 'kb-input', value: existing?.name || '', placeholder: 'Nome do quadro' });
     const close = () => back.remove();
 
-    const saveBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: isEdit ? 'Salvar' : 'Criar quadro' });
+    const saveBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: isEdit ? 'Save' : 'Criar quadro' });
     saveBtn.addEventListener('click', async () => {
         const name = nameIn.value.trim();
         if (!name) return nameIn.focus();
@@ -170,7 +206,7 @@ function openBoardModal(existing = null) {
                 columns: [
                     { id: uid(), name: 'A fazer', cards: [] },
                     { id: uid(), name: 'Em andamento', cards: [] },
-                    { id: uid(), name: 'Concluído', cards: [] }
+                    { id: uid(), name: 'Done', cards: [] }
                 ]
             };
             state.boards.push(nb);
@@ -181,12 +217,12 @@ function openBoardModal(existing = null) {
         render();
     });
 
-    const cancelBtn = el('button', { type: 'button', class: 'kb-btn', text: 'Cancelar' });
+    const cancelBtn = el('button', { type: 'button', class: 'kb-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'kb-modal' }, [
         el('div', { class: 'kb-modal-head' }, [
-            el('h3', { text: isEdit ? 'Renomear quadro' : 'Novo quadro Kanban' }),
+            el('h3', { text: isEdit ? 'Renomear quadro' : 'New Kanban board' }),
             cancelBtn
         ]),
         el('div', { class: 'kb-field' }, [el('label', { text: 'Nome do quadro' }), nameIn]),
@@ -200,12 +236,17 @@ function openBoardModal(existing = null) {
     nameIn.focus();
 }
 
+/**
+ * Handles the open column modal operation.
+ * @param {*} board Input value for board.
+ * @param {*} existing Input value for existing.
+ */
 function openColumnModal(board, existing = null) {
     const isEdit = Boolean(existing);
     const nameIn = el('input', { type: 'text', class: 'kb-input', value: existing?.name || '', placeholder: 'Nome da coluna' });
     const close = () => back.remove();
 
-    const saveBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: isEdit ? 'Salvar' : 'Adicionar coluna' });
+    const saveBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: isEdit ? 'Save' : 'Add column' });
     saveBtn.addEventListener('click', async () => {
         const name = nameIn.value.trim();
         if (!name) return nameIn.focus();
@@ -216,7 +257,7 @@ function openColumnModal(board, existing = null) {
         render();
     });
 
-    const cancelBtn = el('button', { type: 'button', class: 'kb-btn', text: 'Cancelar' });
+    const cancelBtn = el('button', { type: 'button', class: 'kb-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'kb-modal' }, [
@@ -224,7 +265,7 @@ function openColumnModal(board, existing = null) {
             el('h3', { text: isEdit ? 'Renomear coluna' : 'Nova coluna' }),
             cancelBtn
         ]),
-        el('div', { class: 'kb-field' }, [el('label', { text: 'Título da coluna' }), nameIn]),
+        el('div', { class: 'kb-field' }, [el('label', { text: 'Column title' }), nameIn]),
         el('div', { class: 'kb-modal-foot' }, [
             el('div', { class: 'kb-modal-foot-right' }, [saveBtn])
         ])
@@ -235,10 +276,16 @@ function openColumnModal(board, existing = null) {
     nameIn.focus();
 }
 
+/**
+ * Handles the open card modal operation.
+ * @param {*} board Input value for board.
+ * @param {*} col Input value for col.
+ * @param {*} existing Input value for existing.
+ */
 function openCardModal(board, col, existing = null) {
     const isEdit = Boolean(existing);
-    const titleIn = el('input', { type: 'text', class: 'kb-input', value: existing?.title || '', placeholder: 'Título do cartão' });
-    const descIn = el('textarea', { class: 'kb-textarea', rows: '3', placeholder: 'Descrição detalhada...' });
+    const titleIn = el('input', { type: 'text', class: 'kb-input', value: existing?.title || '', placeholder: 'Card title' });
+    const descIn = el('textarea', { class: 'kb-textarea', rows: '3', placeholder: 'Detailed description...' });
     descIn.value = existing?.description || '';
 
     const prioSel = el('select', { class: 'kb-select' }, Object.entries(PRIORITIES).map(([k, info]) => {
@@ -258,7 +305,7 @@ function openCardModal(board, col, existing = null) {
 
     const close = () => back.remove();
 
-    const saveBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: isEdit ? 'Salvar alterações' : 'Criar cartão' });
+    const saveBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: isEdit ? 'Save alterações' : 'Create card' });
     saveBtn.addEventListener('click', async () => {
         const title = titleIn.value.trim();
         if (!title) return titleIn.focus();
@@ -295,7 +342,7 @@ function openCardModal(board, col, existing = null) {
 
     const leftBtns = [];
     if (isEdit) {
-        const delBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-danger', text: 'Excluir' });
+        const delBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-danger', text: 'Delete' });
         delBtn.addEventListener('click', async () => {
             col.cards = col.cards.filter(x => x.id !== existing.id);
             await persist();
@@ -305,22 +352,22 @@ function openCardModal(board, col, existing = null) {
         leftBtns.push(delBtn);
     }
 
-    const cancelBtn = el('button', { type: 'button', class: 'kb-btn', text: 'Cancelar' });
+    const cancelBtn = el('button', { type: 'button', class: 'kb-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'kb-modal' }, [
         el('div', { class: 'kb-modal-head' }, [
-            el('h3', { text: isEdit ? 'Editar cartão' : 'Novo cartão' }),
+            el('h3', { text: isEdit ? 'Edit card' : 'New card' }),
             cancelBtn
         ]),
-        el('div', { class: 'kb-field' }, [el('label', { text: 'Título' }), titleIn]),
-        el('div', { class: 'kb-field' }, [el('label', { text: 'Descrição' }), descIn]),
+        el('div', { class: 'kb-field' }, [el('label', { text: 'Title' }), titleIn]),
+        el('div', { class: 'kb-field' }, [el('label', { text: 'Description' }), descIn]),
         el('div', { class: 'kb-row-2' }, [
             el('div', { class: 'kb-field' }, [el('label', { text: 'Prioridade' }), prioSel]),
             el('div', { class: 'kb-field' }, [el('label', { text: 'Vencimento' }), dueIn])
         ]),
         el('div', { class: 'kb-row-2' }, [
-            el('div', { class: 'kb-field' }, [el('label', { text: 'Etiquetas (vírgula)' }), tagsIn]),
+            el('div', { class: 'kb-field' }, [el('label', { text: 'Tags (comma-separated)' }), tagsIn]),
             el('div', { class: 'kb-field' }, [el('label', { text: 'Coluna' }), colSel])
         ]),
         el('div', { class: 'kb-modal-foot' }, [
@@ -336,6 +383,14 @@ function openCardModal(board, col, existing = null) {
     titleIn.focus();
 }
 
+/**
+ * Handles the move card to operation.
+ * @param {*} board Input value for board.
+ * @param {*} fromColId Input value for fromColId.
+ * @param {*} cardId Input value for cardId.
+ * @param {*} toColId Input value for toColId.
+ * @param {*} targetCardId Input value for targetCardId.
+ */
 function moveCardTo(board, fromColId, cardId, toColId, targetCardId = null) {
     const fromCol = board.columns.find(c => c.id === fromColId);
     const toCol = board.columns.find(c => c.id === toColId);
@@ -354,6 +409,14 @@ function moveCardTo(board, fromColId, cardId, toColId, targetCardId = null) {
     toCol.cards.push(card);
 }
 
+/**
+ * Handles the render card node operation.
+ * @param {*} board Input value for board.
+ * @param {*} col Input value for col.
+ * @param {*} card Input value for card.
+ * @param {*} visibleIndex Input value for visibleIndex.
+ * @param {*} visibleList Input value for visibleList.
+ */
 function renderCardNode(board, col, card, visibleIndex, visibleList) {
     const today = todayISO();
     const prio = PRIORITIES[card.priority] || PRIORITIES.medium;
@@ -406,7 +469,7 @@ function renderCardNode(board, col, card, visibleIndex, visibleList) {
         el('div', { class: 'kb-badges' }, badges),
         el('div', { class: 'kb-card-foot' }, [
             el('div', { class: 'kb-row' }, [upBtn, downBtn]),
-            el('span', { class: 'kb-due', text: 'Editar' })
+            el('span', { class: 'kb-due', text: 'Edit' })
         ])
     ]);
 
@@ -434,6 +497,9 @@ function renderCardNode(board, col, card, visibleIndex, visibleList) {
     return node;
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const root = getRoot();
     const board = activeBoard();
@@ -450,14 +516,14 @@ function render() {
         render();
     });
 
-    const newBoardBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: '+ Novo quadro' });
+    const newBoardBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: '+ New board' });
     newBoardBtn.addEventListener('click', () => openBoardModal(null));
 
     const renameBoardBtn = el('button', { type: 'button', class: 'kb-btn', text: 'Renomear' });
     renameBoardBtn.disabled = !board;
     renameBoardBtn.addEventListener('click', () => board && openBoardModal(board));
 
-    const delBoardBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-danger', text: 'Excluir quadro' });
+    const delBoardBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-danger', text: 'Delete quadro' });
     delBoardBtn.disabled = state.boards.length <= 1;
     delBoardBtn.addEventListener('click', async () => {
         if (!board || state.boards.length <= 1) return;
@@ -467,7 +533,7 @@ function render() {
         render();
     });
 
-    const newCardBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: '+ Novo cartão' });
+    const newCardBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-primary', text: '+ New card' });
     newCardBtn.disabled = !board || !board.columns.length;
     newCardBtn.addEventListener('click', () => {
         if (board && board.columns.length) openCardModal(board, board.columns[0], null);
@@ -491,7 +557,7 @@ function render() {
         type: 'search',
         class: 'kb-input kb-search',
         value: state.search,
-        placeholder: 'Pesquisar cartões por título, descrição ou etiqueta...'
+        placeholder: 'Search cards by title, description, or tag...'
     });
     searchIn.addEventListener('input', () => {
         const pos = searchIn.selectionStart;
@@ -527,9 +593,9 @@ function render() {
     const dueFilter = el('select', { class: 'kb-select' }, [
         ['all', 'Todos os prazos'],
         ['overdue', 'Atrasados'],
-        ['today', 'Vence hoje'],
-        ['week', 'Próximos 7 dias'],
-        ['none', 'Sem prazo']
+        ['today', 'Due today'],
+        ['week', 'Next 7 days'],
+        ['none', 'No due date']
     ].map(([k, lbl]) => {
         const opt = el('option', { value: k, text: lbl });
         if (state.filterDue === k) opt.selected = true;
@@ -543,7 +609,7 @@ function render() {
     if (board) {
         board.columns.forEach((col, colIdx) => {
             const visibleCards = col.cards.filter(cardMatchesFilters);
-            const leftBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-sm', text: '◀', title: 'Mover coluna para esquerda' });
+            const leftBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-sm', text: '◀', title: 'Move column left' });
             leftBtn.disabled = colIdx === 0;
             leftBtn.addEventListener('click', async () => {
                 [board.columns[colIdx - 1], board.columns[colIdx]] = [board.columns[colIdx], board.columns[colIdx - 1]];
@@ -551,7 +617,7 @@ function render() {
                 render();
             });
 
-            const rightBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-sm', text: '▶', title: 'Mover coluna para direita' });
+            const rightBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-sm', text: '▶', title: 'Move column right' });
             rightBtn.disabled = colIdx === board.columns.length - 1;
             rightBtn.addEventListener('click', async () => {
                 [board.columns[colIdx + 1], board.columns[colIdx]] = [board.columns[colIdx], board.columns[colIdx + 1]];
@@ -562,7 +628,7 @@ function render() {
             const editColBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-sm', text: '✎', title: 'Renomear coluna' });
             editColBtn.addEventListener('click', () => openColumnModal(board, col));
 
-            const delColBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-sm kb-btn-danger', text: '✕', title: 'Remover coluna' });
+            const delColBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-sm kb-btn-danger', text: '✕', title: 'Remove column' });
             delColBtn.disabled = board.columns.length <= 1;
             delColBtn.addEventListener('click', async () => {
                 if (board.columns.length <= 1) return;
@@ -573,12 +639,12 @@ function render() {
 
             const cardsBox = el('div', { class: 'kb-cards' });
             if (!visibleCards.length) {
-                cardsBox.append(el('div', { class: 'kb-empty-col', text: col.cards.length ? 'Nenhum cartão com este filtro.' : 'Sem cartões nesta coluna.' }));
+                cardsBox.append(el('div', { class: 'kb-empty-col', text: col.cards.length ? 'No cards match this filter.' : 'No cards in this column.' }));
             } else {
                 visibleCards.forEach((card, idx) => cardsBox.append(renderCardNode(board, col, card, idx, visibleCards)));
             }
 
-            const addCardBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-sm', text: '+ Adicionar cartão' });
+            const addCardBtn = el('button', { type: 'button', class: 'kb-btn kb-btn-sm', text: '+ Add card' });
             addCardBtn.addEventListener('click', () => openCardModal(board, col, null));
 
             const colNode = el('section', { class: 'kb-col' }, [
@@ -627,6 +693,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Handles the on init operation.
+ */
 async function onInit() {
     if (initialized) return;
     initialized = true;
