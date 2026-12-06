@@ -28,7 +28,7 @@ topRow.className = 'pg-row';
 const titleInput = document.createElement('input');
 titleInput.type = 'text';
 titleInput.className = 'pg-input';
-titleInput.placeholder = 'Título da anotação de voz...';
+titleInput.placeholder = 'Voice note title...';
 const timerEl = document.createElement('div');
 timerEl.className = 'pg-timer';
 timerEl.textContent = '00:00';
@@ -39,12 +39,12 @@ actions.className = 'pg-actions';
 const recordBtn = document.createElement('button');
 recordBtn.type = 'button';
 recordBtn.className = 'pg-btn pg-btn-primary';
-recordBtn.textContent = 'Gravar áudio';
+recordBtn.textContent = 'Record audio';
 
 const sampleBtn = document.createElement('button');
 sampleBtn.type = 'button';
 sampleBtn.className = 'pg-btn';
-sampleBtn.textContent = 'Gravar áudio de teste';
+sampleBtn.textContent = 'Record audio de teste';
 
 actions.append(recordBtn, sampleBtn);
 
@@ -58,12 +58,21 @@ listTitle.className = 'pg-list-title';
 const list = document.createElement('ul');
 list.className = 'pg-list';
 
+/**
+ * Handles the fmt sec operation.
+ * @param {*} sec Input value for sec.
+ */
 function fmtSec(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
     const s = String(sec % 60).padStart(2, '0');
     return `${m}:${s}`;
 }
 
+/**
+ * Handles the set feedback operation.
+ * @param {*} text Input value for text.
+ * @param {*} isError Input value for isError.
+ */
 function setFeedback(text, isError = false) {
     state.feedback = text;
     state.isError = isError;
@@ -71,6 +80,9 @@ function setFeedback(text, isError = false) {
     feedbackEl.classList.toggle('error', isError);
 }
 
+/**
+ * Handles the create sample wav data url operation.
+ */
 function createSampleWavDataUrl() {
     const sampleRate = 8000;
     const durationSec = 1.5;
@@ -107,8 +119,14 @@ function createSampleWavDataUrl() {
     return `data:audio/wav;base64,${btoa(binary)}`;
 }
 
+/**
+ * Handles the save note operation.
+ * @param {*} { dataUrl Input value for { dataUrl.
+ * @param {*} mimeType Input value for mimeType.
+ * @param {*} durationSec } Input value for durationSec }.
+ */
 async function saveNote({ dataUrl, mimeType, durationSec }) {
-    const title = titleInput.value.trim() || `Nota de voz #${state.notes.length + 1}`;
+    const title = titleInput.value.trim() || `Voice note #${state.notes.length + 1}`;
     const note = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         title,
@@ -120,10 +138,13 @@ async function saveNote({ dataUrl, mimeType, durationSec }) {
     state.notes.unshift(note);
     await window.pluggeding.storage.set('notes', state.notes);
     titleInput.value = '';
-    setFeedback('Anotação salva localmente no IndexedDB.');
+    setFeedback('Voice note saved locally in IndexedDB.');
     render();
 }
 
+/**
+ * Handles the toggle recording operation.
+ */
 async function toggleRecording() {
     if (!state.recording) {
         try {
@@ -136,10 +157,10 @@ async function toggleRecording() {
                 state.seconds += 1;
                 timerEl.textContent = fmtSec(state.seconds);
             }, 1000);
-            setFeedback('Gravando áudio pelo microfone...');
+            setFeedback('Recording audio from the microphone...');
             render();
         } catch (error) {
-            setFeedback(`Microfone indisponível (${error.message}). Você pode usar "Gravar áudio de teste".`, true);
+            setFeedback(`Microfone indisponível (${error.message}). Você pode usar "Record audio de teste".`, true);
         }
     } else {
         try {
@@ -148,12 +169,15 @@ async function toggleRecording() {
             const result = await window.pluggeding.audio.stop();
             await saveNote(result);
         } catch (error) {
-            setFeedback(error.message || 'Erro ao finalizar gravação.', true);
+            setFeedback(error.message || 'Failed to finish recording.', true);
             render();
         }
     }
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const hasRecord = state.granted.includes('audio:record');
     const hasStorage = state.granted.includes('storage:local');
@@ -161,27 +185,27 @@ function render() {
 
     permsBox.replaceChildren();
     const strong = document.createElement('strong');
-    strong.textContent = 'Permissões ativas: ';
+    strong.textContent = 'Active permissions: ';
     const desc = document.createTextNode(
-        `audio:record (${hasRecord ? 'concedida' : 'negada'}) · ` +
-        `storage:local (${hasStorage ? 'concedida' : 'negada'}) · ` +
-        `audio:download (${hasDownload ? 'concedida' : 'não concedida'})`
+        `audio:record (${hasRecord ? 'granted' : 'negada'}) · ` +
+        `storage:local (${hasStorage ? 'granted' : 'negada'}) · ` +
+        `audio:download (${hasDownload ? 'granted' : 'não granted'})`
     );
     permsBox.append(strong, desc);
 
     recorderBox.classList.toggle('recording', state.recording);
     timerEl.textContent = fmtSec(state.seconds);
-    recordBtn.textContent = state.recording ? 'Parar e salvar' : 'Gravar áudio';
+    recordBtn.textContent = state.recording ? 'Stop and save' : 'Record audio';
     recordBtn.className = `pg-btn ${state.recording ? 'pg-btn-danger' : 'pg-btn-primary'}`;
     recordBtn.disabled = !hasRecord || !hasStorage;
     sampleBtn.disabled = state.recording || !hasStorage;
 
-    listTitle.textContent = `Anotações salvas (${state.notes.length})`;
+    listTitle.textContent = `Saved notes (${state.notes.length})`;
 
     if (!state.notes.length) {
         const empty = document.createElement('li');
         empty.className = 'pg-empty';
-        empty.textContent = 'Nenhuma anotação de voz salva ainda.';
+        empty.textContent = 'No voice notes saved yet.';
         list.replaceChildren(empty);
         return;
     }
@@ -212,8 +236,8 @@ function render() {
         const dlBtn = document.createElement('button');
         dlBtn.type = 'button';
         dlBtn.className = 'pg-btn';
-        dlBtn.textContent = hasDownload ? 'Baixar áudio' : 'Baixar (sem permissão)';
-        dlBtn.title = hasDownload ? 'Baixar arquivo de áudio' : 'Permissão opcional audio:download não foi concedida na instalação';
+        dlBtn.textContent = hasDownload ? 'Download audio' : 'Download (permission required)';
+        dlBtn.title = hasDownload ? 'Download audio file' : 'Permissão opcional audio:download não foi granted na instalação';
         dlBtn.addEventListener('click', async () => {
             try {
                 const ext = (note.mimeType || '').includes('wav') ? 'wav' : 'webm';
@@ -227,11 +251,11 @@ function render() {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'pg-btn';
-        delBtn.textContent = 'Excluir';
+        delBtn.textContent = 'Delete';
         delBtn.addEventListener('click', async () => {
             state.notes = state.notes.filter(n => n.id !== note.id);
             await window.pluggeding.storage.set('notes', state.notes);
-            setFeedback('Anotação removida.');
+            setFeedback('Note deleted.');
             render();
         });
 
@@ -254,6 +278,10 @@ sampleBtn.addEventListener('click', async () => {
     }
 });
 
+/**
+ * Handles the on init operation.
+ * @param {*} granted Input value for granted.
+ */
 async function onInit(granted) {
     state.granted = Array.isArray(granted) ? granted : [];
     render();
