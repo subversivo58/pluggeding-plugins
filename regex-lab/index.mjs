@@ -23,7 +23,7 @@ const EXAMPLES = [
         note: 'Captures the username in group 1 and the domain in group 2.'
     },
     {
-        title: 'Data DD/MM/AAAA',
+        title: 'Date DD/MM/AAAA',
         pattern: '\\b(\\d{2})/(\\d{2})/(\\d{4})\\b',
         flags: 'g',
         sample: 'Meeting on 12/05/2026 and final delivery on 01/18/2027.',
@@ -309,16 +309,16 @@ function refreshLiveOutputs() {
     if (!res.valid) {
         statusBar.className = 'rx-status err';
         statusBar.replaceChildren(
-            el('span', { text: res.empty ? res.error : `Erro na expressão: ${res.error}` }),
-            el('span', { text: state.flash || (hasStoragePerm() ? 'Armazenamento ativo' : 'Session mode') })
+            el('span', { text: res.empty ? res.error : `Error na expressão: ${res.error}` }),
+            el('span', { text: state.flash || (hasStoragePerm() ? 'Armazenamento active' : 'Session mode') })
         );
         hlBox.textContent = state.testText;
-        matchesBox.replaceChildren(el('span', { class: 'rx-note', text: 'Nenhuma correspondência.' }));
+        matchesBox.replaceChildren(el('span', { class: 'rx-note', text: 'No correspondência.' }));
     } else {
         statusBar.className = 'rx-status ok';
         statusBar.replaceChildren(
             el('span', { text: `${res.matches.length} correspondência(s) encontrada(s)` }),
-            el('span', { text: state.flash || (hasStoragePerm() ? 'Armazenamento ativo' : 'Session mode') })
+            el('span', { text: state.flash || (hasStoragePerm() ? 'Armazenamento active' : 'Session mode') })
         );
         renderHighlightedText(hlBox, state.testText, res.matches);
 
@@ -403,7 +403,7 @@ function renderLabTab(app) {
         const res = evaluateRegex(state.pattern, flagsString(), state.testText);
         if (!res.valid || !res.matches.length) return showFlash('No matches to copy.');
         copyText(res.matches.map(m => m.full).join('\n'));
-        showFlash(`${res.matches.length} resultado(s) copiado(s)!`);
+        showFlash(`${res.matches.length} resultado(s) copied(s)!`);
     });
 
     const saveHistBtn = el('button', { type: 'button', class: 'rx-btn rx-btn-sm', text: 'Save to history' });
@@ -432,7 +432,7 @@ function renderLabTab(app) {
             sample: state.testText
         });
         await persistOptional();
-        showFlash('Adicionado aos favoritos!');
+        showFlash('Adicionado aos favorites!');
     });
 
     const patternCard = el('section', { class: 'rx-pattern-card' }, [
@@ -533,12 +533,12 @@ function renderSavedTab(app) {
     };
 
     const notice = !hasStoragePerm()
-        ? el('div', { class: 'rx-note', text: 'Permissão opcional "storage:local" desativada: favoritos e histórico são mantidos durante esta sessão.' })
+        ? el('div', { class: 'rx-note', text: 'Optional permission "storage:local" is disabled: favorites e history são mantidos durante esta sessão.' })
         : null;
 
     if (notice) app.append(notice);
     app.append(
-        makeList(`Favoritos (${state.favorites.length})`, state.favorites, async (id) => {
+        makeList(`Favorites (${state.favorites.length})`, state.favorites, async (id) => {
             state.favorites = state.favorites.filter(x => x.id !== id);
             await persistOptional();
             render();
