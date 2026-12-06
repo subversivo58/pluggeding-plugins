@@ -30,10 +30,19 @@ const SAMPLE_COMPARE = JSON.stringify({
     }
 }, null, 2);
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -46,6 +55,10 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the copy text operation.
+ * @param {*} text Input value for text.
+ */
 function copyText(text) {
     let copied = false;
     const ta = document.createElement('textarea');
@@ -69,6 +82,11 @@ function copyText(text) {
     }
 }
 
+/**
+ * Handles the line col from index operation.
+ * @param {*} text Input value for text.
+ * @param {*} index Input value for index.
+ */
 function lineColFromIndex(text, index) {
     const clamped = Math.max(0, Math.min(index, text.length));
     const slice = text.slice(0, clamped);
@@ -80,6 +98,10 @@ function lineColFromIndex(text, index) {
     };
 }
 
+/**
+ * Handles the find json syntax index fallback operation.
+ * @param {*} text Input value for text.
+ */
 function findJsonSyntaxIndexFallback(text) {
     let i = 0;
     const n = text.length;
@@ -199,16 +221,20 @@ function findJsonSyntaxIndexFallback(text) {
     return Math.max(0, n - 1);
 }
 
+/**
+ * Handles the validate json operation.
+ * @param {*} text Input value for text.
+ */
 function validateJson(text) {
     const trimmed = text.trim();
     if (!trimmed) {
-        return { valid: false, empty: true, message: 'Documento vazio.', line: 1, col: 1, index: 0 };
+        return { valid: false, empty: true, message: 'Document vazio.', line: 1, col: 1, index: 0 };
     }
     try {
         const parsed = JSON.parse(text);
         return { valid: true, parsed };
     } catch (err) {
-        const msg = String(err?.message || 'JSON inválido');
+        const msg = String(err?.message || 'Invalid JSON');
         const posMatch = msg.match(/(?:position|pos)\s+(\d+)/i);
         const lcMatch = msg.match(/line\s+(\d+)\s+column\s+(\d+)/i);
 
@@ -230,6 +256,11 @@ function validateJson(text) {
     }
 }
 
+/**
+ * Handles the render highlighted json operation.
+ * @param {*} preNode Input value for preNode.
+ * @param {*} text Input value for text.
+ */
 function renderHighlightedJson(preNode, text) {
     const frag = document.createDocumentFragment();
     const tokenRegex = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|[{}\[\],:])/g;
@@ -264,6 +295,13 @@ function renderHighlightedJson(preNode, text) {
     preNode.replaceChildren(frag);
 }
 
+/**
+ * Handles the compute diff operation.
+ * @param {*} a Input value for a.
+ * @param {*} b Input value for b.
+ * @param {*} path Input value for path.
+ * @param {*} out Input value for out.
+ */
 function computeDiff(a, b, path = '$', out = []) {
     if (Object.is(a, b)) return out;
     const typeA = Array.isArray(a) ? 'array' : a === null ? 'null' : typeof a;
@@ -309,10 +347,17 @@ const state = {
     flash: ''
 };
 
+/**
+ * Handles the persist history operation.
+ */
 async function persistHistory() {
     await window.pluggeding.storage.set(STORAGE_KEY, { history: state.history });
 }
 
+/**
+ * Handles the show flash operation.
+ * @param {*} msg Input value for msg.
+ */
 function showFlash(msg) {
     state.flash = msg;
     render();
@@ -324,17 +369,22 @@ function showFlash(msg) {
     }, 2400);
 }
 
+/**
+ * Handles the open export modal operation.
+ * @param {*} title Input value for title.
+ * @param {*} content Input value for content.
+ */
 function openExportModal(title, content) {
     const ta = el('textarea', { class: 'je-plain-textarea', readonly: '' });
     ta.value = content;
     const close = () => back.remove();
-    const copyBtn = el('button', { type: 'button', class: 'je-btn je-btn-primary', text: 'Copiar JSON' });
+    const copyBtn = el('button', { type: 'button', class: 'je-btn je-btn-primary', text: 'Copy JSON' });
     copyBtn.addEventListener('click', () => {
         copyText(content);
-        copyBtn.textContent = 'Copiado!';
-        setTimeout(() => { copyBtn.textContent = 'Copiar JSON'; }, 1500);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy JSON'; }, 1500);
     });
-    const closeBtn = el('button', { type: 'button', class: 'je-btn', text: 'Fechar' });
+    const closeBtn = el('button', { type: 'button', class: 'je-btn', text: 'Close' });
     closeBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'je-modal' }, [
@@ -347,11 +397,14 @@ function openExportModal(title, content) {
     document.body.append(back);
 }
 
+/**
+ * Handles the open save modal operation.
+ */
 function openSaveModal() {
     const nameIn = el('input', { type: 'text', class: 'je-input', value: state.docName || 'documento.json', placeholder: 'Nome do documento' });
     const close = () => back.remove();
 
-    const saveBtn = el('button', { type: 'button', class: 'je-btn je-btn-primary', text: 'Salvar no histórico' });
+    const saveBtn = el('button', { type: 'button', class: 'je-btn je-btn-primary', text: 'Save no histórico' });
     saveBtn.addEventListener('click', async () => {
         const name = nameIn.value.trim() || 'documento.json';
         state.docName = name;
@@ -369,14 +422,14 @@ function openSaveModal() {
         }
         await persistHistory();
         close();
-        showFlash(`Documento "${name}" salvo no histórico.`);
+        showFlash(`Document "${name}" salvo no histórico.`);
     });
 
-    const cancelBtn = el('button', { type: 'button', class: 'je-btn', text: 'Cancelar' });
+    const cancelBtn = el('button', { type: 'button', class: 'je-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'je-modal' }, [
-        el('div', { class: 'je-modal-head' }, [el('h3', { text: 'Salvar documento JSON' }), cancelBtn]),
+        el('div', { class: 'je-modal-head' }, [el('h3', { text: 'Save documento JSON' }), cancelBtn]),
         nameIn,
         el('div', { class: 'je-modal-foot' }, [saveBtn])
     ]);
@@ -386,6 +439,13 @@ function openSaveModal() {
     nameIn.focus();
 }
 
+/**
+ * Handles the build tree dom operation.
+ * @param {*} value Input value for value.
+ * @param {*} keyLabel Input value for keyLabel.
+ * @param {*} path Input value for path.
+ * @param {*} query Input value for query.
+ */
 function buildTreeDom(value, keyLabel, path, query) {
     const isArray = Array.isArray(value);
     const isObj = value !== null && typeof value === 'object';
@@ -436,6 +496,13 @@ function buildTreeDom(value, keyLabel, path, query) {
     return wrap;
 }
 
+/**
+ * Handles the update validation and views operation.
+ * @param {*} validation Input value for validation.
+ * @param {*} gutterNode Input value for gutterNode.
+ * @param {*} treeBodyNode Input value for treeBodyNode.
+ * @param {*} statusBox Input value for statusBox.
+ */
 function updateValidationAndViews(validation, gutterNode, treeBodyNode, statusBox) {
     const linesCount = state.text.split('\n').length;
     const gutterFrag = document.createDocumentFragment();
@@ -456,7 +523,7 @@ function updateValidationAndViews(validation, gutterNode, treeBodyNode, statusBo
         treeBodyNode.replaceChildren(buildTreeDom(validation.parsed, null, '$', state.treeSearch));
     } else {
         statusBox.className = 'je-status-bar je-status-invalid';
-        const gotoBtn = el('button', { type: 'button', class: 'je-btn je-btn-sm', text: `Ir para linha ${validation.line}` });
+        const gotoBtn = el('button', { type: 'button', class: 'je-btn je-btn-sm', text: `Go to line ${validation.line}` });
         gotoBtn.addEventListener('click', () => {
             const ta = document.querySelector('.je-textarea');
             if (ta) {
@@ -466,7 +533,7 @@ function updateValidationAndViews(validation, gutterNode, treeBodyNode, statusBo
         });
         statusBox.replaceChildren(
             el('div', { class: 'je-status-msg' }, [
-                el('span', { text: `✕ Erro na linha ${validation.line}, coluna ${validation.col}` }),
+                el('span', { text: `✕ Error na linha ${validation.line}, coluna ${validation.col}` }),
                 el('span', { class: 'je-err-code', text: validation.message })
             ]),
             gotoBtn
@@ -475,6 +542,10 @@ function updateValidationAndViews(validation, gutterNode, treeBodyNode, statusBo
     }
 }
 
+/**
+ * Handles the render editor tab operation.
+ * @param {*} rootContainer Input value for rootContainer.
+ */
 function renderEditorTab(rootContainer) {
     const validation = validateJson(state.text);
 
@@ -549,7 +620,7 @@ function renderEditorTab(rootContainer) {
         render();
     });
 
-    const copyBtn = el('button', { type: 'button', class: 'je-btn je-btn-sm', text: 'Copiar' });
+    const copyBtn = el('button', { type: 'button', class: 'je-btn je-btn-sm', text: 'Copy' });
     copyBtn.addEventListener('click', () => {
         copyText(state.text);
         showFlash('JSON copiado!');
@@ -578,6 +649,10 @@ function renderEditorTab(rootContainer) {
     rootContainer.append(statusBox, el('div', { class: 'je-workspace' }, [leftPanel, rightPanel]));
 }
 
+/**
+ * Handles the render compare tab operation.
+ * @param {*} rootContainer Input value for rootContainer.
+ */
 function renderCompareTab(rootContainer) {
     const taA = el('textarea', { class: 'je-plain-textarea', spellcheck: 'false' });
     taA.value = state.text;
@@ -658,12 +733,12 @@ function renderCompareTab(rootContainer) {
     rootContainer.append(
         el('div', { class: 'je-diff-inputs' }, [
             el('div', { class: 'je-card' }, [
-                el('strong', { text: 'Documento A (Editor atual)' }),
+                el('strong', { text: 'Document A (Editor atual)' }),
                 taA
             ]),
             el('div', { class: 'je-card' }, [
                 el('div', { class: 'je-topbar' }, [
-                    el('strong', { text: 'Documento B (Comparação)' }),
+                    el('strong', { text: 'Document B (Comparação)' }),
                     loadHistSel
                 ]),
                 taB
@@ -679,6 +754,10 @@ function renderCompareTab(rootContainer) {
     );
 }
 
+/**
+ * Handles the render history tab operation.
+ * @param {*} rootContainer Input value for rootContainer.
+ */
 function renderHistoryTab(rootContainer) {
     const list = el('div', { class: 'je-hist-list' });
     if (!state.history.length) {
@@ -699,7 +778,7 @@ function renderHistoryTab(rootContainer) {
                 state.tab = 'compare';
                 render();
             });
-            const delBtn = el('button', { type: 'button', class: 'je-btn je-btn-sm je-btn-danger', text: 'Excluir' });
+            const delBtn = el('button', { type: 'button', class: 'je-btn je-btn-sm je-btn-danger', text: 'Delete' });
             delBtn.addEventListener('click', async () => {
                 state.history = state.history.filter(h => h.id !== item.id);
                 await persistHistory();
@@ -719,11 +798,14 @@ function renderHistoryTab(rootContainer) {
         }
     }
     rootContainer.append(el('div', { class: 'je-card' }, [
-        el('strong', { text: 'Documentos salvos' }),
+        el('strong', { text: 'Documents salvos' }),
         list
     ]));
 }
 
+/**
+ * Handles the get root operation.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -734,13 +816,16 @@ function getRoot() {
     return root;
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const root = getRoot();
 
     const tabs = [
         { id: 'editor', label: 'Editor e Árvore' },
         { id: 'compare', label: 'Comparar JSON' },
-        { id: 'history', label: `Histórico (${state.history.length})` }
+        { id: 'history', label: `History (${state.history.length})` }
     ].map(t => {
         const b = el('button', { type: 'button', class: `je-tab${state.tab === t.id ? ' active' : ''}`, text: t.label });
         b.addEventListener('click', () => { state.tab = t.id; render(); });
@@ -756,19 +841,19 @@ function render() {
             state.docName = file.name || 'importado.json';
             state.text = String(reader.result || '');
             state.tab = 'editor';
-            showFlash(`Arquivo "${state.docName}" importado.`);
+            showFlash(`File "${state.docName}" imported.`);
         };
         reader.readAsText(file);
     });
     const importLabel = el('label', { class: 'je-btn je-file-label' }, [
-        el('span', { text: 'Importar' }),
+        el('span', { text: 'Import' }),
         fileInput
     ]);
 
-    const exportBtn = el('button', { type: 'button', class: 'je-btn', text: 'Exportar' });
-    exportBtn.addEventListener('click', () => openExportModal(`Exportar: ${state.docName}`, state.text));
+    const exportBtn = el('button', { type: 'button', class: 'je-btn', text: 'Export' });
+    exportBtn.addEventListener('click', () => openExportModal(`Export: ${state.docName}`, state.text));
 
-    const saveBtn = el('button', { type: 'button', class: 'je-btn je-btn-accent', text: 'Salvar' });
+    const saveBtn = el('button', { type: 'button', class: 'je-btn je-btn-accent', text: 'Save' });
     saveBtn.addEventListener('click', openSaveModal);
 
     const app = el('div', { class: 'je-app' }, [
@@ -786,6 +871,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Handles the init plugin operation.
+ */
 async function initPlugin() {
     if (initialized) return;
     initialized = true;
