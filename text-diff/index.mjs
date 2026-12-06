@@ -15,15 +15,15 @@ const CONFIG = {
 };
 
 /**
- * Handles the iniciar operation.
+ * Handles the start operation.
  * @param {*} opcoes Input value for opcoes.
  */
-function iniciar(opcoes) {
+function start(opcoes) {
   console.log("Starting application...");
   return opcoes.port;
 }
 
-export { CONFIG, iniciar };`;
+export { CONFIG, start };`;
 
 const SAMPLE_RIGHT = `// Server Configuration (Produção)
 const CONFIG = {
@@ -35,15 +35,15 @@ const CONFIG = {
 };
 
 /**
- * Handles the iniciar operation.
+ * Handles the start operation.
  * @param {*} opcoes Input value for opcoes.
  */
-function iniciar(opcoes) {
+function start(opcoes) {
   console.log("Servidor pronto na port", opcoes.port);
   return opcoes.port;
 }
 
-export { CONFIG, iniciar };`;
+export { CONFIG, start };`;
 
 /**
  * Handles the uid operation.
@@ -475,7 +475,7 @@ async function pickTextFile(side) {
         render();
         showStatus(`File "${file.name}" loaded on the ${side === 'left' ? 'Original' : 'Modified'} side.`);
     } catch (err) {
-        showStatus(err?.message || 'Não foi possível importr o arquivo de texto.');
+        showStatus(err?.message || 'Unable to importr o file de text.');
     }
 }
 
@@ -629,7 +629,7 @@ function renderComparatorTab(main) {
 
     // Left editor
     const leftCard = el('div', { class: 'df-card' });
-    const leftImport = el('button', { type: 'button', class: 'df-btn df-btn-sm', text: 'Importr arquivo' });
+    const leftImport = el('button', { type: 'button', class: 'df-btn df-btn-sm', text: 'Importr file' });
     leftImport.disabled = !canPick;
     leftImport.addEventListener('click', () => pickTextFile('left'));
 
@@ -654,7 +654,7 @@ function renderComparatorTab(main) {
 
     // Right editor
     const rightCard = el('div', { class: 'df-card' });
-    const rightImport = el('button', { type: 'button', class: 'df-btn df-btn-sm', text: 'Importr arquivo' });
+    const rightImport = el('button', { type: 'button', class: 'df-btn df-btn-sm', text: 'Importr file' });
     rightImport.disabled = !canPick;
     rightImport.addEventListener('click', () => pickTextFile('right'));
 
@@ -682,7 +682,7 @@ function renderComparatorTab(main) {
     if (!canPick) {
         main.append(el('div', {
             class: 'df-notice',
-            text: 'Permissão opcional "files:text" está desativada. Cole ou edite os textos manualmente nos painéis abaixo, ou ative a permissão para importr arquivos.'
+            text: 'Optional permission "files:text" está is disabled. Cole ou edite os textos manualmente nos painéis abaixo, ou ative a permissão para importr arquivos.'
         }));
     }
 
@@ -782,7 +782,7 @@ function renderComparatorTab(main) {
             leftText: state.leftText,
             rightText: state.rightText,
             summary: `+${stats.add} / -${stats.del} / ~${stats.mod}`,
-            savedAt: new Date().toLocaleString('pt-BR')
+            savedAt: new Date().toLocaleString('en-US')
         });
         state.favorites = state.favorites.slice(0, 25);
         favTitleInput.value = '';
@@ -862,7 +862,7 @@ function render() {
     const compTab = el('button', { type: 'button', class: `df-tab${state.tab === 'comparador' ? ' active' : ''}`, text: 'Comparador' });
     compTab.addEventListener('click', () => { state.tab = 'comparador'; render(); });
 
-    const favTab = el('button', { type: 'button', class: `df-tab${state.tab === 'favoritos' ? ' active' : ''}`, text: `Favoritos (${state.favorites.length})` });
+    const favTab = el('button', { type: 'button', class: `df-tab${state.tab === 'favoritos' ? ' active' : ''}`, text: `Favorites (${state.favorites.length})` });
     favTab.addEventListener('click', () => { state.tab = 'favoritos'; render(); });
 
     tabs.append(compTab, favTab);
