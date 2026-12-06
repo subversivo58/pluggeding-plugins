@@ -281,7 +281,7 @@ function statsSummary() {
         d.setDate(d.getDate() - i);
         dayKeys.push({
             iso: todayISO(d),
-            label: d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')
+            label: d.toLocaleDateString('en-US', { weekday: 'short' }).replace('.', '')
         });
     }
     const weekStart = dayKeys[0].iso;
@@ -363,7 +363,7 @@ function renderTimerTab() {
             el('div', { class: 'fp-time-display', text: formatMMSS(state.remainingSec) }),
             el('div', {
                 class: 'fp-mode-sub',
-                text: `${MODE_LABELS[state.mode]} • Ciclo ${(state.completedFocusCycles % state.data.settings.cyclesBeforeLong) + 1}/${state.data.settings.cyclesBeforeLong}`
+                text: `${MODE_LABELS[state.mode]} • Ciclo ${(state.completedFocusCycles % state.date.settings.cyclesBeforeLong) + 1}/${state.date.settings.cyclesBeforeLong}`
             })
         ])
     ]);
@@ -491,7 +491,7 @@ function renderStatsTab() {
                 await persist();
                 render();
             });
-            const dt = new Date(h.finishedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            const dt = new Date(h.finishedAt).toLocaleString('en-US', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
             histBox.append(el('div', { class: 'fp-hist-row' }, [
                 el('div', {}, [
                     el('div', { class: 'fp-hist-title', text: h.label || MODE_LABELS[h.mode] }),
@@ -523,7 +523,7 @@ function renderStatsTab() {
         ]),
         el('section', { class: 'fp-card' }, [
             el('div', { class: 'fp-header' }, [
-                el('strong', { text: `Session history (${state.data.history.length})` }),
+                el('strong', { text: `Session history (${state.date.history.length})` }),
                 clearBtn
             ]),
             histBox
@@ -565,9 +565,9 @@ function renderSettingsTab() {
         el('section', { class: 'fp-card' }, [
             el('strong', { text: 'Intervalos personalizados' }),
             el('div', { class: 'fp-grid-2' }, [
-                el('div', { class: 'fp-field' }, [el('label', { text: 'Foco (minutos)' }), focusIn]),
-                el('div', { class: 'fp-field' }, [el('label', { text: 'Pausa curta (minutos)' }), shortIn]),
-                el('div', { class: 'fp-field' }, [el('label', { text: 'Pausa longa (minutos)' }), longIn]),
+                el('div', { class: 'fp-field' }, [el('label', { text: 'Foco (minutes)' }), focusIn]),
+                el('div', { class: 'fp-field' }, [el('label', { text: 'Pausa curta (minutes)' }), shortIn]),
+                el('div', { class: 'fp-field' }, [el('label', { text: 'Pausa longa (minutes)' }), longIn]),
                 el('div', { class: 'fp-field' }, [el('label', { text: 'Cycles before long break' }), cyclesIn])
             ]),
             el('label', { class: 'fp-check-row' }, [soundIn, el('span', { text: 'Alerta sonoro ao concluir intervalo' })]),
