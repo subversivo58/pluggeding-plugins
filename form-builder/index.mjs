@@ -220,6 +220,9 @@ function openCsvModal(form) {
     const ta = el('textarea', { class: 'fb-input fb-csv-ta', readonly: '' });
     ta.value = csv;
 
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
     const copyBtn = el('button', { type: 'button', class: 'fb-btn fb-btn-primary', text: 'Copy CSV' });
     copyBtn.addEventListener('click', () => {
