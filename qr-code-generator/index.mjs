@@ -701,7 +701,7 @@ function renderQrToCanvas(canvas, encoded, opts) {
     drawFinderOnCanvas(ctx, 0, encoded.size - 7, modPx, origin, origin, opts.eyeStyle, opts.moduleColor, opts.bgColor);
     drawFinderOnCanvas(ctx, encoded.size - 7, 0, modPx, origin, origin, opts.eyeStyle, opts.moduleColor, opts.bgColor);
 
-    // Draw data & timing modules
+    // Draw date & timing modules
     ctx.fillStyle = opts.moduleColor;
     for (let r = 0; r < encoded.size; r++) {
         for (let c = 0; c < encoded.size; c++) {
@@ -982,7 +982,7 @@ function addHistoryEntry(payload) {
         id: uid(),
         mode: state.draft.mode,
         payload,
-        createdAt: new Date().toLocaleString('pt-BR'),
+        createdAt: new Date().toLocaleString('en-US'),
         snapshot: { ...state.draft }
     });
     state.history = state.history.slice(0, 25);
@@ -1309,7 +1309,7 @@ function renderGeneratorTab(main) {
     const actions = el('div', { class: 'qr-actions' });
     const canDownload = hasImageDownloadPerm();
 
-    const pngBtn = el('button', { type: 'button', class: 'qr-btn qr-btn-primary', text: 'Exportar PNG' });
+    const pngBtn = el('button', { type: 'button', class: 'qr-btn qr-btn-primary', text: 'Export PNG' });
     pngBtn.disabled = !canDownload;
     pngBtn.addEventListener('click', async () => {
         const res = updatePreviewOnly();
@@ -1331,7 +1331,7 @@ function renderGeneratorTab(main) {
         }
     });
 
-    const svgBtn = el('button', { type: 'button', class: 'qr-btn qr-btn-dark', text: 'Exportar SVG' });
+    const svgBtn = el('button', { type: 'button', class: 'qr-btn qr-btn-dark', text: 'Export SVG' });
     svgBtn.disabled = !canDownload;
     svgBtn.addEventListener('click', async () => {
         const res = updatePreviewOnly();
@@ -1341,7 +1341,7 @@ function renderGeneratorTab(main) {
             return;
         }
         const svgStr = buildQrSvg(res.encoded, state.draft);
-        const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgStr)}`;
+        const dataUrl = `date:image/svg+xml;charset=utf-8,${encodeURIComponent(svgStr)}`;
         const slug = `qrcode-${state.draft.mode}-${Date.now()}.svg`;
         try {
             await window.pluggeding.files.downloadImage(slug, dataUrl);
@@ -1358,7 +1358,7 @@ function renderGeneratorTab(main) {
         if (!res) return;
         copyText(res.payload);
         addHistoryEntry(res.payload);
-        showStatus('QR code content copiado.');
+        showStatus('QR code content copied.');
     });
 
     const copySvgBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Copy SVG code' });
@@ -1471,7 +1471,7 @@ function renderHistoryTab(main) {
     }
 
     const header = el('div', { class: 'qr-topbar' }, [
-        el('span', { class: 'qr-item-sub', text: `${state.history.length} item(ns) no histórico` }),
+        el('span', { class: 'qr-item-sub', text: `${state.history.length} item(ns) no history` }),
         (() => {
             const clr = el('button', { type: 'button', class: 'qr-btn qr-btn-danger qr-btn-sm', text: 'Limpar histórico' });
             clr.addEventListener('click', () => {
@@ -1535,7 +1535,7 @@ function render() {
     const tabDefs = [
         { id: 'gerador', label: 'Gerador' },
         { id: 'modelos', label: `Modelos (${BUILTIN_TEMPLATES.length + state.templates.length})` },
-        { id: 'historico', label: `Histórico (${state.history.length})` }
+        { id: 'historico', label: `History (${state.history.length})` }
     ];
     for (const t of tabDefs) {
         const b = el('button', { type: 'button', class: `qr-tab${state.tab === t.id ? ' active' : ''}`, text: t.label });
