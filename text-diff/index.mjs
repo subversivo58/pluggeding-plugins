@@ -6,41 +6,58 @@
  */
 const STORAGE_KEY = 'diff_v1';
 
-const SAMPLE_LEFT = `// Configuração do Servidor
+const SAMPLE_LEFT = `// Server Configuration
 const CONFIG = {
-  porta: 3000,
-  modo: "desenvolvimento",
-  cacheAtivo: false,
-  tentativasMaximas: 3
+  port: 3000,
+  mode: "development",
+  cacheEnabled: false,
+  maxRetries: 3
 };
 
+/**
+ * Handles the iniciar operation.
+ * @param {*} opcoes Input value for opcoes.
+ */
 function iniciar(opcoes) {
-  console.log("Iniciando aplicação...");
-  return opcoes.porta;
+  console.log("Starting application...");
+  return opcoes.port;
 }
 
 export { CONFIG, iniciar };`;
 
-const SAMPLE_RIGHT = `// Configuração do Servidor (Produção)
+const SAMPLE_RIGHT = `// Server Configuration (Produção)
 const CONFIG = {
-  porta: 8080,
-  modo: "producao",
-  cacheAtivo: true,
-  compressao: "gzip",
-  tentativasMaximas: 5
+  port: 8080,
+  mode: "production",
+  cacheEnabled: true,
+  compression: "gzip",
+  maxRetries: 5
 };
 
+/**
+ * Handles the iniciar operation.
+ * @param {*} opcoes Input value for opcoes.
+ */
 function iniciar(opcoes) {
-  console.log("Servidor pronto na porta", opcoes.porta);
-  return opcoes.porta;
+  console.log("Servidor pronto na port", opcoes.port);
+  return opcoes.port;
 }
 
 export { CONFIG, iniciar };`;
 
+/**
+ * Handles the uid operation.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/**
+ * Handles the el operation.
+ * @param {*} tag Input value for tag.
+ * @param {*} attrs Input value for attrs.
+ * @param {*} children Input value for children.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -53,6 +70,9 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Handles the get root operation.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -63,14 +83,24 @@ function getRoot() {
     return root;
 }
 
+/**
+ * Handles the has storage perm operation.
+ */
 function hasStoragePerm() {
     return Boolean(window.pluggeding?.granted?.includes('storage:local'));
 }
 
+/**
+ * Handles the has files text perm operation.
+ */
 function hasFilesTextPerm() {
     return Boolean(window.pluggeding?.granted?.includes('files:text'));
 }
 
+/**
+ * Handles the copy text operation.
+ * @param {*} text Input value for text.
+ */
 function copyText(text) {
     let ok = false;
     const ta = document.createElement('textarea');
@@ -96,10 +126,19 @@ function copyText(text) {
     return ok;
 }
 
+/**
+ * Handles the split lines operation.
+ * @param {*} text Input value for text.
+ */
 function splitLines(text) {
     return String(text || '').replace(/\r\n/g, '\n').split('\n');
 }
 
+/**
+ * Handles the normalize line operation.
+ * @param {*} line Input value for line.
+ * @param {*} opts Input value for opts.
+ */
 function normalizeLine(line, opts) {
     let out = line;
     if (opts.ignoreWhitespace) out = out.replace(/\s+/g, ' ').trim();
@@ -108,6 +147,12 @@ function normalizeLine(line, opts) {
 }
 
 // Line-level LCS diff with prefix/suffix trimming for fast execution
+/**
+ * Handles the compute line diff operation.
+ * @param {*} leftText Input value for leftText.
+ * @param {*} rightText Input value for rightText.
+ * @param {*} opts Input value for opts.
+ */
 function computeLineDiff(leftText, rightText, opts) {
     const a = splitLines(leftText);
     const b = splitLines(rightText);
@@ -237,6 +282,11 @@ function computeLineDiff(leftText, rightText, opts) {
     return { rows: paired, stats };
 }
 
+/**
+ * Handles the build char segments operation.
+ * @param {*} strA Input value for strA.
+ * @param {*} strB Input value for strB.
+ */
 function buildCharSegments(strA, strB) {
     if (strA.length > 400 || strB.length > 400) {
         return {
@@ -279,6 +329,13 @@ function buildCharSegments(strA, strB) {
     return { left: leftSegs, right: rightSegs };
 }
 
+/**
+ * Handles the render code line operation.
+ * @param {*} container Input value for container.
+ * @param {*} text Input value for text.
+ * @param {*} segs Input value for segs.
+ * @param {*} highlightClass Input value for highlightClass.
+ */
 function renderCodeLine(container, text, segs, highlightClass) {
     if (!segs) {
         container.textContent = text;
@@ -293,6 +350,12 @@ function renderCodeLine(container, text, segs, highlightClass) {
     }
 }
 
+/**
+ * Handles the format unified text operation.
+ * @param {*} rows Input value for rows.
+ * @param {*} leftLabel Input value for leftLabel.
+ * @param {*} rightLabel Input value for rightLabel.
+ */
 function formatUnifiedText(rows, leftLabel, rightLabel) {
     const out = [`--- ${leftLabel}`, `+++ ${rightLabel}`];
     for (const r of rows) {
@@ -323,6 +386,10 @@ let state = {
 
 let statusTimer = null;
 
+/**
+ * Handles the show status operation.
+ * @param {*} msg Input value for msg.
+ */
 function showStatus(msg) {
     state.statusMsg = msg;
     const box = document.getElementById('df-status-box');
@@ -340,6 +407,9 @@ function showStatus(msg) {
     }
 }
 
+/**
+ * Handles the persist data operation.
+ */
 async function persistData() {
     if (!hasStoragePerm()) return;
     try {
@@ -359,6 +429,9 @@ async function persistData() {
     }
 }
 
+/**
+ * Handles the load data operation.
+ */
 async function loadData() {
     if (!hasStoragePerm()) return;
     try {
@@ -379,9 +452,13 @@ async function loadData() {
     }
 }
 
+/**
+ * Handles the pick text file operation.
+ * @param {*} side Input value for side.
+ */
 async function pickTextFile(side) {
     if (!hasFilesTextPerm()) {
-        showStatus('Permissão opcional "files:text" desativada. Cole o texto diretamente ou ative a permissão.');
+        showStatus('Optional permission "files:text" is disabled. Paste the text directly or enable the permission.');
         return;
     }
     try {
@@ -389,19 +466,22 @@ async function pickTextFile(side) {
         if (!file) return; // User canceled picker
         if (side === 'left') {
             state.leftText = file.content ?? '';
-            state.leftName = file.name || 'arquivo-original.txt';
+            state.leftName = file.name || 'original-file.txt';
         } else {
             state.rightText = file.content ?? '';
-            state.rightName = file.name || 'arquivo-modificado.txt';
+            state.rightName = file.name || 'modified-file.txt';
         }
         await persistData();
         render();
-        showStatus(`Arquivo "${file.name}" carregado no lado ${side === 'left' ? 'Original' : 'Modificado'}.`);
+        showStatus(`File "${file.name}" loaded on the ${side === 'left' ? 'Original' : 'Modified'} side.`);
     } catch (err) {
-        showStatus(err?.message || 'Não foi possível importar o arquivo de texto.');
+        showStatus(err?.message || 'Não foi possível importr o arquivo de texto.');
     }
 }
 
+/**
+ * Handles the update diff output operation.
+ */
 function updateDiffOutput() {
     const diffHost = document.getElementById('df-diff-host');
     const statsHost = document.getElementById('df-stats-host');
@@ -426,7 +506,7 @@ function updateDiffOutput() {
     if (!visibleRows.length) {
         diffHost.append(el('div', {
             class: 'df-empty',
-            text: state.onlyChanges ? 'Os textos comparados são idênticos com os filtros atuais.' : 'Nenhum conteúdo para exibir.'
+            text: state.onlyChanges ? 'The compared texts are identical with the current filters.' : 'No content to display.'
         }));
         return;
     }
@@ -538,6 +618,10 @@ function updateDiffOutput() {
     }
 }
 
+/**
+ * Handles the render comparator tab operation.
+ * @param {*} main Input value for main.
+ */
 function renderComparatorTab(main) {
     const canPick = hasFilesTextPerm();
 
@@ -545,11 +629,11 @@ function renderComparatorTab(main) {
 
     // Left editor
     const leftCard = el('div', { class: 'df-card' });
-    const leftImport = el('button', { type: 'button', class: 'df-btn df-btn-sm', text: 'Importar arquivo' });
+    const leftImport = el('button', { type: 'button', class: 'df-btn df-btn-sm', text: 'Importr arquivo' });
     leftImport.disabled = !canPick;
     leftImport.addEventListener('click', () => pickTextFile('left'));
 
-    const leftTa = el('textarea', { class: 'df-textarea', placeholder: 'Cole ou digite o texto original aqui...' });
+    const leftTa = el('textarea', { class: 'df-textarea', placeholder: 'Paste or type the original text here...' });
     leftTa.value = state.leftText;
     leftTa.addEventListener('input', (e) => {
         state.leftText = e.target.value;
@@ -570,11 +654,11 @@ function renderComparatorTab(main) {
 
     // Right editor
     const rightCard = el('div', { class: 'df-card' });
-    const rightImport = el('button', { type: 'button', class: 'df-btn df-btn-sm', text: 'Importar arquivo' });
+    const rightImport = el('button', { type: 'button', class: 'df-btn df-btn-sm', text: 'Importr arquivo' });
     rightImport.disabled = !canPick;
     rightImport.addEventListener('click', () => pickTextFile('right'));
 
-    const rightTa = el('textarea', { class: 'df-textarea', placeholder: 'Cole ou digite o texto modificado aqui...' });
+    const rightTa = el('textarea', { class: 'df-textarea', placeholder: 'Paste or type the modified text here...' });
     rightTa.value = state.rightText;
     rightTa.addEventListener('input', (e) => {
         state.rightText = e.target.value;
@@ -598,7 +682,7 @@ function renderComparatorTab(main) {
     if (!canPick) {
         main.append(el('div', {
             class: 'df-notice',
-            text: 'Permissão opcional "files:text" está desativada. Cole ou edite os textos manualmente nos painéis abaixo, ou ative a permissão para importar arquivos.'
+            text: 'Permissão opcional "files:text" está desativada. Cole ou edite os textos manualmente nos painéis abaixo, ou ative a permissão para importr arquivos.'
         }));
     }
 
@@ -627,9 +711,9 @@ function renderComparatorTab(main) {
     leftOpts.append(
         splitBtn,
         uniBtn,
-        el('label', { class: 'df-check' }, [wsChk, document.createTextNode('Ignorar espaços')]),
-        el('label', { class: 'df-check' }, [caseChk, document.createTextNode('Ignorar maiúsc./minúsc.')]),
-        el('label', { class: 'df-check' }, [chgChk, document.createTextNode('Somente alterações')])
+        el('label', { class: 'df-check' }, [wsChk, document.createTextNode('Ignore whitespace')]),
+        el('label', { class: 'df-check' }, [caseChk, document.createTextNode('Ignore case')]),
+        el('label', { class: 'df-check' }, [chgChk, document.createTextNode('Changes only')])
     );
 
     const statsHost = el('div', { id: 'df-stats-host', class: 'df-stats' });
@@ -658,7 +742,7 @@ function renderComparatorTab(main) {
         render();
     });
 
-    const clearBtn = el('button', { type: 'button', class: 'df-btn df-btn-danger', text: 'Limpar' });
+    const clearBtn = el('button', { type: 'button', class: 'df-btn df-btn-danger', text: 'Clear' });
     clearBtn.addEventListener('click', () => {
         state.leftText = '';
         state.rightText = '';
@@ -668,22 +752,22 @@ function renderComparatorTab(main) {
         render();
     });
 
-    const copyBtn = el('button', { type: 'button', class: 'df-btn', text: 'Copiar diff' });
+    const copyBtn = el('button', { type: 'button', class: 'df-btn', text: 'Copy diff' });
     copyBtn.addEventListener('click', () => {
         const { rows } = computeLineDiff(state.leftText, state.rightText, {
             ignoreWhitespace: state.ignoreWhitespace,
             ignoreCase: state.ignoreCase
         });
         copyText(formatUnifiedText(rows, state.leftName, state.rightName));
-        showStatus('Resultado do diff copiado para a área de transferência.');
+        showStatus('Diff result copied to clipboard.');
     });
 
     const favTitleInput = el('input', {
         class: 'df-input-inline',
-        placeholder: 'Título da comparação (opcional)'
+        placeholder: 'Comparison title (optional)'
     });
 
-    const saveFavBtn = el('button', { type: 'button', class: 'df-btn df-btn-primary', text: 'Salvar favorito' });
+    const saveFavBtn = el('button', { type: 'button', class: 'df-btn df-btn-primary', text: 'Save favorite' });
     saveFavBtn.addEventListener('click', () => {
         const title = favTitleInput.value.trim() || `${state.leftName} ↔ ${state.rightName}`;
         const { stats } = computeLineDiff(state.leftText, state.rightText, {
@@ -704,7 +788,7 @@ function renderComparatorTab(main) {
         favTitleInput.value = '';
         persistData();
         render();
-        showStatus(hasStoragePerm() ? 'Comparação salva nos favoritos locais.' : 'Comparação salva nos favoritos desta sessão.');
+        showStatus(hasStoragePerm() ? 'Comparison saved to local favorites.' : 'Comparison saved to this session's favorites.');
     });
 
     actLeft.append(swapBtn, sampleBtn, clearBtn, copyBtn);
@@ -716,11 +800,15 @@ function renderComparatorTab(main) {
     updateDiffOutput();
 }
 
+/**
+ * Handles the render favorites tab operation.
+ * @param {*} main Input value for main.
+ */
 function renderFavoritesTab(main) {
     if (!state.favorites.length) {
         main.append(el('div', {
             class: 'df-empty',
-            text: 'Nenhuma comparação salva nos favoritos ainda. Use "Salvar favorito" na aba Comparador.'
+            text: 'Nenhuma comparação salva nos favoritos ainda. Use "Save favorite" na aba Comparador.'
         }));
         return;
     }
@@ -745,7 +833,7 @@ function renderFavoritesTab(main) {
             render();
         });
 
-        const delBtn = el('button', { type: 'button', class: 'df-btn df-btn-danger df-btn-sm', text: 'Excluir' });
+        const delBtn = el('button', { type: 'button', class: 'df-btn df-btn-danger df-btn-sm', text: 'Delete' });
         delBtn.addEventListener('click', () => {
             state.favorites = state.favorites.filter((f) => f.id !== fav.id);
             persistData();
@@ -760,6 +848,9 @@ function renderFavoritesTab(main) {
     main.append(list);
 }
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const root = getRoot();
     root.textContent = '';
@@ -781,7 +872,7 @@ function render() {
     if (!hasStoragePerm()) {
         app.append(el('div', {
             class: 'df-notice',
-            text: 'Modo sem persistência: a permissão opcional "storage:local" está desativada. Favoritos e preferências ficam salvos apenas durante esta sessão.'
+            text: 'Non-persistent mode: optional permission "storage:local" is disabled. Favorites and preferences are saved only during this session.'
         }));
     }
 
@@ -798,6 +889,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Handles the init operation.
+ */
 async function init() {
     if (initialized) return;
     initialized = true;
