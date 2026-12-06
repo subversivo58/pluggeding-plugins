@@ -17,7 +17,7 @@ root.className = 'pg-app';
 
 const select = document.createElement('select');
 select.className = 'pg-select';
-for (const [key, label] of [['4-7-8', 'Relaxante (4-7-8)'], ['4-4-4-4', 'Respiração Caixa (4-4-4-4)'], ['5-5', 'Coerência (5-5)']]) {
+for (const [key, label] of [['4-7-8', 'Relaxante (4-7-8)'], ['4-4-4-4', 'Box Breathing (4-4-4-4)'], ['5-5', 'Coerência (5-5)']]) {
     const opt = document.createElement('option');
     opt.value = key;
     opt.textContent = label;
@@ -49,16 +49,22 @@ resetBtn.className = 'pg-btn';
 resetBtn.textContent = 'Reiniciar';
 controls.append(toggleBtn, resetBtn);
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const steps = MODES[state.mode];
     const current = steps[state.step];
     orb.className = `pg-orb ${state.running ? current.cls : ''}`.trim();
     phaseEl.textContent = state.running ? current.label : 'Pronto';
     secEl.textContent = `${state.left}s`;
-    cyclesEl.textContent = `Ciclos concluídos: ${state.cycles}`;
-    toggleBtn.textContent = state.running ? 'Pausar' : 'Iniciar';
+    cyclesEl.textContent = `Completed cycles: ${state.cycles}`;
+    toggleBtn.textContent = state.running ? 'Pause' : 'Start';
 }
 
+/**
+ * Handles the tick operation.
+ */
 function tick() {
     if (!state.running) return;
     if (state.left > 1) {
@@ -72,6 +78,9 @@ function tick() {
     render();
 }
 
+/**
+ * Handles the reset operation.
+ */
 function reset() {
     state.running = false;
     clearInterval(state.timer);
