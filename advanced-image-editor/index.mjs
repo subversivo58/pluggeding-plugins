@@ -445,6 +445,9 @@ function openResizeModal() {
         }
     });
 
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
     const applyBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: 'Apply resize' });
     applyBtn.addEventListener('click', () => {
@@ -510,6 +513,9 @@ async function openExportModal() {
     const qRange = el('input', { type: 'range', class: 'ie-range', min: '0.3', max: '1', step: '0.02', value: String(quality) });
     const nameIn = el('input', { type: 'text', class: 'ie-input', value: 'edited-image' });
 
+    /**
+      * Handles the refresh preview operation.
+     */
     const refreshPreview = () => {
         const dataUrl = off.toDataURL(chosen.mime, quality);
         previewImg.src = dataUrl;
@@ -531,6 +537,9 @@ async function openExportModal() {
     });
     refreshPreview();
 
+    /**
+      * Handles the close operation.
+     */
     const close = () => back.remove();
     const downloadBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-export', text: 'Download image' });
     downloadBtn.addEventListener('click', async () => {
@@ -861,6 +870,10 @@ function render() {
     ]);
 
     const canvas = el('canvas', { class: 'ie-canvas' });
+    /**
+      * Handles the get canvas pos operation.
+     * @param {*} e Input value for e.
+     */
     const getCanvasPos = (e) => {
         const rect = canvas.getBoundingClientRect();
         return {
