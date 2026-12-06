@@ -200,7 +200,7 @@ function csvSafeCell(value) {
 function buildCsv(form) {
     const headers = ['Submission Date', ...form.fields.map(f => f.label)];
     const rows = form.responses.map(r => {
-        const dt = new Date(r.submittedAt).toLocaleString('pt-BR');
+        const dt = new Date(r.submittedAt).toLocaleString('en-US');
         const cells = form.fields.map(f => {
             const v = r.values?.[f.id];
             if (f.type === 'checkbox') return v ? 'Yes' : 'No';
@@ -480,7 +480,7 @@ function renderBuilderTab(form) {
 
     const titleIn = el('input', { type: 'text', class: 'fb-input', value: form.title, placeholder: 'Form title' });
     titleIn.addEventListener('change', async () => {
-        form.title = titleIn.value.trim() || 'Formulário sem título';
+        form.title = titleIn.value.trim() || 'Formulário no title';
         await persist();
         render();
     });
@@ -573,7 +573,7 @@ function renderBuilderTab(form) {
     const canvasCard = el('div', { class: 'fb-card' }, [
         el('div', { class: 'fb-form-meta' }, [
             el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Form title' }), titleIn]),
-            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Descrição' }), descIn])
+            el('div', { class: 'fb-field-ctrl' }, [el('label', { text: 'Description' }), descIn])
         ]),
         el('h3', { text: `Campos (${form.fields.length}) — clique para editar ou arraste para reordenar` }),
         fieldsBox
@@ -760,7 +760,7 @@ function renderResponsesTab(form) {
         });
 
         return el('tr', {}, [
-            el('td', { text: new Date(r.submittedAt).toLocaleString('pt-BR') }),
+            el('td', { text: new Date(r.submittedAt).toLocaleString('en-US') }),
             ...form.fields.map(f => {
                 const v = r.values?.[f.id];
                 const txt = f.type === 'checkbox' ? (v ? 'Yes' : 'No') : String(v ?? '—');
