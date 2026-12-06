@@ -4,6 +4,10 @@
  * @license The MIT License (MIT) - [https://github.com/subversivo58/pluggeding-plugins/blob/main/LICENSE]
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
+/**
+ * Handles the copy text operation.
+ * @param {*} text Input value for text.
+ */
 function copyText(text) {
     let copied = false;
     const ta = document.createElement('textarea');
@@ -24,6 +28,10 @@ function copyText(text) {
     return Promise.resolve(copied);
 }
 
+/**
+ * Handles the hex to rgb operation.
+ * @param {*} hex Input value for hex.
+ */
 function hexToRgb(hex) {
     const clean = hex.replace('#', '');
     if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
@@ -34,10 +42,22 @@ function hexToRgb(hex) {
     };
 }
 
+/**
+ * Handles the rgb to hex operation.
+ * @param {*} { r Input value for { r.
+ * @param {*} g Input value for g.
+ * @param {*} b } Input value for b }.
+ */
 function rgbToHex({ r, g, b }) {
     return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 }
 
+/**
+ * Handles the rgb to hsl operation.
+ * @param {*} { r Input value for { r.
+ * @param {*} g Input value for g.
+ * @param {*} b } Input value for b }.
+ */
 function rgbToHsl({ r, g, b }) {
     const rn = r / 255, gn = g / 255, bn = b / 255;
     const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
@@ -54,6 +74,12 @@ function rgbToHsl({ r, g, b }) {
     return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
 }
 
+/**
+ * Handles the hsl to rgb operation.
+ * @param {*} h Input value for h.
+ * @param {*} s Input value for s.
+ * @param {*} l Input value for l.
+ */
 function hslToRgb(h, s, l) {
     const sn = s / 100, ln = l / 100;
     const c = (1 - Math.abs(2 * ln - 1)) * sn;
@@ -84,6 +110,10 @@ picker.className = 'pg-picker';
 picker.value = state.hex;
 preview.append(previewLabel, picker);
 
+/**
+ * Handles the make format row operation.
+ * @param {*} code Input value for code.
+ */
 function makeFormatRow(code) {
     const row = document.createElement('div');
     row.className = 'pg-format-row';
@@ -96,11 +126,11 @@ function makeFormatRow(code) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'pg-btn';
-    btn.textContent = 'Copiar';
+    btn.textContent = 'Copy';
     btn.addEventListener('click', async () => {
         const ok = await copyText(input.value);
-        btn.textContent = ok ? 'Copiado!' : 'Erro';
-        setTimeout(() => { btn.textContent = 'Copiar'; }, 1300);
+        btn.textContent = ok ? 'Copied!' : 'Error';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1300);
     });
     row.append(label, input, btn);
     return { row, input };
@@ -115,10 +145,13 @@ formats.append(hexRow.row, rgbRow.row, hslRow.row);
 
 const shadesTitle = document.createElement('div');
 shadesTitle.className = 'pg-shades-title';
-shadesTitle.textContent = 'Variações de luminosidade (clique para aplicar)';
+shadesTitle.textContent = 'Lightness variations (click to apply)';
 const shades = document.createElement('div');
 shades.className = 'pg-shades';
 
+/**
+ * Handles the render operation.
+ */
 function render() {
     const rgb = hexToRgb(state.hex) || { r: 1, g: 135, b: 95 };
     const hsl = rgbToHsl(rgb);
@@ -145,11 +178,17 @@ function render() {
     }));
 }
 
+/**
+ * Handles the apply hex input operation.
+ */
 function applyHexInput() {
     const val = hexRow.input.value.trim();
     const norm = val.startsWith('#') ? val : `#${val}`;
     if (hexToRgb(norm)) { state.hex = norm.toLowerCase(); render(); }
 }
+/**
+ * Handles the apply rgb input operation.
+ */
 function applyRgbInput() {
     const m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i.exec(rgbRow.input.value.trim());
     if (m) {
@@ -157,6 +196,9 @@ function applyRgbInput() {
         render();
     }
 }
+/**
+ * Handles the apply hsl input operation.
+ */
 function applyHslInput() {
     const m = /^hsl\(\s*(\d+)\s*,\s*(\d+)%?\s*,\s*(\d+)%?\s*\)$/i.exec(hslRow.input.value.trim());
     if (m) {
