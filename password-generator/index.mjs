@@ -13,6 +13,10 @@ const SETS = {
 
 const state = { length: 16, upper: true, lower: true, digits: true, symbols: true };
 
+/**
+ * Handles the copy text operation.
+ * @param {*} text Input value for text.
+ */
 function copyText(text) {
     let copied = false;
     const ta = document.createElement('textarea');
@@ -33,12 +37,19 @@ function copyText(text) {
     return Promise.resolve(copied);
 }
 
+/**
+ * Handles the random index operation.
+ * @param {*} max Input value for max.
+ */
 function randomIndex(max) {
     const buf = new Uint32Array(1);
     crypto.getRandomValues(buf);
     return buf[0] % max;
 }
 
+/**
+ * Handles the generate password operation.
+ */
 function generatePassword() {
     const active = Object.entries(SETS).filter(([k]) => state[k]).map(([, v]) => v);
     if (!active.length) return '';
@@ -81,7 +92,7 @@ rangeField.append(rangeHeader, range);
 
 const opts = document.createElement('div');
 opts.className = 'pg-opts';
-for (const [key, label] of [['upper', 'Maiúsculas'], ['lower', 'Minúsculas'], ['digits', 'Números'], ['symbols', 'Símbolos']]) {
+for (const [key, label] of [['upper', 'Uppercase'], ['lower', 'Lowercase'], ['digits', 'Numbers'], ['symbols', 'Symbols']]) {
     const lbl = document.createElement('label');
     lbl.className = 'pg-opt';
     const cb = document.createElement('input');
@@ -108,17 +119,20 @@ genBtn.textContent = 'Gerar nova';
 const copyBtn = document.createElement('button');
 copyBtn.type = 'button';
 copyBtn.className = 'pg-btn';
-copyBtn.textContent = 'Copiar';
+copyBtn.textContent = 'Copy';
 actions.append(genBtn, copyBtn);
 
+/**
+ * Handles the refresh operation.
+ */
 function refresh() {
     lenVal.textContent = `${state.length} caracteres`;
     const pwd = generatePassword();
     output.textContent = pwd;
     const activeCount = Object.keys(SETS).filter(k => state[k]).length;
     const score = state.length >= 16 && activeCount >= 3
-        ? ['Força: Muito forte', '#01875f']
-        : (state.length >= 12 ? ['Força: Boa', '#0288d1'] : ['Força: Moderada', '#ef6c00']);
+        ? ['Strength: Very strong', '#01875f']
+        : (state.length >= 12 ? ['Strength: Good', '#0288d1'] : ['Strength: Moderate', '#ef6c00']);
     strength.textContent = score[0];
     strength.style.color = score[1];
 }
@@ -131,8 +145,8 @@ range.addEventListener('input', () => {
 genBtn.addEventListener('click', refresh);
 copyBtn.addEventListener('click', async () => {
     const ok = await copyText(output.textContent);
-    copyBtn.textContent = ok ? 'Copiada!' : 'Erro ao copiar';
-    setTimeout(() => { copyBtn.textContent = 'Copiar'; }, 1500);
+    copyBtn.textContent = ok ? 'Copiada!' : 'Copy failed';
+    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
 });
 
 root.append(output, strength, rangeField, opts, actions);
