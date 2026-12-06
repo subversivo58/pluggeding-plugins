@@ -216,6 +216,9 @@ function openProjectModal(existing = null) {
     const cancelBtn = el('button', { type: 'button', class: 'gp-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', closeModal);
 
+    /**
+      * Handles the submit operation.
+     */
     async function submit() {
         const name = nameInput.value.trim();
         if (!name) { nameInput.focus(); return; }
@@ -288,6 +291,9 @@ function openTaskModal(project, existing = null, defaultStatus = 'todo') {
     const cancelBtn = el('button', { type: 'button', class: 'gp-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', closeModal);
 
+    /**
+      * Handles the submit operation.
+     */
     async function submit() {
         const text = nameInput.value.trim();
         if (!text) { nameInput.focus(); return; }
@@ -416,6 +422,9 @@ function buildTaskCard(project, task) {
 
     const subInput = el('input', { type: 'text', class: 'gp-input', placeholder: '+ subtarefa...' });
     const subBtn = el('button', { type: 'button', class: 'gp-btn gp-btn-sm', text: 'OK' });
+    /**
+      * Handles the add sub operation.
+     */
     async function addSub() {
         const val = subInput.value.trim();
         if (!val) return;
@@ -560,6 +569,9 @@ function renderMain() {
 
     const bodySlot = el('div');
 
+    /**
+      * Handles the render body only operation.
+     */
     function renderBodyOnly() {
         const shown = filteredTasks(project);
         if (state.view === 'kanban') {
