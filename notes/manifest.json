@@ -15,7 +15,7 @@
     "icon": "icon.webp",
     "banner": "banner.webp",
     "categories": [
-        "produtividade"
+        "productivity"
     ],
     "display": "panel",
     "panelSize": 50,
