@@ -15,7 +15,7 @@ const INGREDIENTS = {
 
 const UNITS = [
     { id: 'xicara', label: 'Cup (240 ml)', ml: 240, weight: false },
-    { id: 'sopa', label: 'Colher de sopa (15 ml)', ml: 15, weight: false },
+    { id: 'sopa', label: 'Spoon de sopa (15 ml)', ml: 15, weight: false },
     { id: 'cha', label: 'Teaspoon (5 ml)', ml: 5, weight: false },
     { id: 'ml', label: 'Mililitros (ml)', ml: 1, weight: false },
     { id: 'g', label: 'Gramas (g)', ml: 1, weight: true }
