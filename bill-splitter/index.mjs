@@ -13,7 +13,7 @@ const amountField = document.createElement('div');
 amountField.className = 'pg-field';
 const amountLabel = document.createElement('label');
 amountLabel.className = 'pg-label';
-amountLabel.textContent = 'Valor da conta (R$)';
+amountLabel.textContent = 'Bill amount (R$)';
 const amountInput = document.createElement('input');
 amountInput.type = 'number';
 amountInput.min = '0';
@@ -26,7 +26,7 @@ const tipField = document.createElement('div');
 tipField.className = 'pg-field';
 const tipLabel = document.createElement('label');
 tipLabel.className = 'pg-label';
-tipLabel.textContent = 'Taxa de serviço';
+tipLabel.textContent = 'Service charge';
 const tipsRow = document.createElement('div');
 tipsRow.className = 'pg-tips';
 const tipBtns = [0, 10, 12, 15].map(pct => {
@@ -47,7 +47,7 @@ const peopleField = document.createElement('div');
 peopleField.className = 'pg-field';
 const peopleLabel = document.createElement('label');
 peopleLabel.className = 'pg-label';
-peopleLabel.textContent = 'Dividir entre';
+peopleLabel.textContent = 'Split between';
 const stepper = document.createElement('div');
 stepper.className = 'pg-stepper';
 const minus = document.createElement('button');
@@ -72,7 +72,7 @@ const summary = document.createElement('div');
 summary.className = 'pg-summary';
 const perLabel = document.createElement('div');
 perLabel.className = 'pg-per-person-label';
-perLabel.textContent = 'Valor por pessoa';
+perLabel.textContent = 'Amount per person';
 const perVal = document.createElement('div');
 perVal.className = 'pg-per-person';
 const tipLine = document.createElement('div');
@@ -83,6 +83,9 @@ summary.append(perLabel, perVal, tipLine, totalLine);
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
+/**
+ * Updates the plugin interface.
+ */
 function render() {
     const subtotal = Math.max(0, Number(amountInput.value) || 0);
     const tipAmt = subtotal * (state.tip / 100);
@@ -91,14 +94,14 @@ function render() {
 
     tipBtns.forEach(({ pct, btn }) => btn.classList.toggle('active', pct === state.tip));
     peopleVal.textContent = String(state.people);
-    peopleText.textContent = state.people === 1 ? 'pessoa' : 'pessoas';
+    peopleText.textContent = state.people === 1 ? 'person' : 'persons';
     perVal.textContent = brl.format(each);
     tipLine.replaceChildren(
         Object.assign(document.createElement('span'), { textContent: `Taxa (${state.tip}%)` }),
         Object.assign(document.createElement('strong'), { textContent: brl.format(tipAmt) })
     );
     totalLine.replaceChildren(
-        Object.assign(document.createElement('span'), { textContent: 'Total geral' }),
+        Object.assign(document.createElement('span'), { textContent: 'Grand total' }),
         Object.assign(document.createElement('strong'), { textContent: brl.format(total) })
     );
 }
