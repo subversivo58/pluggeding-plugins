@@ -6,7 +6,7 @@
  */
 const STORAGE_KEY = 'finance_v1';
 
-const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const brl = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' });
 
 /**
  * Handles the uid operation.
@@ -37,7 +37,7 @@ function defaultData() {
             { id: 'cat-lazer', name: 'Lazer', type: 'expense', color: '#d81b60' }
         ],
         accounts: [
-            { id: 'acc-cc', name: 'Conta Corrente', kind: 'Conta', initial: 1500 },
+            { id: 'acc-cc', name: 'Account Corrente', kind: 'Account', initial: 1500 },
             { id: 'acc-card', name: 'Credit Card', kind: 'Card', initial: 0 },
             { id: 'acc-cash', name: 'Carteira', kind: 'Dinheiro', initial: 200 }
         ],
@@ -104,7 +104,7 @@ function catById(id) {
  * @param {*} id Input value for id.
  */
 function accById(id) {
-    return state.data.accounts.find(a => a.id === id) || { name: 'Conta', kind: 'Conta', initial: 0 };
+    return state.data.accounts.find(a => a.id === id) || { name: 'Account', kind: 'Account', initial: 0 };
 }
 
 /**
@@ -262,14 +262,14 @@ function openTxModal(existing = null) {
         title,
         el('div', { class: 'fn-grid-2' }, [
             el('div', { class: 'fn-field' }, [el('label', { text: 'Tipo' }), typeSel]),
-            el('div', { class: 'fn-field' }, [el('label', { text: 'Data' }), dateInput])
+            el('div', { class: 'fn-field' }, [el('label', { text: 'Date' }), dateInput])
         ]),
         el('div', { class: 'fn-field' }, [el('label', { text: 'Description' }), descInput]),
         el('div', { class: 'fn-grid-2' }, [
             el('div', { class: 'fn-field' }, [el('label', { text: 'Amount (R$)' }), amountInput]),
             el('div', { class: 'fn-field' }, [el('label', { text: 'Categoria' }), catSel])
         ]),
-        el('div', { class: 'fn-field' }, [el('label', { text: 'Conta / Card' }), accSel]),
+        el('div', { class: 'fn-field' }, [el('label', { text: 'Account / Card' }), accSel]),
         footer
     );
     modalBackdrop.classList.remove('hidden');
@@ -281,7 +281,7 @@ function openTxModal(existing = null) {
  * @param {*} rows Input value for rows.
  */
 function openExportModal(rows) {
-    const header = ['Data', 'Tipo', 'Description', 'Categoria', 'Conta', 'Amount'].map(csvCell).join(',');
+    const header = ['Date', 'Tipo', 'Description', 'Categoria', 'Account', 'Amount'].map(csvCell).join(',');
     const lines = rows.map(tx => [
         tx.date,
         tx.type === 'income' ? 'Receita' : 'Despesa',
@@ -298,7 +298,7 @@ function openExportModal(rows) {
     area.value = csv;
     const status = el('span', { class: 'fn-kpi-label', text: '' });
     const copyBtn = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: 'Copy CSV' });
-    const closeBtn = el('button', { type: 'button', class: 'fn-btn', text: 'Fechar' });
+    const closeBtn = el('button', { type: 'button', class: 'fn-btn', text: 'Close' });
     closeBtn.addEventListener('click', closeModal);
     copyBtn.addEventListener('click', async () => {
         const ok = await copyText(csv);
@@ -478,7 +478,7 @@ function renderOverview(txs) {
 
     const charts = el('div', { class: 'fn-grid-2' }, [
         el('section', { class: 'fn-card' }, [
-            el('h3', { text: 'Receitas x Despesas (6 meses)' }),
+            el('h3', { text: 'Receitas x Despesas (6 months)' }),
             barCanvas
         ]),
         el('section', { class: 'fn-card' }, [
@@ -528,10 +528,10 @@ function renderOverview(txs) {
     function renderTxTableOnly() {
         const list = filteredTransactions();
         const head = el('div', { class: 'fn-tx-row fn-tx-head' }, [
-            el('span', { text: 'Data' }),
+            el('span', { text: 'Date' }),
             el('span', { text: 'Description' }),
             el('span', { text: 'Categoria' }),
-            el('span', { text: 'Conta' }),
+            el('span', { text: 'Account' }),
             el('span', { text: 'Amount' }),
             el('span', { text: 'Actions' })
         ]);
@@ -614,7 +614,7 @@ function renderBudgets() {
                 el('span', { text: cat.name }),
                 el('span', {
                     class: over ? 'fn-neg' : '',
-                    text: limit ? `${brl.format(spent)} de ${brl.format(limit)} (${Math.round((spent / limit) * 100)}%)` : `${brl.format(spent)} gastos (sem teto)`
+                    text: limit ? `${brl.format(spent)} de ${brl.format(limit)} (${Math.round((spent / limit) * 100)}%)` : `${brl.format(spent)} gastos (no teto)`
                 })
             ]),
             el('div', { class: 'fn-bar-track' }, [fill]),
@@ -636,7 +636,7 @@ function renderManage() {
     // Accounts & Cards
     const accName = el('input', { type: 'text', class: 'fn-input', placeholder: 'Account or card name...' });
     const accKind = el('select', { class: 'fn-select' }, [
-        el('option', { value: 'Conta', text: 'Conta' }),
+        el('option', { value: 'Account', text: 'Account' }),
         el('option', { value: 'Card', text: 'Card' }),
         el('option', { value: 'Dinheiro', text: 'Dinheiro' }),
         el('option', { value: 'Savings', text: 'Savings' })
@@ -737,7 +737,7 @@ function render() {
     const addBtn = el('button', { type: 'button', class: 'fn-btn fn-btn-primary', text: '+ Transaction' });
     addBtn.addEventListener('click', () => openTxModal(null));
 
-    const csvBtn = el('button', { type: 'button', class: 'fn-btn', text: 'Exportar CSV' });
+    const csvBtn = el('button', { type: 'button', class: 'fn-btn', text: 'Export CSV' });
     csvBtn.addEventListener('click', () => openExportModal(txs));
 
     const topbar = el('header', { class: 'fn-topbar' }, [
