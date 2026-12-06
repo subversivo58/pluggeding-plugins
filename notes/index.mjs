@@ -4,6 +4,10 @@
  * @license The MIT License (MIT) - [https://github.com/subversivo58/pluggeding-plugins/blob/main/LICENSE]
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
+/**
+ * Handles the copy text operation.
+ * @param {*} text Input value for text.
+ */
 function copyText(text) {
     let copied = false;
     const ta = document.createElement('textarea');
@@ -32,24 +36,24 @@ toolbar.className = 'pg-toolbar';
 const titleInput = document.createElement('input');
 titleInput.type = 'text';
 titleInput.className = 'pg-title';
-titleInput.placeholder = 'Título da nota...';
-titleInput.value = 'Anotações rápidas';
+titleInput.placeholder = 'Note title...';
+titleInput.value = 'Quick Notes';
 
 const copyBtn = document.createElement('button');
 copyBtn.type = 'button';
 copyBtn.className = 'pg-btn pg-btn-primary';
-copyBtn.textContent = 'Copiar';
+copyBtn.textContent = 'Copy';
 
 const clearBtn = document.createElement('button');
 clearBtn.type = 'button';
 clearBtn.className = 'pg-btn';
-clearBtn.textContent = 'Limpar';
+clearBtn.textContent = 'Clear';
 
 toolbar.append(titleInput, copyBtn, clearBtn);
 
 const editor = document.createElement('textarea');
 editor.className = 'pg-editor';
-editor.placeholder = 'Escreva suas anotações aqui...';
+editor.placeholder = 'Write your notes here...';
 
 const stats = document.createElement('div');
 stats.className = 'pg-stats';
@@ -57,6 +61,9 @@ const countsEl = document.createElement('span');
 const feedbackEl = document.createElement('span');
 stats.append(countsEl, feedbackEl);
 
+/**
+ * Handles the update stats operation.
+ */
 function updateStats() {
     const text = editor.value;
     const chars = text.length;
@@ -68,7 +75,7 @@ function updateStats() {
 copyBtn.addEventListener('click', async () => {
     const full = titleInput.value.trim() ? `${titleInput.value.trim()}\n\n${editor.value}` : editor.value;
     const ok = await copyText(full);
-    feedbackEl.textContent = ok ? 'Copiado!' : 'Não foi possível copiar.';
+    feedbackEl.textContent = ok ? 'Copiado!' : 'Unable to copy.';
     setTimeout(() => { feedbackEl.textContent = ''; }, 1800);
 });
 
