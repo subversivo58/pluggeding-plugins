@@ -422,7 +422,7 @@ function openSaveModal() {
         }
         await persistHistory();
         close();
-        showFlash(`Document "${name}" salvo no histórico.`);
+        showFlash(`Document "${name}" saved no history.`);
     });
 
     const cancelBtn = el('button', { type: 'button', class: 'je-btn', text: 'Cancel' });
@@ -685,7 +685,7 @@ function renderCompareTab(rootContainer) {
             summaryText.textContent = 'Ambos os documentos precisam ser JSON válidos.';
             diffList.replaceChildren(el('div', {
                 class: 'je-empty',
-                text: `${!va.valid ? `Doc A erro (L${va.line}:C${va.col}). ` : ''}${!vb.valid ? `Doc B erro (L${vb.line}:C${vb.col}).` : ''}`
+                text: `${!va.valid ? `Doc A error (L${va.line}:C${va.col}). ` : ''}${!vb.valid ? `Doc B error (L${vb.line}:C${vb.col}).` : ''}`
             }));
             return;
         }
@@ -790,7 +790,7 @@ function renderHistoryTab(rootContainer) {
                     el('div', { class: 'je-hist-title', text: item.name }),
                     el('div', {
                         class: 'je-hist-meta',
-                        text: `${v.valid ? 'Válido' : 'Inválido'} • ${item.content.length} caracteres • ${new Date(item.updatedAt).toLocaleString('pt-BR')}`
+                        text: `${v.valid ? 'Válido' : 'Inválido'} • ${item.content.length} caracteres • ${new Date(item.updatedAt).toLocaleString('en-US')}`
                     })
                 ]),
                 el('div', { class: 'je-actions' }, [openBtn, compBtn, delBtn])
