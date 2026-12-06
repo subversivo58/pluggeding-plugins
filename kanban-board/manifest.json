@@ -1,0 +1,27 @@
+{
+    "name": "Kanban Board",
+    "version": "1.0.0",
+    "description": "Manage boards, columns and cards with priorities, labels, deadlines and drag and drop.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/kanban-board",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/kanban-board/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "produtividade"
+    ],
+    "display": "fullscreen",
+    "permissions": {
+        "required": [
+            "storage:local"
+        ],
+        "optional": []
+    }
+}

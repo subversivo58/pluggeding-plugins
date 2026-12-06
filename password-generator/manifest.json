@@ -1,0 +1,26 @@
+{
+    "name": "Password Generator",
+    "version": "1.0.0",
+    "description": "Generate secure random passwords locally with length and character type controls.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/password-generator",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/password-generator/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "ferramentas"
+    ],
+    "display": "panel",
+    "panelSize": 25,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "name": "Calculator",
+    "version": "0.1.0",
+    "description": "Simple calculator with basic operations (local test).",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/calculator",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/calculator/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "ferramentas"
+    ],
+    "display": "panel",
+    "panelSize": 25,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}

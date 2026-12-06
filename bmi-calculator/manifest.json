@@ -1,0 +1,26 @@
+{
+    "name": "BMI Calculator",
+    "version": "1.0.0",
+    "description": "Calculate your Body Mass Index and see the ideal weight range for your height.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/bmi-calculator",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/bmi-calculator/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "saude"
+    ],
+    "display": "panel",
+    "panelSize": 25,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}

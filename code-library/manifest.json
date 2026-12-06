@@ -1,0 +1,29 @@
+{
+    "name": "Code Library",
+    "version": "1.0.0",
+    "description": "Organize, edit and search code snippets in a searchable personal library.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/code-library",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/code-library/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "ferramentas",
+        "produtividade"
+    ],
+    "display": "panel",
+    "panelSize": 75,
+    "permissions": {
+        "required": [
+            "storage:local"
+        ],
+        "optional": []
+    }
+}

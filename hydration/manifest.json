@@ -1,0 +1,26 @@
+{
+    "name": "Hydration",
+    "version": "1.0.0",
+    "description": "Track your daily water intake with an adjustable goal and quick shortcuts.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/hydration",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/hydration/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "saude"
+    ],
+    "display": "panel",
+    "panelSize": 25,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}

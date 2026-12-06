@@ -1,0 +1,28 @@
+{
+    "name": "Regex Lab",
+    "version": "1.0.0",
+    "description": "Build, test and understand regular expressions in real time with match highlighting, groups, flags and explanations.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/regex-lab",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/regex-lab/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "ferramentas"
+    ],
+    "display": "panel",
+    "panelSize": 75,
+    "permissions": {
+        "required": [],
+        "optional": [
+            "storage:local"
+        ]
+    }
+}

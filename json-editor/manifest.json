@@ -1,0 +1,28 @@
+{
+    "name": "JSON Editor & Validator",
+    "version": "1.0.0",
+    "description": "Edit, format, validate and compare JSON documents with organization and analysis tools.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/json-editor",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/json-editor/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "ferramentas"
+    ],
+    "display": "panel",
+    "panelSize": 75,
+    "permissions": {
+        "required": [
+            "storage:local"
+        ],
+        "optional": []
+    }
+}

@@ -1,0 +1,29 @@
+{
+    "name": "Personal Finance",
+    "version": "1.0.0",
+    "description": "Track income, expenses, budgets and transactions with reports and charts.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/personal-finance",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/personal-finance/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "produtividade",
+        "ferramentas"
+    ],
+    "display": "panel",
+    "panelSize": 75,
+    "permissions": {
+        "required": [
+            "storage:local"
+        ],
+        "optional": []
+    }
+}

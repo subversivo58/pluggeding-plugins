@@ -1,0 +1,30 @@
+{
+    "name": "QR Code Generator",
+    "version": "1.0.0",
+    "description": "Generate customizable QR codes for URLs, text, Wi-Fi and contacts with colors, module styles, center logo and PNG/SVG export.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/qr-code-generator",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/qr-code-generator/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "ferramentas",
+        "produtividade"
+    ],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": [],
+        "optional": [
+            "storage:local",
+            "image:download"
+        ]
+    }
+}

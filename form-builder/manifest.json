@@ -1,0 +1,28 @@
+{
+    "name": "Form Builder",
+    "version": "1.0.0",
+    "description": "Create custom forms with configurable fields, validation and response management.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/form-builder",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/form-builder/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "produtividade",
+        "ferramentas"
+    ],
+    "display": "fullscreen",
+    "permissions": {
+        "required": [
+            "storage:local"
+        ],
+        "optional": []
+    }
+}

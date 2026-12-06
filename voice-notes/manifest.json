@@ -1,0 +1,32 @@
+{
+    "name": "Voice Notes",
+    "version": "1.0.0",
+    "description": "Record, save locally in the browser and listen to voice notes with real permission control.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/voice-notes",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/voice-notes/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "produtividade",
+        "ferramentas"
+    ],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": [
+            "audio:record",
+            "storage:local"
+        ],
+        "optional": [
+            "audio:download"
+        ]
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "name": "Advanced Image Editor",
+    "version": "1.0.0",
+    "description": "Edit images with layers, cropping, resizing, light and color adjustments, text, shapes and multi-format export.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/advanced-image-editor",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/advanced-image-editor/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "ferramentas",
+        "produtividade"
+    ],
+    "display": "fullscreen",
+    "permissions": {
+        "required": [
+            "files:image",
+            "image:download"
+        ],
+        "optional": [
+            "storage:local"
+        ]
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "name": "Color Converter",
+    "version": "1.0.0",
+    "description": "Convert colors between HEX, RGB and HSL with preview, tone scale and quick copy.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/color-converter",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/color-converter/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "ferramentas"
+    ],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}

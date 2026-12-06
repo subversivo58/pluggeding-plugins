@@ -1,0 +1,32 @@
+{
+    "name": "Image Effects",
+    "version": "1.0.0",
+    "description": "Pick an image, apply simple visual filters, save in the browser and download the result.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/image-effects",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/image-effects/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "ferramentas",
+        "produtividade"
+    ],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": [
+            "files:image",
+            "storage:local"
+        ],
+        "optional": [
+            "image:download"
+        ]
+    }
+}

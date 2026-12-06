@@ -1,0 +1,28 @@
+{
+    "name": "Focus & Productivity",
+    "version": "1.0.0",
+    "description": "Configurable Pomodoro timer with session history, daily and weekly statistics and visual notifications.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/focus-productivity",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/focus-productivity/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "produtividade"
+    ],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": [
+            "storage:local"
+        ],
+        "optional": []
+    }
+}

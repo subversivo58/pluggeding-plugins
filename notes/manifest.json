@@ -1,0 +1,26 @@
+{
+    "name": "Notes",
+    "version": "1.0.0",
+    "description": "Quick note editor with word and character count and instant copy.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/notes",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/notes/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": [
+        "produtividade"
+    ],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}
