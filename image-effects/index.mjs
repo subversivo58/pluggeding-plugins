@@ -256,14 +256,14 @@ function render() {
         name.textContent = item.name;
         const meta = document.createElement('div');
         meta.className = 'pg-saved-meta';
-        meta.textContent = `${item.filter} · ${new Date(item.createdAt).toLocaleDateString('pt-BR')}`;
+        meta.textContent = `${item.filter} · ${new Date(item.createdAt).toLocaleDateString('en-US')}`;
 
         const cardActions = document.createElement('div');
         cardActions.className = 'pg-saved-actions';
         const dl = document.createElement('button');
         dl.type = 'button';
         dl.className = 'pg-btn';
-        dl.textContent = hasDownload ? 'Baixar' : 'No permission';
+        dl.textContent = hasDownload ? 'Download' : 'No permission';
         dl.addEventListener('click', async () => {
             try {
                 await window.pluggeding.files.downloadImage(`efeito-${item.name}`, item.dataUrl);
