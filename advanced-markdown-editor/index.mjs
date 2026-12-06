@@ -6,36 +6,49 @@
  */
 const STORAGE_KEY = 'md_docs_v1';
 
-const SAMPLE_MD = `# Guia Rápido de Markdown
+const SAMPLE_MD = `# Markdown Quick Guide
 
 Escreva com **negrito**, *itálico*, \`código inline\` ou [links seguros](https://pluggeding.org).
 
-> Dica: alterne entre os modos **Edição**, **Dividido** e **Visualização** na barra superior.
+> Tip: switch between **Edit**, **Split**, and **Preview** modes in the top toolbar.
 
-## Lista de recursos
+## Features
 
-- Preview renderizado em tempo real
-- Realce de sintaxe e numeração de linhas
-- Localizar e substituir termos
-- Suporte a tabelas e blocos de código
+- Real-time rendered preview
+- Syntax highlighting and line numbering
+- Find and replace terms
+- Tables and code blocks support
 
-| Recurso | Atalho / Botão | Status |
+| Feature | Shortcut / Button | Status |
 | :--- | :--- | :--- |
-| Títulos | H1, H2, H3 | Ativo |
-| Tabelas | Botão Tabela | Ativo |
-| Exportação | .md / .txt | SDK |
+| Headings | H1, H2, H3 | Active |
+| Tables | Table button | Active |
+| Export | .md / .txt | SDK |
 
 \`\`\`javascript
-function saudacao(nome) {
+/**
+ * Handles the greet operation.
+ * @param {*} nome Name to include in the greeting.
+ */
+function greet(nome) {
   return \`Olá, \${nome}!\`;
 }
 \`\`\`
 `;
 
+/**
+ * Generates a unique identifier.
+ */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/**
+ * Creates a DOM element and applies attributes and child nodes.
+ * @param {*} tag DOM tag name.
+ * @param {*} attrs Attributes to apply to the element.
+ * @param {*} children Child nodes to append.
+ */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -48,6 +61,9 @@ function el(tag, attrs = {}, children = []) {
     return node;
 }
 
+/**
+ * Finds or creates the plugin root element.
+ */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
     if (!root) {
@@ -68,11 +84,14 @@ const state = {
     replaceQuery: '',
     notice: '',
     noticeWarn: false,
-    saveStatus: 'Salvo'
+    saveStatus: 'Saved'
 };
 
 let saveTimer = null;
 
+/**
+ * Handles the active doc operation.
+ */
 function activeDoc() {
     let d = state.docs.find(x => x.id === state.activeId);
     if (!d && state.docs.length) {
@@ -82,6 +101,9 @@ function activeDoc() {
     return d || null;
 }
 
+/**
+ * Persists the current editor state.
+ */
 async function persistNow() {
     try {
         await window.pluggeding.storage.set(STORAGE_KEY, {
@@ -89,14 +111,17 @@ async function persistNow() {
             activeId: state.activeId,
             splitPct: state.splitPct
         });
-        state.saveStatus = `Salvo automaticamente (${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`;
+        state.saveStatus = `Saved automaticamente (${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`;
     } catch {
-        state.saveStatus = 'Erro ao salvar';
+        state.saveStatus = 'Unable to save';
     }
     const statusEl = document.querySelector('.md-save-state');
     if (statusEl) statusEl.textContent = state.saveStatus;
 }
 
+/**
+ * Schedules persistence of the editor state.
+ */
 function schedulePersist() {
     state.saveStatus = 'Salvando...';
     const statusEl = document.querySelector('.md-save-state');
@@ -105,12 +130,22 @@ function schedulePersist() {
     saveTimer = setTimeout(persistNow, 450);
 }
 
+/**
+ * Displays an editor notice.
+ * @param {*} msg Status message to display.
+ * @param {*} warn warn value.
+ */
 function setNotice(msg, warn = false) {
     state.notice = msg;
     state.noticeWarn = warn;
     render();
 }
 
+/**
+ * Checks whether a URL is allowed by the editor.
+ * @param {*} url url value.
+ * @param {*} allowDataImage allowDataImage value.
+ */
 function isSafeUrl(url, allowDataImage = false) {
     const trimmed = String(url || '').trim();
     if (/^https?:\/\//i.test(trimmed) || /^mailto:/i.test(trimmed) || trimmed.startsWith('#')) return true;
@@ -118,6 +153,11 @@ function isSafeUrl(url, allowDataImage = false) {
     return false;
 }
 
+/**
+ * Renders inline Markdown syntax into the supplied element.
+ * @param {*} parent parent value.
+ * @param {*} text Text value to process.
+ */
 function appendInlineMarkdown(parent, text) {
     const pattern = /(\!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|\*([^*]+)\*|_([^_]+)_)/g;
     let last = 0;
@@ -165,6 +205,11 @@ function appendInlineMarkdown(parent, text) {
     }
 }
 
+/**
+ * Renders Markdown content into DOM elements.
+ * @param {*} container container value.
+ * @param {*} mdText mdText value.
+ */
 function renderMarkdownToDom(container, mdText) {
     const frag = document.createDocumentFragment();
     const lines = mdText.replace(/\r\n/g, '\n').split('\n');
@@ -301,6 +346,11 @@ function renderMarkdownToDom(container, mdText) {
     container.replaceChildren(frag);
 }
 
+/**
+ * Renders Markdown text with syntax highlighting.
+ * @param {*} preNode preNode value.
+ * @param {*} text Text value to process.
+ */
 function renderHighlightedMarkdown(preNode, text) {
     const frag = document.createDocumentFragment();
     const lines = text.split('\n');
@@ -346,6 +396,12 @@ function renderHighlightedMarkdown(preNode, text) {
     preNode.replaceChildren(frag);
 }
 
+/**
+ * Inserts a Markdown snippet at the current cursor position.
+ * @param {*} before before value.
+ * @param {*} after after value.
+ * @param {*} placeholder placeholder value.
+ */
 function insertSnippet(before, after = '', placeholder = '') {
     const ta = document.querySelector('.md-textarea');
     const doc = activeDoc();
@@ -363,6 +419,10 @@ function insertSnippet(before, after = '', placeholder = '') {
     schedulePersist();
 }
 
+/**
+ * Calculates text statistics.
+ * @param {*} text Text value to process.
+ */
 function countMetrics(text) {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     const chars = text.length;
@@ -370,6 +430,9 @@ function countMetrics(text) {
     return { words, chars, lines };
 }
 
+/**
+ * Updates the plugin interface.
+ */
 function render() {
     const root = getRoot();
     const doc = activeDoc();
@@ -388,21 +451,21 @@ function render() {
 
     const titleIn = el('input', { type: 'text', class: 'md-input', value: doc.title, placeholder: 'Nome do documento' });
     titleIn.addEventListener('change', () => {
-        doc.title = titleIn.value.trim() || 'Sem título.md';
+        doc.title = titleIn.value.trim() || 'Untitled.md';
         persistNow();
         render();
     });
 
-    const newDocBtn = el('button', { type: 'button', class: 'md-btn', text: '+ Novo' });
+    const newDocBtn = el('button', { type: 'button', class: 'md-btn', text: '+ New' });
     newDocBtn.addEventListener('click', async () => {
-        const nd = { id: uid(), title: `Documento ${state.docs.length + 1}.md`, content: `# Novo documento\n\nComece a escrever aqui...`, updatedAt: Date.now() };
+        const nd = { id: uid(), title: `Documento ${state.docs.length + 1}.md`, content: `# New document\n\nStart writing here...`, updatedAt: Date.now() };
         state.docs.unshift(nd);
         state.activeId = nd.id;
         await persistNow();
         render();
     });
 
-    const delDocBtn = el('button', { type: 'button', class: 'md-btn md-btn-danger', text: 'Excluir' });
+    const delDocBtn = el('button', { type: 'button', class: 'md-btn md-btn-danger', text: 'Delete' });
     delDocBtn.disabled = state.docs.length <= 1;
     delDocBtn.addEventListener('click', async () => {
         if (state.docs.length <= 1) return;
@@ -412,10 +475,10 @@ function render() {
         render();
     });
 
-    const openFileBtn = el('button', { type: 'button', class: 'md-btn', text: 'Abrir arquivo' });
+    const openFileBtn = el('button', { type: 'button', class: 'md-btn', text: 'Open file' });
     openFileBtn.addEventListener('click', async () => {
         if (!window.pluggeding?.granted?.includes('files:text')) {
-            setNotice('Permissão opcional "files:text" desativada. Ative-a nos detalhes do aplicativo para abrir arquivos do dispositivo.', true);
+            setNotice('Optional permission "files:text" is disabled. Enable it in the app details to open files from your device.', true);
             return;
         }
         try {
@@ -427,7 +490,7 @@ function render() {
             await persistNow();
             setNotice(`Arquivo "${nd.title}" aberto no editor.`, false);
         } catch (err) {
-            setNotice(err?.message || 'Não foi possível abrir o arquivo.', true);
+            setNotice(err?.message || 'Unable to open the file.', true);
         }
     });
 
@@ -436,7 +499,7 @@ function render() {
 
     const handleDownload = async (ext, mime) => {
         if (!window.pluggeding?.granted?.includes('files:download')) {
-            setNotice('Permissão opcional "files:download" desativada. Ative-a nos detalhes do aplicativo para exportar arquivos.', true);
+            setNotice('Optional permission "files:download" is disabled. Enable it in the app details to export files.', true);
             return;
         }
         try {
@@ -444,16 +507,16 @@ function render() {
             await window.pluggeding.files.download(`${base}.${ext}`, doc.content, mime);
             setNotice(`Documento exportado como ${base}.${ext}.`, false);
         } catch (err) {
-            setNotice(err?.message || 'Erro ao exportar documento.', true);
+            setNotice(err?.message || 'Document export failed.', true);
         }
     };
     exportMdBtn.addEventListener('click', () => handleDownload('md', 'text/markdown;charset=utf-8'));
     exportTxtBtn.addEventListener('click', () => handleDownload('txt', 'text/plain;charset=utf-8'));
 
     const modeBtns = [
-        { id: 'edit', label: 'Edição' },
+        { id: 'edit', label: 'Edit' },
         { id: 'split', label: 'Dividido' },
-        { id: 'preview', label: 'Visualização' }
+        { id: 'preview', label: 'Preview' }
     ].map(m => {
         const b = el('button', { type: 'button', class: `md-btn md-btn-sm${state.mode === m.id ? ' md-btn-active' : ''}`, text: m.label });
         b.addEventListener('click', () => { state.mode = m.id; render(); });
@@ -473,17 +536,17 @@ function render() {
     ]);
 
     const formatActions = [
-        ['H1', () => insertSnippet('# ', '', 'Título')],
-        ['H2', () => insertSnippet('## ', '', 'Subtítulo')],
-        ['H3', () => insertSnippet('### ', '', 'Seção')],
-        ['Negrito', () => insertSnippet('**', '**', 'texto')],
-        ['Itálico', () => insertSnippet('*', '*', 'texto')],
+        ['H1', () => insertSnippet('# ', '', 'Title')],
+        ['H2', () => insertSnippet('## ', '', 'Subtitle')],
+        ['H3', () => insertSnippet('### ', '', 'Section')],
+        ['Negrito', () => insertSnippet('**', '**', 'text')],
+        ['Italic', () => insertSnippet('*', '*', 'text')],
         ['Lista', () => insertSnippet('- ', '', 'Item da lista')],
         ['1. Lista', () => insertSnippet('1. ', '', 'Item numerado')],
-        ['Citação', () => insertSnippet('> ', '', 'Citação')],
-        ['Código', () => insertSnippet('\n```\n', '\n```\n', 'código')],
+        ['Quote', () => insertSnippet('> ', '', 'Quote')],
+        ['Code', () => insertSnippet('\n```\n', '\n```\n', 'código')],
         ['Tabela', () => insertSnippet('\n| Coluna 1 | Coluna 2 |\n| :--- | :--- |\n| Dado 1 | Dado 2 |\n', '', '')],
-        ['Link', () => insertSnippet('[', '](https://exemplo.com)', 'texto do link')],
+        ['Link', () => insertSnippet('[', '](https://exemplo.com)', 'text do link')],
         ['Imagem', () => insertSnippet('![', '](https://exemplo.com/imagem.png)', 'descrição')]
     ].map(([label, fn]) => {
         const b = el('button', { type: 'button', class: 'md-btn md-btn-sm', text: label });
@@ -514,7 +577,7 @@ function render() {
         findIn.addEventListener('input', () => { state.findQuery = findIn.value; });
         replIn.addEventListener('input', () => { state.replaceQuery = replIn.value; });
 
-        const findNext = el('button', { type: 'button', class: 'md-btn md-btn-sm', text: 'Próximo' });
+        const findNext = el('button', { type: 'button', class: 'md-btn md-btn-sm', text: 'Next' });
         findNext.addEventListener('click', () => {
             const ta = document.querySelector('.md-textarea');
             if (!ta || !state.findQuery) return;
@@ -607,7 +670,7 @@ function render() {
     } else {
         editPane.style.width = `${state.splitPct}%`;
         previewPane.style.width = `${100 - state.splitPct}%`;
-        const resizer = el('div', { class: 'md-resizer', title: 'Arraste para ajustar os painéis' });
+        const resizer = el('div', { class: 'md-resizer', title: 'Drag to resize the panels' });
         let dragging = false;
         resizer.addEventListener('pointerdown', (e) => {
             dragging = true;
@@ -640,6 +703,9 @@ function render() {
 }
 
 let initialized = false;
+/**
+ * Initializes the plugin after the SDK is ready.
+ */
 async function onInit() {
     if (initialized) return;
     initialized = true;
