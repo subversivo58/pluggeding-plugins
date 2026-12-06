@@ -496,7 +496,7 @@ async function openExportModal() {
         { mime: 'image/jpeg', ext: 'jpg', label: 'JPEG' }
     ];
     const webpProbe = off.toDataURL('image/webp');
-    if (webpProbe.startsWith('data:image/webp')) {
+    if (webpProbe.startsWith('date:image/webp')) {
         formats.push({ mime: 'image/webp', ext: 'webp', label: 'WebP' });
     }
 
@@ -545,7 +545,7 @@ async function openExportModal() {
         }
     });
 
-    const cancelBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Fechar' });
+    const cancelBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Close' });
     cancelBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'ie-modal' }, [
@@ -634,7 +634,7 @@ function renderPropertiesPanel(layer) {
         const txtIn = el('input', { type: 'text', class: 'ie-input', value: layer.text || '' });
         txtIn.addEventListener('input', () => {
             layer.text = txtIn.value;
-            layer.name = txtIn.value.slice(0, 18) || 'Texto';
+            layer.name = txtIn.value.slice(0, 18) || 'Text';
             scheduleCanvasPaint();
         });
         const fontSel = el('select', { class: 'ie-select' }, FONTS.map(f => {
@@ -765,7 +765,7 @@ function render() {
         render();
     });
 
-    const applyCropBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: '✓ Aplicar recorte' });
+    const applyCropBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: '✓ Apply recorte' });
     applyCropBtn.addEventListener('click', applyCrop);
 
     const resizeBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Redimensionar' });
@@ -781,7 +781,7 @@ function render() {
     const saveBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Save project' });
     saveBtn.addEventListener('click', saveProjectToSdk);
 
-    const exportBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-export', text: 'Exportar' });
+    const exportBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-export', text: 'Export' });
     exportBtn.addEventListener('click', openExportModal);
 
     const topLeft = [importBtn, undoBtn, redoBtn, cropBtn];
