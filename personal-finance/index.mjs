@@ -213,6 +213,9 @@ function openTxModal(existing = null) {
     const dateInput = el('input', { type: 'date', class: 'fn-input', value: existing?.date || new Date().toISOString().slice(0, 10) });
 
     const catSel = el('select', { class: 'fn-select' });
+    /**
+      * Handles the fill categories operation.
+     */
     function fillCategories() {
         const list = state.data.categories.filter(c => c.type === typeSel.value);
         catSel.replaceChildren(...list.map(c => el('option', { value: c.id, text: c.name })));
@@ -228,6 +231,9 @@ function openTxModal(existing = null) {
     const cancelBtn = el('button', { type: 'button', class: 'fn-btn', text: 'Cancel' });
     cancelBtn.addEventListener('click', closeModal);
 
+    /**
+      * Handles the submit operation.
+     */
     async function submit() {
         const desc = descInput.value.trim();
         const amount = Number(amountInput.value);
@@ -525,6 +531,9 @@ function renderOverview(txs) {
     searchInput.addEventListener('input', () => { state.search = searchInput.value; renderTxTableOnly(); });
 
     const txTableSlot = el('div', { class: 'fn-tx-list' });
+    /**
+      * Handles the render tx table only operation.
+     */
     function renderTxTableOnly() {
         const list = filteredTransactions();
         const head = el('div', { class: 'fn-tx-row fn-tx-head' }, [
@@ -596,6 +605,9 @@ function renderBudgets() {
         const limitInput = el('input', { type: 'number', class: 'fn-input', min: '0', step: '50', value: limit ? String(limit) : '', placeholder: 'Definir meta R$' });
         limitInput.style.width = '140px';
         const saveBtn = el('button', { type: 'button', class: 'fn-btn fn-btn-sm', text: 'Definir' });
+        /**
+          * Handles the save limit operation.
+         */
         async function saveLimit() {
             const val = Number(limitInput.value);
             if (!Number.isFinite(val) || val <= 0) delete state.data.budgets[key];
