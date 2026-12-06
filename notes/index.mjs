@@ -75,7 +75,7 @@ function updateStats() {
 copyBtn.addEventListener('click', async () => {
     const full = titleInput.value.trim() ? `${titleInput.value.trim()}\n\n${editor.value}` : editor.value;
     const ok = await copyText(full);
-    feedbackEl.textContent = ok ? 'Copiado!' : 'Unable to copy.';
+    feedbackEl.textContent = ok ? 'Copied!' : 'Unable to copy.';
     setTimeout(() => { feedbackEl.textContent = ''; }, 1800);
 });
 
