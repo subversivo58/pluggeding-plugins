@@ -19,10 +19,11 @@ display.className = 'calc-display';
 display.textContent = '0';
 
 /**
- * Handles the apply operation.
- * @param {*} a Input value for a.
- * @param {*} b Input value for b.
- * @param {*} operator Input value for operator.
+ * Applies a basic arithmetic operation to two numeric operands.
+ * @param {number} a - Left operand.
+ * @param {number} b - Right operand.
+ * @param {string} operator - Arithmetic operator: `+`, `−`, `×`, or `÷`.
+ * @returns {number} Calculation result, or `NaN` when dividing by zero.
  */
 function apply(a, b, operator) {
     switch (operator) {
@@ -35,8 +36,9 @@ function apply(a, b, operator) {
 }
 
 /**
- * Handles the press operation.
- * @param {*} label Input value for label.
+ * Processes a calculator key press and updates the display state.
+ * @param {string} label - Key label, such as a digit, decimal point, operator, or command.
+ * @returns {void}
  */
 function press(label) {
     if (label === 'C') {
