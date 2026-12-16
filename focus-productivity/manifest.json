@@ -1,5 +1,6 @@
 {
     "name": "Focus & Productivity",
+    "short_name": "Focus",
     "version": "1.0.0",
     "description": "Configurable Pomodoro timer with session history, daily and weekly statistics and visual notifications.",
     "author": "Lauro Moraes",
