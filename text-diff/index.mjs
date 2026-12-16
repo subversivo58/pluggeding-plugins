@@ -794,7 +794,7 @@ function renderComparatorTab(main) {
         favTitleInput.value = '';
         persistData();
         render();
-        showStatus(hasStoragePerm() ? 'Comparison saved to local favorites.' : 'Comparison saved to this session's favorites.');
+        showStatus(hasStoragePerm() ? 'Comparison saved to local favorites.' : "Comparison saved to this session's favorites.");
     });
 
     actLeft.append(swapBtn, sampleBtn, clearBtn, copyBtn);
