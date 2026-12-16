@@ -1,5 +1,6 @@
 {
     "name": "BMI Calculator",
+    "short_name": "BMI",
     "version": "1.0.0",
     "description": "Calculate your Body Mass Index and see the ideal weight range for your height.",
     "author": "Lauro Moraes",
