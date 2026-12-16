@@ -1,5 +1,6 @@
 {
     "name": "Calculator",
+    "short_name": "Calculator",
     "version": "0.1.0",
     "description": "Simple calculator with basic operations (local test).",
     "author": "Lauro Moraes",
