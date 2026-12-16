@@ -1,5 +1,6 @@
 {
     "name": "Personal Finance",
+    "short_name": "Finance",
     "version": "1.0.0",
     "description": "Track income, expenses, budgets and transactions with reports and charts.",
     "author": "Lauro Moraes",
