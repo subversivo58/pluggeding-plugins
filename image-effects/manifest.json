@@ -1,5 +1,6 @@
 {
     "name": "Image Effects",
+    "short_name": "Effects",
     "version": "1.0.0",
     "description": "Pick an image, apply simple visual filters, save in the browser and download the result.",
     "author": "Lauro Moraes",
