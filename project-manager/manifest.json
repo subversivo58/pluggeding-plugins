@@ -1,5 +1,6 @@
 {
     "name": "Project Manager",
+    "short_name": "Projects",
     "version": "1.0.0",
     "description": "Manage projects, tasks and subtasks in an organized workspace with progress and deadline tracking.",
     "author": "Lauro Moraes",
