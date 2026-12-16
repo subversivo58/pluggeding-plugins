@@ -1,5 +1,6 @@
 {
     "name": "Bill Splitter",
+    "short_name": "Split Bill",
     "version": "1.0.0",
     "description": "Split meals and orders among friends with automatic service charge calculation.",
     "author": "Lauro Moraes",
