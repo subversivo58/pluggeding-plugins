@@ -1,5 +1,6 @@
 {
     "name": "Notes",
+    "short_name": "Notes",
     "version": "1.0.0",
     "description": "Quick note editor with word and character count and instant copy.",
     "author": "Lauro Moraes",
