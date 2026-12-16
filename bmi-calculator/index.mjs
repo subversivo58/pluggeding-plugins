@@ -8,12 +8,13 @@ const root = document.createElement('div');
 root.className = 'pg-app';
 
 /**
- * Creates a labeled form field.
- * @param {*} labelText Field label.
- * @param {*} defaultVal Initial field value.
- * @param {*} min Minimum allowed value.
- * @param {*} max Maximum allowed value.
- * @param {*} step Control step size.
+ * Creates a labeled numeric input field with the supplied constraints.
+ * @param {string} labelText - Field label.
+ * @param {number} defaultVal - Initial field value.
+ * @param {number} min - Minimum allowed value.
+ * @param {number} max - Maximum allowed value.
+ * @param {number} step - Input step size.
+ * @returns {{wrap: HTMLDivElement, input: HTMLInputElement}} The field wrapper and numeric input.
  */
 function field(labelText, defaultVal, min, max, step) {
     const wrap = document.createElement('div');
@@ -32,8 +33,8 @@ function field(labelText, defaultVal, min, max, step) {
     return { wrap, input };
 }
 
-const weight = field('Peso (kg)', 70, 20, 300, 0.5);
-const height = field('Altura (cm)', 170, 100, 250, 1);
+const weight = field('Weight (kg)', 70, 20, 300, 0.5);
+const height = field('Height (cm)', 170, 100, 250, 1);
 
 const result = document.createElement('div');
 result.className = 'pg-result';
@@ -56,18 +57,20 @@ const segs = ['pg-seg-under', 'pg-seg-normal', 'pg-seg-over', 'pg-seg-obese'].ma
 result.append(valEl, statusEl, scale, idealEl);
 
 /**
- * Classifies the supplied body mass index.
- * @param {*} bmi Body mass index value.
+ * Maps a body mass index value to its category and display style.
+ * @param {number} bmi - Body mass index value.
+ * @returns {{label: string, index: number, color: string}} Category label, scale segment index, and display color.
  */
 function classify(bmi) {
-    if (bmi < 18.5) return { label: 'Abaixo do peso', index: 0, color: '#0288d1' };
-    if (bmi < 25) return { label: 'Peso normal', index: 1, color: '#01875f' };
-    if (bmi < 30) return { label: 'Sobrepeso', index: 2, color: '#ef6c00' };
-    return { label: 'Obesidade', index: 3, color: '#d32f2f' };
+    if (bmi < 18.5) return { label: 'Underweight', index: 0, color: '#0288d1' };
+    if (bmi < 25) return { label: 'Normal weight', index: 1, color: '#01875f' };
+    if (bmi < 30) return { label: 'Overweight', index: 2, color: '#ef6c00' };
+    return { label: 'Obesity', index: 3, color: '#d32f2f' };
 }
 
 /**
- * Recalculates values and refreshes the interface.
+ * Validates the inputs, calculates BMI and the healthy weight range, and updates the interface.
+ * @returns {void}
  */
 function update() {
     const w = Number(weight.input.value);
