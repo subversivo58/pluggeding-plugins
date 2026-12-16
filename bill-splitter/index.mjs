@@ -84,7 +84,8 @@ summary.append(perLabel, perVal, tipLine, totalLine);
 const brl = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' });
 
 /**
- * Updates the plugin interface.
+ * Recalculates the service charge and per-person amount, then updates the summary.
+ * @returns {void}
  */
 function render() {
     const subtotal = Math.max(0, Number(amountInput.value) || 0);
@@ -97,7 +98,7 @@ function render() {
     peopleText.textContent = state.people === 1 ? 'person' : 'persons';
     perVal.textContent = brl.format(each);
     tipLine.replaceChildren(
-        Object.assign(document.createElement('span'), { textContent: `Taxa (${state.tip}%)` }),
+        Object.assign(document.createElement('span'), { textContent: `Service charge (${state.tip}%)` }),
         Object.assign(document.createElement('strong'), { textContent: brl.format(tipAmt) })
     );
     totalLine.replaceChildren(
