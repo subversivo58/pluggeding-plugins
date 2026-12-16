@@ -13,7 +13,7 @@ const FILTERS = [
     { id: 'warm', label: 'Warm' },
     { id: 'cool', label: 'Cool' },
     { id: 'vivid', label: 'Vivid' },
-    { id: 'invert', label: 'Invertido' }
+    { id: 'invert', label: 'Inverted' }
 ];
 
 const SHAPES = [
@@ -33,10 +33,11 @@ function uid() {
 }
 
 /**
- * Creates a DOM element and applies attributes and child nodes.
- * @param {*} tag DOM tag name.
- * @param {*} attrs Attributes to apply to the element.
- * @param {*} children Child nodes to append.
+ * Creates a DOM element, applies its attributes, and appends its child nodes.
+ * @param {string} tag - DOM tag name.
+ * @param {Object<string, string|number|boolean>} [attrs={}] - Element attributes and supported property values.
+ * @param {Node[]} [children=[]] - Child nodes to append.
+ * @returns {HTMLElement} The created element.
  */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
@@ -128,8 +129,9 @@ const state = {
 };
 
 /**
- * Creates a deep copy of the document.
- * @param {*} doc Document data.
+ * Creates a deep copy of an editor document.
+ * @param {Object} doc - Document data to clone.
+ * @returns {Object} An independent copy of the document.
  */
 function cloneDoc(doc) {
     return JSON.parse(JSON.stringify(doc));
@@ -145,9 +147,10 @@ function pushUndo() {
 }
 
 /**
- * Updates the status message.
- * @param {*} msg Status message to display.
- * @param {*} isErr Whether the message represents an error.
+ * Updates the editor status message and its error state.
+ * @param {string} msg - Status message to display.
+ * @param {boolean} [isErr=false] - Whether the message represents an error.
+ * @returns {void}
  */
 function setStatus(msg, isErr = false) {
     state.status = msg;
@@ -177,7 +180,8 @@ async function saveProjectToSdk() {
 
 /**
  * Loads an image and caches the resulting image element.
- * @param {*} src Image source URL or data URL.
+ * @param {string} src - Image source URL or data URL.
+ * @returns {Promise<HTMLImageElement>} The loaded image element.
  */
 function loadHtmlImage(src) {
     const cached = imageCache.get(src);
@@ -195,8 +199,9 @@ function loadHtmlImage(src) {
 
 /**
  * Applies the selected image adjustments and returns a processed canvas.
- * @param {*} layer Layer configuration.
- * @param {*} img Source image element.
+ * @param {Object} layer - Image layer configuration.
+ * @param {HTMLImageElement} img - Source image element.
+ * @returns {HTMLCanvasElement} Canvas containing the processed image.
  */
 function getProcessedImageCanvas(layer, img) {
     const sig = `${layer.brightness}|${layer.contrast}|${layer.saturation}|${layer.exposure}|${layer.filter}`;
@@ -286,8 +291,9 @@ function getProcessedImageCanvas(layer, img) {
 
 /**
  * Draws the document layers onto the target canvas.
- * @param {*} targetCanvas Canvas that receives the rendered document.
- * @param {*} includeOverlay Whether to include the active editing overlay.
+ * @param {HTMLCanvasElement} targetCanvas - Canvas that receives the rendered document.
+ * @param {boolean} [includeOverlay=true] - Whether to include the active editing overlay.
+ * @returns {Promise<void>}
  */
 async function compositeToCanvas(targetCanvas, includeOverlay = true) {
     targetCanvas.width = state.doc.width;
@@ -371,7 +377,8 @@ async function compositeToCanvas(targetCanvas, includeOverlay = true) {
 
 /**
  * Normalizes a rectangle so its dimensions are positive.
- * @param {*} r Rectangle or range data.
+ * @param {{x: number, y: number, w: number, h: number}} r - Rectangle coordinates and dimensions.
+ * @returns {{x: number, y: number, w: number, h: number}} A normalized rectangle.
  */
 function normalizeRect(r) {
     const x = r.w < 0 ? r.x + r.w : r.x;
@@ -446,7 +453,8 @@ function openResizeModal() {
     });
 
     /**
-      * Handles the close operation.
+     * Closes the resize dialog.
+     * @returns {void}
      */
     const close = () => back.remove();
     const applyBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: 'Apply resize' });
@@ -466,7 +474,7 @@ function openResizeModal() {
             if (typeof l.fontSize === 'number') l.fontSize = Math.max(8, Math.round(l.fontSize * ((sx + sy) / 2)));
         }
         close();
-        setStatus(`Redimensionado para ${nw}×${nh} px.`);
+        setStatus(`Resized to ${nw}×${nh} px.`);
         render();
     });
 
@@ -474,10 +482,10 @@ function openResizeModal() {
     cancelBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'ie-modal' }, [
-        el('div', { class: 'ie-modal-head' }, [el('h3', { text: 'Redimensionar tela' }), cancelBtn]),
+        el('div', { class: 'ie-modal-head' }, [el('h3', { text: 'Resize canvas' }), cancelBtn]),
         el('div', { class: 'ie-row-2' }, [
-            el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Largura (px)' }), wIn]),
-            el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Altura (px)' }), hIn])
+            el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Width (px)' }), wIn]),
+            el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Height (px)' }), hIn])
         ]),
         el('label', { class: 'ie-check-row' }, [lockIn, el('span', { text: 'Keep original aspect ratio' })]),
         el('div', { class: 'ie-group' }, [applyBtn])
@@ -499,7 +507,7 @@ async function openExportModal() {
         { mime: 'image/jpeg', ext: 'jpg', label: 'JPEG' }
     ];
     const webpProbe = off.toDataURL('image/webp');
-    if (webpProbe.startsWith('date:image/webp')) {
+    if (webpProbe.startsWith('data:image/webp')) {
         formats.push({ mime: 'image/webp', ext: 'webp', label: 'WebP' });
     }
 
@@ -514,7 +522,8 @@ async function openExportModal() {
     const nameIn = el('input', { type: 'text', class: 'ie-input', value: 'edited-image' });
 
     /**
-      * Handles the refresh preview operation.
+     * Refreshes the export preview and updates the displayed file details.
+     * @returns {void}
      */
     const refreshPreview = () => {
         const dataUrl = off.toDataURL(chosen.mime, quality);
@@ -538,7 +547,8 @@ async function openExportModal() {
     refreshPreview();
 
     /**
-      * Handles the close operation.
+     * Closes the export dialog.
+     * @returns {void}
      */
     const close = () => back.remove();
     const downloadBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-export', text: 'Download image' });
@@ -547,7 +557,7 @@ async function openExportModal() {
         const baseName = (nameIn.value.trim() || 'edited-image').replace(/\.[a-z0-9]+$/i, '');
         try {
             await window.pluggeding.files.downloadImage(`${baseName}.${chosen.ext}`, dataUrl);
-            setStatus(`Exportado como ${baseName}.${chosen.ext}`);
+            setStatus(`Exported as ${baseName}.${chosen.ext}`);
             close();
         } catch (err) {
             setStatus(err?.message || 'Image export failed.', true);
@@ -577,13 +587,14 @@ async function openExportModal() {
 }
 
 /**
- * Creates a labeled range control.
- * @param {*} label Control label.
- * @param {*} min Minimum allowed value.
- * @param {*} max Maximum allowed value.
- * @param {*} step Control step size.
- * @param {*} value Current value.
- * @param {*} onInput Callback invoked when the value changes.
+ * Creates a labeled range input and forwards numeric changes to a callback.
+ * @param {string} label - Control label.
+ * @param {number} min - Minimum allowed value.
+ * @param {number} max - Maximum allowed value.
+ * @param {number} step - Control step size.
+ * @param {number} value - Current value.
+ * @param {(value: number) => void} onInput - Callback invoked when the value changes.
+ * @returns {HTMLDivElement} The range control wrapper.
  */
 function sliderControl(label, min, max, step, value, onInput) {
     const valNode = el('span', { text: String(value) });
@@ -599,20 +610,21 @@ function sliderControl(label, min, max, step, value, onInput) {
 }
 
 /**
- * Builds the selected layer properties panel.
- * @param {*} layer Layer configuration.
+ * Builds the properties panel for the selected layer.
+ * @param {Object|null} layer - Selected layer configuration, or null when no layer is selected.
+ * @returns {HTMLDivElement} The properties panel.
  */
 function renderPropertiesPanel(layer) {
     if (!layer) {
         return el('div', { class: 'ie-sec' }, [
-            el('h4', { text: 'Propriedades' }),
+            el('h4', { text: 'Properties' }),
             el('span', { text: 'Select a layer or add text, a shape, or an image.' })
         ]);
     }
 
     const items = [
-        el('h4', { text: `Propriedades • ${layer.name}` }),
-        sliderControl('Opacidade', 0.1, 1, 0.05, Number(layer.opacity ?? 1).toFixed(2), (v) => {
+        el('h4', { text: `Properties • ${layer.name}` }),
+        sliderControl('Opacity', 0.1, 1, 0.05, Number(layer.opacity ?? 1).toFixed(2), (v) => {
             layer.opacity = v;
             scheduleCanvasPaint();
         })
@@ -620,11 +632,11 @@ function renderPropertiesPanel(layer) {
 
     if (layer.type === 'image') {
         items.push(
-            sliderControl('Brilho', -100, 100, 2, layer.brightness || 0, (v) => { layer.brightness = v; scheduleCanvasPaint(); }),
-            sliderControl('Contraste', -100, 100, 2, layer.contrast || 0, (v) => { layer.contrast = v; scheduleCanvasPaint(); }),
-            sliderControl('Saturação', -100, 100, 2, layer.saturation || 0, (v) => { layer.saturation = v; scheduleCanvasPaint(); }),
-            sliderControl('Exposição', -100, 100, 2, layer.exposure || 0, (v) => { layer.exposure = v; scheduleCanvasPaint(); }),
-            el('h4', { text: 'Filtros visuais' }),
+            sliderControl('Brightness', -100, 100, 2, layer.brightness || 0, (v) => { layer.brightness = v; scheduleCanvasPaint(); }),
+            sliderControl('Contrast', -100, 100, 2, layer.contrast || 0, (v) => { layer.contrast = v; scheduleCanvasPaint(); }),
+            sliderControl('Saturation', -100, 100, 2, layer.saturation || 0, (v) => { layer.saturation = v; scheduleCanvasPaint(); }),
+            sliderControl('Exposure', -100, 100, 2, layer.exposure || 0, (v) => { layer.exposure = v; scheduleCanvasPaint(); }),
+            el('h4', { text: 'Visual filters' }),
             el('div', { class: 'ie-filter-grid' }, FILTERS.map(f => {
                 const b = el('button', {
                     type: 'button',
@@ -660,14 +672,14 @@ function renderPropertiesPanel(layer) {
         const boldBtn = el('button', {
             type: 'button',
             class: `ie-btn ie-btn-sm${layer.bold ? ' ie-btn-active' : ''}`,
-            text: 'Negrito'
+            text: 'Bold'
         });
         boldBtn.addEventListener('click', () => { layer.bold = !layer.bold; render(); });
 
         items.push(
             txtIn,
             fontSel,
-            sliderControl('Tamanho da fonte', 12, 140, 2, layer.fontSize || 28, (v) => { layer.fontSize = v; scheduleCanvasPaint(); }),
+            sliderControl('Font size', 12, 140, 2, layer.fontSize || 28, (v) => { layer.fontSize = v; scheduleCanvasPaint(); }),
             el('div', { class: 'ie-row-2' }, [colorIn, boldBtn])
         );
     } else if (layer.type === 'shape') {
@@ -680,12 +692,12 @@ function renderPropertiesPanel(layer) {
 
         items.push(
             el('div', { class: 'ie-row-2' }, [
-                el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Preenchimento' }), fillIn]),
-                el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Borda' }), strokeIn])
+                el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Fill' }), fillIn]),
+                el('div', { class: 'ie-slider-row' }, [el('span', { text: 'Stroke' }), strokeIn])
             ]),
-            sliderControl('Largura', 20, 1200, 4, Math.round(layer.w || 160), (v) => { layer.w = v; scheduleCanvasPaint(); }),
-            sliderControl('Altura', 20, 1200, 4, Math.round(layer.h || 120), (v) => { layer.h = v; scheduleCanvasPaint(); }),
-            sliderControl('Espessura da borda', 0, 24, 1, layer.strokeWidth || 0, (v) => { layer.strokeWidth = v; scheduleCanvasPaint(); })
+            sliderControl('Width', 20, 1200, 4, Math.round(layer.w || 160), (v) => { layer.w = v; scheduleCanvasPaint(); }),
+            sliderControl('Height', 20, 1200, 4, Math.round(layer.h || 120), (v) => { layer.h = v; scheduleCanvasPaint(); }),
+            sliderControl('Stroke width', 0, 24, 1, layer.strokeWidth || 0, (v) => { layer.strokeWidth = v; scheduleCanvasPaint(); })
         );
     }
 
@@ -731,14 +743,14 @@ function render() {
             state.doc.layers = [layer];
             state.selectedLayerId = layer.id;
             state.zoom = Math.min(1, Math.max(0.3, Number((560 / Math.max(state.doc.width, state.doc.height)).toFixed(2))));
-            setStatus(`Image "${file.name}" carregada (${state.doc.width}×${state.doc.height} px).`);
+            setStatus(`Image "${file.name}" loaded (${state.doc.width}×${state.doc.height} px).`);
             render();
         } catch (err) {
             setStatus(err?.message || 'Image import failed.', true);
         }
     });
 
-    const undoBtn = el('button', { type: 'button', class: 'ie-btn', text: '↶ Desfazer' });
+    const undoBtn = el('button', { type: 'button', class: 'ie-btn', text: '↶ Undo' });
     undoBtn.disabled = state.undoStack.length === 0;
     undoBtn.addEventListener('click', () => {
         if (!state.undoStack.length) return;
@@ -747,7 +759,7 @@ function render() {
         render();
     });
 
-    const redoBtn = el('button', { type: 'button', class: 'ie-btn', text: '↷ Refazer' });
+    const redoBtn = el('button', { type: 'button', class: 'ie-btn', text: '↷ Redo' });
     redoBtn.disabled = state.redoStack.length === 0;
     redoBtn.addEventListener('click', () => {
         if (!state.redoStack.length) return;
@@ -759,7 +771,7 @@ function render() {
     const cropBtn = el('button', {
         type: 'button',
         class: `ie-btn${state.cropMode ? ' ie-btn-active' : ''}`,
-        text: state.cropMode ? 'Cancel recorte' : 'Recortar'
+        text: state.cropMode ? 'Cancel crop' : 'Crop'
     });
     cropBtn.addEventListener('click', () => {
         state.cropMode = !state.cropMode;
@@ -774,10 +786,10 @@ function render() {
         render();
     });
 
-    const applyCropBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: '✓ Apply recorte' });
+    const applyCropBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-primary', text: '✓ Apply crop' });
     applyCropBtn.addEventListener('click', applyCrop);
 
-    const resizeBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Redimensionar' });
+    const resizeBtn = el('button', { type: 'button', class: 'ie-btn', text: 'Resize' });
     resizeBtn.addEventListener('click', openResizeModal);
 
     const zoomOutBtn = el('button', { type: 'button', class: 'ie-btn', text: '−' });
@@ -864,15 +876,16 @@ function render() {
             el('div', { class: 'ie-filter-grid' }, shapeBtns)
         ]),
         el('div', { class: 'ie-sec' }, [
-            el('h4', { text: 'Fundo da tela' }),
+            el('h4', { text: 'Canvas background' }),
             bgIn
         ])
     ]);
 
     const canvas = el('canvas', { class: 'ie-canvas' });
     /**
-      * Handles the get canvas pos operation.
-     * @param {*} e Input value for e.
+     * Converts pointer event coordinates into document-space canvas coordinates.
+     * @param {PointerEvent} e - Pointer event used to determine the canvas position.
+     * @returns {{x: number, y: number}} Position relative to the document canvas.
      */
     const getCanvasPos = (e) => {
         const rect = canvas.getBoundingClientRect();
@@ -932,10 +945,10 @@ function render() {
     const layersBox = el('div', { class: 'ie-layers-list' });
     for (let i = state.doc.layers.length - 1; i >= 0; i--) {
         const l = state.doc.layers[i];
-        const visBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-sm', text: l.visible ? '👁' : '🚫', title: 'Mostrar/ocultar' });
+        const visBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-sm', text: l.visible ? '👁' : '🚫', title: 'Show/hide' });
         visBtn.addEventListener('click', (e) => { e.stopPropagation(); l.visible = !l.visible; render(); });
 
-        const upBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-sm', text: '↑', title: 'Subir camada' });
+        const upBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-sm', text: '↑', title: 'Move layer up' });
         upBtn.disabled = i === state.doc.layers.length - 1;
         upBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -944,7 +957,7 @@ function render() {
             render();
         });
 
-        const downBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-sm', text: '↓', title: 'Descer camada' });
+        const downBtn = el('button', { type: 'button', class: 'ie-btn ie-btn-sm', text: '↓', title: 'Move layer down' });
         downBtn.disabled = i === 0;
         downBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -973,7 +986,7 @@ function render() {
     const rightSidebar = el('aside', { class: 'ie-sidebar-right' }, [
         renderPropertiesPanel(selectedLayer),
         el('div', { class: 'ie-sec' }, [
-            el('h4', { text: `Camadas (${state.doc.layers.length})` }),
+            el('h4', { text: `Layers (${state.doc.layers.length})` }),
             layersBox
         ])
     ]);
@@ -1004,7 +1017,7 @@ async function onInit() {
             const saved = await window.pluggeding.storage.get(STORAGE_KEY);
             if (saved?.doc && Array.isArray(saved.doc.layers)) {
                 state.doc = saved.doc;
-                setStatus('Projeto restaurado do armazenamento local.');
+                setStatus('Project restored from local storage.');
             }
         } catch {
             // Optional storage fallback silently
