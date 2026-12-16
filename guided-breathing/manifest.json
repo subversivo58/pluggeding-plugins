@@ -1,5 +1,6 @@
 {
     "name": "Guided Breathing",
+    "short_name": "Breathing",
     "version": "1.0.0",
     "description": "Visual breathing guide for focus and relaxation with timed cycles.",
     "author": "Lauro Moraes",
