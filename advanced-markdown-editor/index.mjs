@@ -8,7 +8,7 @@ const STORAGE_KEY = 'md_docs_v1';
 
 const SAMPLE_MD = `# Markdown Quick Guide
 
-Escreva com **negrito**, *itálico*, \`código inline\` ou [links seguros](https://pluggeding.org).
+Write with **bold**, *italic*, \`inline code\`, or [safe links](https://pluggeding.org).
 
 > Tip: switch between **Edit**, **Split**, and **Preview** modes in the top toolbar.
 
@@ -27,27 +27,30 @@ Escreva com **negrito**, *itálico*, \`código inline\` ou [links seguros](https
 
 \`\`\`javascript
 /**
- * Handles the greet operation.
- * @param {*} nome Name to include in the greeting.
+ * Returns a greeting for the supplied name.
+ * @param {string} name - Name to include in the greeting.
+ * @returns {string} Greeting message.
  */
-function greet(nome) {
-  return \`Olá, \${nome}!\`;
+function greet(name) {
+  return \`Hello, \${name}!\`;
 }
 \`\`\`
 `;
 
 /**
  * Generates a unique identifier.
+ * @returns {string} A unique identifier.
  */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
 /**
- * Creates a DOM element and applies attributes and child nodes.
- * @param {*} tag DOM tag name.
- * @param {*} attrs Attributes to apply to the element.
- * @param {*} children Child nodes to append.
+ * Creates a DOM element, applies its attributes, and appends its child nodes.
+ * @param {string} tag - DOM tag name.
+ * @param {Object<string, string|number|boolean>} [attrs={}] - Element attributes and supported property values.
+ * @param {Node[]} [children=[]] - Child nodes to append.
+ * @returns {HTMLElement} The created element.
  */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
@@ -75,7 +78,7 @@ function getRoot() {
 }
 
 const state = {
-    docs: [{ id: uid(), title: 'Documento Inicial.md', content: SAMPLE_MD, updatedAt: Date.now() }],
+    docs: [{ id: uid(), title: 'Untitled.md', content: SAMPLE_MD, updatedAt: Date.now() }],
     activeId: null,
     mode: 'split', // 'edit' | 'split' | 'preview'
     splitPct: 50,
@@ -90,7 +93,8 @@ const state = {
 let saveTimer = null;
 
 /**
- * Handles the active doc operation.
+ * Returns the active document, selecting the first document when needed.
+ * @returns {Object|null} The active document, or null when no documents exist.
  */
 function activeDoc() {
     let d = state.docs.find(x => x.id === state.activeId);
@@ -102,7 +106,8 @@ function activeDoc() {
 }
 
 /**
- * Persists the current editor state.
+ * Persists the current editor state through the Pluggeding SDK.
+ * @returns {Promise<void>}
  */
 async function persistNow() {
     try {
@@ -111,7 +116,7 @@ async function persistNow() {
             activeId: state.activeId,
             splitPct: state.splitPct
         });
-        state.saveStatus = `Saved automaticamente (${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })})`;
+        state.saveStatus = `Saved automatically (${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })})`;
     } catch {
         state.saveStatus = 'Unable to save';
     }
@@ -120,10 +125,11 @@ async function persistNow() {
 }
 
 /**
- * Schedules persistence of the editor state.
+ * Schedules the editor state to be saved after a short debounce interval.
+ * @returns {void}
  */
 function schedulePersist() {
-    state.saveStatus = 'Salvando...';
+    state.saveStatus = 'Saving...';
     const statusEl = document.querySelector('.md-save-state');
     if (statusEl) statusEl.textContent = state.saveStatus;
     clearTimeout(saveTimer);
@@ -131,9 +137,10 @@ function schedulePersist() {
 }
 
 /**
- * Displays an editor notice.
- * @param {*} msg Status message to display.
- * @param {*} warn warn value.
+ * Displays an editor notice and refreshes the interface.
+ * @param {string} msg - Status message to display.
+ * @param {boolean} [warn=false] - Whether the notice represents a warning.
+ * @returns {void}
  */
 function setNotice(msg, warn = false) {
     state.notice = msg;
@@ -142,9 +149,10 @@ function setNotice(msg, warn = false) {
 }
 
 /**
- * Checks whether a URL is allowed by the editor.
- * @param {*} url url value.
- * @param {*} allowDataImage allowDataImage value.
+ * Checks whether a URL uses a protocol allowed by the editor.
+ * @param {string} url - URL to validate.
+ * @param {boolean} [allowDataImage=false] - Whether supported image data URLs are allowed.
+ * @returns {boolean} Whether the URL is allowed.
  */
 function isSafeUrl(url, allowDataImage = false) {
     const trimmed = String(url || '').trim();
@@ -154,9 +162,10 @@ function isSafeUrl(url, allowDataImage = false) {
 }
 
 /**
- * Renders inline Markdown syntax into the supplied element.
- * @param {*} parent parent value.
- * @param {*} text Text value to process.
+ * Renders inline Markdown syntax into the supplied parent element.
+ * @param {Node} parent - DOM node that receives the rendered content.
+ * @param {string} text - Markdown text to process.
+ * @returns {void}
  */
 function appendInlineMarkdown(parent, text) {
     const pattern = /(\!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|\*([^*]+)\*|_([^_]+)_)/g;
@@ -206,9 +215,10 @@ function appendInlineMarkdown(parent, text) {
 }
 
 /**
- * Renders Markdown content into DOM elements.
- * @param {*} container container value.
- * @param {*} mdText mdText value.
+ * Converts block-level Markdown syntax into DOM elements.
+ * @param {Element} container - Element that receives the rendered document.
+ * @param {string} mdText - Markdown source text.
+ * @returns {void}
  */
 function renderMarkdownToDom(container, mdText) {
     const frag = document.createDocumentFragment();
@@ -259,8 +269,9 @@ function renderMarkdownToDom(container, mdText) {
         // Table
         if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
             /**
-              * Handles the split row operation.
-             * @param {*} r Input value for r.
+             * Splits a Markdown table row into trimmed cell values.
+             * @param {string} row - Raw Markdown table row.
+             * @returns {string[]} Table cell values.
              */
             const splitRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
             const headers = splitRow(line);
@@ -351,9 +362,10 @@ function renderMarkdownToDom(container, mdText) {
 }
 
 /**
- * Renders Markdown text with syntax highlighting.
- * @param {*} preNode preNode value.
- * @param {*} text Text value to process.
+ * Renders Markdown text with lightweight syntax highlighting.
+ * @param {HTMLPreElement} preNode - Preformatted element that receives the highlighted content.
+ * @param {string} text - Markdown source text.
+ * @returns {void}
  */
 function renderHighlightedMarkdown(preNode, text) {
     const frag = document.createDocumentFragment();
@@ -401,10 +413,11 @@ function renderHighlightedMarkdown(preNode, text) {
 }
 
 /**
- * Inserts a Markdown snippet at the current cursor position.
- * @param {*} before before value.
- * @param {*} after after value.
- * @param {*} placeholder placeholder value.
+ * Inserts a Markdown snippet around the current selection or a placeholder.
+ * @param {string} before - Text inserted before the selection.
+ * @param {string} [after=''] - Text inserted after the selection.
+ * @param {string} [placeholder=''] - Text used when no selection exists.
+ * @returns {void}
  */
 function insertSnippet(before, after = '', placeholder = '') {
     const ta = document.querySelector('.md-textarea');
@@ -424,8 +437,9 @@ function insertSnippet(before, after = '', placeholder = '') {
 }
 
 /**
- * Calculates text statistics.
- * @param {*} text Text value to process.
+ * Calculates word, character, and line counts for a text value.
+ * @param {string} text - Text to measure.
+ * @returns {{words: number, chars: number, lines: number}} Text statistics.
  */
 function countMetrics(text) {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -436,6 +450,7 @@ function countMetrics(text) {
 
 /**
  * Updates the plugin interface.
+ * @returns {void}
  */
 function render() {
     const root = getRoot();
@@ -453,7 +468,7 @@ function render() {
         render();
     });
 
-    const titleIn = el('input', { type: 'text', class: 'md-input', value: doc.title, placeholder: 'Nome do documento' });
+    const titleIn = el('input', { type: 'text', class: 'md-input', value: doc.title, placeholder: 'Document name' });
     titleIn.addEventListener('change', () => {
         doc.title = titleIn.value.trim() || 'Untitled.md';
         persistNow();
@@ -462,7 +477,7 @@ function render() {
 
     const newDocBtn = el('button', { type: 'button', class: 'md-btn', text: '+ New' });
     newDocBtn.addEventListener('click', async () => {
-        const nd = { id: uid(), title: `Documento ${state.docs.length + 1}.md`, content: `# New document\n\nStart writing here...`, updatedAt: Date.now() };
+        const nd = { id: uid(), title: `Document ${state.docs.length + 1}.md`, content: `# New document\n\nStart writing here...`, updatedAt: Date.now() };
         state.docs.unshift(nd);
         state.activeId = nd.id;
         await persistNow();
@@ -488,11 +503,11 @@ function render() {
         try {
             const file = await window.pluggeding.files.pickText();
             if (!file) return;
-            const nd = { id: uid(), title: file.name || 'Importado.md', content: file.content || '', updatedAt: Date.now() };
+            const nd = { id: uid(), title: file.name || 'Imported.md', content: file.content || '', updatedAt: Date.now() };
             state.docs.unshift(nd);
             state.activeId = nd.id;
             await persistNow();
-            setNotice(`File "${nd.title}" aberto no editor.`, false);
+            setNotice(`File "${nd.title}" opened in the editor.`, false);
         } catch (err) {
             setNotice(err?.message || 'Unable to open the file.', true);
         }
@@ -502,9 +517,10 @@ function render() {
     const exportTxtBtn = el('button', { type: 'button', class: 'md-btn', text: 'Export .txt' });
 
     /**
-      * Handles the handle download operation.
-     * @param {*} ext Input value for ext.
-     * @param {*} mime Input value for mime.
+     * Exports the current document using the requested file extension and MIME type.
+     * @param {string} ext - File extension without a leading dot.
+     * @param {string} mime - MIME type for the exported file.
+     * @returns {Promise<void>}
      */
     const handleDownload = async (ext, mime) => {
         if (!window.pluggeding?.granted?.includes('files:download')) {
@@ -514,7 +530,7 @@ function render() {
         try {
             const base = doc.title.replace(/\.(md|markdown|txt)$/i, '');
             await window.pluggeding.files.download(`${base}.${ext}`, doc.content, mime);
-            setNotice(`Documento exportado como ${base}.${ext}.`, false);
+            setNotice(`Document exported as ${base}.${ext}.`, false);
         } catch (err) {
             setNotice(err?.message || 'Document export failed.', true);
         }
@@ -524,7 +540,7 @@ function render() {
 
     const modeBtns = [
         { id: 'edit', label: 'Edit' },
-        { id: 'split', label: 'Dividido' },
+        { id: 'split', label: 'Split' },
         { id: 'preview', label: 'Preview' }
     ].map(m => {
         const b = el('button', { type: 'button', class: `md-btn md-btn-sm${state.mode === m.id ? ' md-btn-active' : ''}`, text: m.label });
@@ -535,7 +551,7 @@ function render() {
     const findToggleBtn = el('button', {
         type: 'button',
         class: `md-btn md-btn-sm${state.showFind ? ' md-btn-active' : ''}`,
-        text: 'Localizar'
+        text: 'Find'
     });
     findToggleBtn.addEventListener('click', () => { state.showFind = !state.showFind; render(); });
 
@@ -548,15 +564,15 @@ function render() {
         ['H1', () => insertSnippet('# ', '', 'Title')],
         ['H2', () => insertSnippet('## ', '', 'Subtitle')],
         ['H3', () => insertSnippet('### ', '', 'Section')],
-        ['Negrito', () => insertSnippet('**', '**', 'text')],
+        ['Bold', () => insertSnippet('**', '**', 'text')],
         ['Italic', () => insertSnippet('*', '*', 'text')],
-        ['Lista', () => insertSnippet('- ', '', 'Item da lista')],
-        ['1. Lista', () => insertSnippet('1. ', '', 'Item numerado')],
+        ['Bulleted list', () => insertSnippet('- ', '', 'List item')],
+        ['Numbered list', () => insertSnippet('1. ', '', 'Numbered item')],
         ['Quote', () => insertSnippet('> ', '', 'Quote')],
-        ['Code', () => insertSnippet('\n```\n', '\n```\n', 'código')],
-        ['Tabela', () => insertSnippet('\n| Coluna 1 | Coluna 2 |\n| :--- | :--- |\n| Dado 1 | Dado 2 |\n', '', '')],
-        ['Link', () => insertSnippet('[', '](https://exemplo.com)', 'text do link')],
-        ['Image', () => insertSnippet('![', '](https://exemplo.com/image.png)', 'description')]
+        ['Code', () => insertSnippet('\n```\n', '\n```\n', 'code')],
+        ['Table', () => insertSnippet('\n| Column 1 | Column 2 |\n| :--- | :--- |\n| Data 1 | Data 2 |\n', '', '')],
+        ['Link', () => insertSnippet('[', '](https://example.com)', 'link text')],
+        ['Image', () => insertSnippet('![', '](https://example.com/image.png)', 'description')]
     ].map(([label, fn]) => {
         const b = el('button', { type: 'button', class: 'md-btn md-btn-sm', text: label });
         b.addEventListener('click', fn);
@@ -581,8 +597,8 @@ function render() {
     }
 
     if (state.showFind) {
-        const findIn = el('input', { type: 'text', class: 'md-input', value: state.findQuery, placeholder: 'Localizar...' });
-        const replIn = el('input', { type: 'text', class: 'md-input', value: state.replaceQuery, placeholder: 'Substituir por...' });
+        const findIn = el('input', { type: 'text', class: 'md-input', value: state.findQuery, placeholder: 'Find...' });
+        const replIn = el('input', { type: 'text', class: 'md-input', value: state.replaceQuery, placeholder: 'Replace with...' });
         findIn.addEventListener('input', () => { state.findQuery = findIn.value; });
         replIn.addEventListener('input', () => { state.replaceQuery = replIn.value; });
 
@@ -598,7 +614,7 @@ function render() {
             }
         });
 
-        const replOne = el('button', { type: 'button', class: 'md-btn md-btn-sm', text: 'Substituir' });
+        const replOne = el('button', { type: 'button', class: 'md-btn md-btn-sm', text: 'Replace' });
         replOne.addEventListener('click', () => {
             const ta = document.querySelector('.md-textarea');
             if (!ta || !state.findQuery) return;
@@ -613,7 +629,7 @@ function render() {
             }
         });
 
-        const replAll = el('button', { type: 'button', class: 'md-btn md-btn-sm', text: 'Substituir tudo' });
+        const replAll = el('button', { type: 'button', class: 'md-btn md-btn-sm', text: 'Replace all' });
         replAll.addEventListener('click', () => {
             if (!state.findQuery) return;
             doc.content = doc.content.split(state.findQuery).join(state.replaceQuery);
@@ -639,7 +655,8 @@ function render() {
     const metricsSpan = el('span', {});
 
     /**
-      * Handles the sync editor content operation.
+     * Synchronizes the line-number gutter, editor highlighting, preview, and text metrics.
+     * @returns {void}
      */
     const syncEditorContent = () => {
         const linesCount = doc.content.split('\n').length;
@@ -651,7 +668,7 @@ function render() {
         renderHighlightedMarkdown(pre, doc.content);
         renderMarkdownToDom(preview, doc.content);
         const m = countMetrics(doc.content);
-        metricsSpan.textContent = `${m.words} palavras • ${m.chars} caracteres • ${m.lines} linhas`;
+        metricsSpan.textContent = `${m.words} words • ${m.chars} characters • ${m.lines} lines`;
     };
 
     syncEditorContent();
@@ -716,7 +733,8 @@ function render() {
 
 let initialized = false;
 /**
- * Initializes the plugin after the SDK is ready.
+ * Initializes the plugin after the SDK is ready and restores saved documents.
+ * @returns {Promise<void>}
  */
 async function onInit() {
     if (initialized) return;
