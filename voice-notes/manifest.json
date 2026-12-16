@@ -1,5 +1,6 @@
 {
     "name": "Voice Notes",
+    "short_name": "Voice Notes",
     "version": "1.0.0",
     "description": "Record, save locally in the browser and listen to voice notes with real permission control.",
     "author": "Lauro Moraes",
