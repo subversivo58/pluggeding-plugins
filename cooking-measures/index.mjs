@@ -5,20 +5,20 @@
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
 const INGREDIENTS = {
-    agua: { label: 'Water / Milk', density: 1.0 },
-    farinha: { label: 'Farinha de trigo', density: 0.53 },
-    acucar: { label: 'Granulated sugar', density: 0.85 },
-    manteiga: { label: 'Manteiga', density: 0.91 },
-    arroz: { label: 'Arroz cru', density: 0.82 },
-    oleo: { label: 'Vegetable oil', density: 0.92 }
+    water: { label: 'Water / Milk', density: 1.0 },
+    flour: { label: 'Wheat flour', density: 0.53 },
+    sugar: { label: 'Granulated sugar', density: 0.85 },
+    butter: { label: 'Butter', density: 0.91 },
+    rice: { label: 'Uncooked rice', density: 0.82 },
+    oil: { label: 'Vegetable oil', density: 0.92 }
 };
 
 const UNITS = [
-    { id: 'xicara', label: 'Cup (240 ml)', ml: 240, weight: false },
-    { id: 'sopa', label: 'Spoon de sopa (15 ml)', ml: 15, weight: false },
-    { id: 'cha', label: 'Teaspoon (5 ml)', ml: 5, weight: false },
-    { id: 'ml', label: 'Mililitros (ml)', ml: 1, weight: false },
-    { id: 'g', label: 'Gramas (g)', ml: 1, weight: true }
+    { id: 'cup', label: 'Cup (240 ml)', ml: 240, weight: false },
+    { id: 'tablespoon', label: 'Tablespoon (15 ml)', ml: 15, weight: false },
+    { id: 'teaspoon', label: 'Teaspoon (5 ml)', ml: 5, weight: false },
+    { id: 'ml', label: 'Milliliters (ml)', ml: 1, weight: false },
+    { id: 'g', label: 'Grams (g)', ml: 1, weight: true }
 ];
 
 const root = document.createElement('div');
@@ -28,7 +28,7 @@ const ingWrap = document.createElement('div');
 ingWrap.className = 'pg-field';
 const ingLabel = document.createElement('label');
 ingLabel.className = 'pg-label';
-ingLabel.textContent = 'Ingrediente';
+ingLabel.textContent = 'Ingredient';
 const ingSelect = document.createElement('select');
 ingSelect.className = 'pg-select';
 for (const [key, item] of Object.entries(INGREDIENTS)) {
@@ -45,7 +45,7 @@ grid.className = 'pg-grid';
 const qtyWrap = document.createElement('div');
 const qtyLabel = document.createElement('label');
 qtyLabel.className = 'pg-label';
-qtyLabel.textContent = 'Quantidade';
+qtyLabel.textContent = 'Quantity';
 const qtyInput = document.createElement('input');
 qtyInput.type = 'number';
 qtyInput.min = '0';
@@ -57,7 +57,7 @@ qtyWrap.append(qtyLabel, qtyInput);
 const unitWrap = document.createElement('div');
 const unitLabel = document.createElement('label');
 unitLabel.className = 'pg-label';
-unitLabel.textContent = 'Unidade';
+unitLabel.textContent = 'Unit';
 const unitSelect = document.createElement('select');
 unitSelect.className = 'pg-select';
 for (const unit of UNITS) {
@@ -73,15 +73,17 @@ const list = document.createElement('div');
 list.className = 'pg-list';
 
 /**
- * Handles the format num operation.
- * @param {*} value Input value for value.
+ * Formats a numeric measurement with up to two decimal places.
+ * @param {number} value - Measurement value to format.
+ * @returns {string} Formatted measurement, or `0` when the value is not finite.
  */
 function formatNum(value) {
     return Number.isFinite(value) ? Number(value.toFixed(2)).toString() : '0';
 }
 
 /**
- * Handles the update operation.
+ * Converts the selected ingredient quantity into every supported measurement unit.
+ * @returns {void}
  */
 function update() {
     const amount = Math.max(0, Number(qtyInput.value) || 0);
