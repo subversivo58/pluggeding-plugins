@@ -7,18 +7,20 @@
 const STORAGE_KEY = 'snippets_v1';
 
 const LANGUAGES = [
-    'JavaScript', 'TypeScript', 'Python', 'HTML', 'CSS', 'SQL', 'JSON', 'Bash', 'Outro'
+    'JavaScript', 'TypeScript', 'Python', 'HTML', 'CSS', 'SQL', 'JSON', 'Bash', 'Other'
 ];
 
 /**
- * Handles the uid operation.
+ * Generates a unique identifier for a code snippet.
+ * @returns {string} A unique identifier.
  */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
 /**
- * Handles the default snippets operation.
+ * Creates the initial sample snippets shown in a new library.
+ * @returns {Object[]} Default code snippets.
  */
 function defaultSnippets() {
     const now = new Date().toISOString();
@@ -28,7 +30,7 @@ function defaultSnippets() {
             title: 'Generic debounce',
             language: 'JavaScript',
             folder: 'Utilities',
-            tags: ['performance', 'eventos', 'dom'],
+            tags: ['performance', 'events', 'dom'],
             favorite: true,
             notes: 'Delays function execution until the user stops triggering events.',
             code: `export function debounce(fn, delay = 300) {\n  let timer = null;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}`,
@@ -49,19 +51,19 @@ function defaultSnippets() {
             id: uid(),
             title: 'Monthly sales totals',
             language: 'SQL',
-            folder: 'Banco de Dados',
+            folder: 'Database',
             tags: ['report', 'aggregation'],
             favorite: true,
             notes: 'Groups monthly revenue in chronological order.',
-            code: `SELECT\n  DATE_TRUNC('month', created_at) AS mes,\n  COUNT(*) AS pedidos,\n  SUM(total_cents) / 100.0 AS receita\nFROM orders\nWHERE status = 'paid'\nGROUP BY 1\nORDER BY 1 DESC;`,
+            code: `SELECT\n  DATE_TRUNC('month', created_at) AS month,\n  COUNT(*) AS orders,\n  SUM(total_cents) / 100.0 AS revenue\nFROM orders\nWHERE status = 'paid'\nGROUP BY 1\nORDER BY 1 DESC;`,
             updatedAt: now
         },
         {
             id: uid(),
             title: 'Automatic responsive grid',
             language: 'CSS',
-            folder: 'UI / Estilo',
-            tags: ['grid', 'layout', 'responsivo'],
+            folder: 'UI / Styling',
+            tags: ['grid', 'layout', 'responsive'],
             favorite: false,
             notes: 'Creates flexible columns that wrap automatically without media queries.',
             code: `.cards-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n  gap: 16px;\n}`,
@@ -82,10 +84,11 @@ const state = {
 };
 
 /**
- * Handles the el operation.
- * @param {*} tag Input value for tag.
- * @param {*} attrs Input value for attrs.
- * @param {*} children Input value for children.
+ * Creates a DOM element, applies its attributes, and appends its child nodes.
+ * @param {string} tag - DOM tag name.
+ * @param {Object<string, string|number|boolean>} [attrs={}] - Element attributes and supported property values.
+ * @param {Node[]} [children=[]] - Child nodes to append.
+ * @returns {HTMLElement} The created element.
  */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
@@ -100,15 +103,17 @@ function el(tag, attrs = {}, children = []) {
 }
 
 /**
- * Handles the persist operation.
+ * Saves the current snippet collection through the Pluggeding SDK.
+ * @returns {Promise<void>}
  */
 async function persist() {
     await window.pluggeding.storage.set(STORAGE_KEY, { snippets: state.snippets });
 }
 
 /**
- * Handles the show flash operation.
- * @param {*} msg Input value for msg.
+ * Displays a temporary status message and refreshes the interface.
+ * @param {string} msg - Message to display.
+ * @returns {void}
  */
 function showFlash(msg) {
     state.flash = msg;
@@ -122,8 +127,9 @@ function showFlash(msg) {
 }
 
 /**
- * Handles the copy text operation.
- * @param {*} text Input value for text.
+ * Copies text to the clipboard, using a fallback when necessary.
+ * @param {string} text - Text to copy.
+ * @returns {void}
  */
 function copyText(text) {
     let copied = false;
@@ -149,9 +155,10 @@ function copyText(text) {
 }
 
 /**
- * Handles the render highlighted code operation.
- * @param {*} preNode Input value for preNode.
- * @param {*} code Input value for code.
+ * Applies lightweight syntax highlighting to code inside a preformatted element.
+ * @param {HTMLPreElement} preNode - Element that receives the highlighted code.
+ * @param {string} code - Source code to highlight.
+ * @returns {void}
  */
 function renderHighlightedCode(preNode, code) {
     const frag = document.createDocumentFragment();
@@ -184,7 +191,8 @@ function renderHighlightedCode(preNode, code) {
 }
 
 /**
- * Handles the filtered snippets operation.
+ * Filters snippets using the active scope, folder, language, tag, and search query.
+ * @returns {Object[]} Snippets matching the current filters.
  */
 function filteredSnippets() {
     const q = state.search.trim().toLowerCase();
@@ -202,12 +210,13 @@ function filteredSnippets() {
 }
 
 /**
- * Handles the open snippet modal operation.
- * @param {*} existing Input value for existing.
+ * Opens the snippet editor for a new or existing code snippet.
+ * @param {Object|null} [existing=null] - Existing snippet to edit, or null to create a new one.
+ * @returns {void}
  */
 function openSnippetModal(existing = null) {
     const isEdit = Boolean(existing);
-    const titleIn = el('input', { type: 'text', class: 'cb-input', value: existing?.title || '', placeholder: 'Ex: Validador de e-mail' });
+    const titleIn = el('input', { type: 'text', class: 'cb-input', value: existing?.title || '', placeholder: 'e.g., Email validator' });
     const langSel = el('select', { class: 'cb-select' }, LANGUAGES.map(l => {
         const opt = el('option', { value: l, text: l });
         if (l === (existing?.language || 'JavaScript')) opt.selected = true;
@@ -227,7 +236,8 @@ function openSnippetModal(existing = null) {
     codeTa.value = existing?.code || '';
 
     /**
-      * Handles the update editor operation.
+     * Synchronizes the editor line numbers and highlighted code preview.
+     * @returns {void}
      */
     const updateEditor = () => {
         const lines = codeTa.value.split('\n').length;
@@ -254,12 +264,14 @@ function openSnippetModal(existing = null) {
     errMsg.style.display = 'none';
 
     /**
-      * Handles the close operation.
+     * Closes the current dialog.
+     * @returns {void}
      */
     const close = () => back.remove();
 
     /**
-      * Handles the save operation.
+     * Validates and saves the snippet, then closes the editor dialog.
+     * @returns {Promise<void>}
      */
     const save = async () => {
         const title = titleIn.value.trim();
@@ -317,7 +329,7 @@ function openSnippetModal(existing = null) {
 
     const modal = el('div', { class: 'cb-modal' }, [
         el('div', { class: 'cb-modal-head' }, [
-            el('h3', { text: isEdit ? 'Edit trecho de código' : 'New code snippet' }),
+            el('h3', { text: isEdit ? 'Edit code snippet' : 'New code snippet' }),
             closeBtn
         ]),
         el('div', { class: 'cb-row-2' }, [
@@ -326,7 +338,7 @@ function openSnippetModal(existing = null) {
         ]),
         el('div', { class: 'cb-row-2' }, [
             el('div', { class: 'cb-field' }, [el('label', { text: 'Folder' }), folderIn]),
-            el('div', { class: 'cb-field' }, [el('label', { text: 'Tags (vírgula)' }), tagsIn])
+            el('div', { class: 'cb-field' }, [el('label', { text: 'Tags (comma-separated)' }), tagsIn])
         ]),
         el('div', { class: 'cb-field' }, [el('label', { text: 'Notes' }), notesIn]),
         el('div', { class: 'cb-field' }, [
@@ -345,7 +357,8 @@ function openSnippetModal(existing = null) {
 }
 
 /**
- * Handles the open export modal operation.
+ * Opens a dialog containing a JSON backup of the snippet library.
+ * @returns {void}
  */
 function openExportModal() {
     const payload = JSON.stringify({ exportedAt: new Date().toISOString(), snippets: state.snippets }, null, 2);
@@ -353,7 +366,8 @@ function openExportModal() {
     ta.value = payload;
 
     /**
-      * Handles the close operation.
+     * Closes the current dialog.
+     * @returns {void}
      */
     const close = () => back.remove();
     const copyBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: 'Copy JSON library' });
@@ -366,7 +380,7 @@ function openExportModal() {
     closeBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'cb-modal' }, [
-        el('div', { class: 'cb-modal-head' }, [el('h3', { text: 'Export biblioteca' }), closeBtn]),
+        el('div', { class: 'cb-modal-head' }, [el('h3', { text: 'Export code library' }), closeBtn]),
         el('span', { class: 'cb-notes', text: `${state.snippets.length} snippet(s) included. Copy the JSON below to save a backup or share it.` }),
         ta,
         el('div', { class: 'cb-modal-foot' }, [copyBtn])
@@ -377,7 +391,8 @@ function openExportModal() {
 }
 
 /**
- * Handles the open import modal operation.
+ * Opens a dialog for importing snippets from a JSON file or pasted JSON text.
+ * @returns {void}
  */
 function openImportModal() {
     const ta = el('textarea', { class: 'cb-plain-textarea', placeholder: 'Paste exported JSON here or load a .json file above...' });
@@ -400,16 +415,17 @@ function openImportModal() {
     ]);
 
     /**
-      * Handles the close operation.
+     * Closes the current dialog.
+     * @returns {void}
      */
     const close = () => back.remove();
-    const importBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: 'Import trechos' });
+    const importBtn = el('button', { type: 'button', class: 'cb-btn cb-btn-primary', text: 'Import snippets' });
     importBtn.addEventListener('click', async () => {
         try {
             const parsed = JSON.parse(ta.value);
             const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.snippets) ? parsed.snippets : null);
             if (!arr) {
-                msg.textContent = 'Formato inválido: informe um array ou objeto com "snippets".';
+                msg.textContent = 'Invalid format: provide an array or an object containing "snippets".';
                 return;
             }
             let added = 0;
@@ -418,7 +434,7 @@ function openImportModal() {
                 state.snippets.unshift({
                     id: uid(),
                     title: raw.title.trim() || 'Untitled',
-                    language: LANGUAGES.includes(raw.language) ? raw.language : 'Outro',
+                    language: LANGUAGES.includes(raw.language) ? raw.language : 'Other',
                     folder: typeof raw.folder === 'string' && raw.folder.trim() ? raw.folder.trim() : 'Imported',
                     tags: Array.isArray(raw.tags) ? raw.tags.map(t => String(t).trim()).filter(Boolean) : [],
                     favorite: Boolean(raw.favorite),
@@ -430,9 +446,9 @@ function openImportModal() {
             }
             await persist();
             close();
-            showFlash(`${added} trecho(s) importado(s).`);
+            showFlash(`${added} snippet(s) imported.`);
         } catch {
-            msg.textContent = 'Error ao ler JSON. Verifique a sintaxe do text colado.';
+            msg.textContent = 'Unable to read JSON. Check the syntax of the pasted text.';
         }
     });
 
@@ -440,7 +456,7 @@ function openImportModal() {
     closeBtn.addEventListener('click', close);
 
     const modal = el('div', { class: 'cb-modal' }, [
-        el('div', { class: 'cb-modal-head' }, [el('h3', { text: 'Import biblioteca JSON' }), closeBtn]),
+        el('div', { class: 'cb-modal-head' }, [el('h3', { text: 'Import JSON library' }), closeBtn]),
         el('div', { class: 'cb-actions' }, [fileLabel]),
         ta,
         msg,
@@ -452,7 +468,8 @@ function openImportModal() {
 }
 
 /**
- * Handles the render sidebar operation.
+ * Builds the sidebar with snippet scopes and folder, language, and tag filters.
+ * @returns {HTMLElement} The sidebar element.
  */
 function renderSidebar() {
     const foldersMap = new Map();
@@ -469,11 +486,12 @@ function renderSidebar() {
     const favCount = state.snippets.filter(s => s.favorite).length;
 
     /**
-      * Handles the nav item operation.
-     * @param {*} label Input value for label.
-     * @param {*} count Input value for count.
-     * @param {*} active Input value for active.
-     * @param {*} onClick Input value for onClick.
+     * Creates a sidebar navigation button with a result count.
+     * @param {string} label - Navigation item label.
+     * @param {number} count - Number of matching snippets.
+     * @param {boolean} active - Whether the item is currently selected.
+     * @param {() => void} onClick - Callback invoked when the item is selected.
+     * @returns {HTMLButtonElement} The navigation button.
      */
     const navItem = (label, count, active, onClick) => {
         const btn = el('button', { type: 'button', class: `cb-nav-item${active ? ' active' : ''}` }, [
@@ -543,8 +561,9 @@ function renderSidebar() {
 }
 
 /**
- * Handles the render detail operation.
- * @param {*} snippet Input value for snippet.
+ * Builds the detail view for the selected snippet.
+ * @param {Object|null} snippet - Snippet to display, or null when none is selected.
+ * @returns {HTMLElement|null} The detail section, or null when no snippet is selected.
  */
 function renderDetail(snippet) {
     if (!snippet) return null;
@@ -590,7 +609,8 @@ function renderDetail(snippet) {
 }
 
 /**
- * Handles the get root operation.
+ * Finds or creates the plugin root element.
+ * @returns {HTMLElement} The plugin root element.
  */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
@@ -603,7 +623,8 @@ function getRoot() {
 }
 
 /**
- * Handles the render operation.
+ * Renders the snippet library, filters, selected snippet, and action controls.
+ * @returns {void}
  */
 function render() {
     const root = getRoot();
@@ -673,7 +694,7 @@ function render() {
             copyBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 copyText(s.code);
-                showFlash(`"${s.title}" copiado!`);
+                showFlash(`"${s.title}" copied!`);
             });
 
             const preview = el('pre', { class: 'cb-preview-mini', text: s.code.split('\n').slice(0, 4).join('\n') });
@@ -710,7 +731,8 @@ function render() {
 
 let initialized = false;
 /**
- * Handles the init plugin operation.
+ * Initializes the plugin and restores the saved snippet collection.
+ * @returns {Promise<void>}
  */
 async function initPlugin() {
     if (initialized) return;
