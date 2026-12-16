@@ -1,5 +1,6 @@
 {
     "name": "Regex Lab",
+    "short_name": "Regex",
     "version": "1.0.0",
     "description": "Build, test and understand regular expressions in real time with match highlighting, groups, flags and explanations.",
     "author": "Lauro Moraes",
