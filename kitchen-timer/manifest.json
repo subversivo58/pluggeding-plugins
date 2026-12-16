@@ -1,5 +1,6 @@
 {
     "name": "Kitchen Timer",
+    "short_name": "Timer",
     "version": "1.0.0",
     "description": "Cooking timer with quick shortcuts for recipe preparation and sound alert.",
     "author": "Lauro Moraes",
