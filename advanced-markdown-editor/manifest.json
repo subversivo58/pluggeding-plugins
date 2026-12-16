@@ -1,5 +1,6 @@
 {
     "name": "Advanced Markdown Editor",
+    "short_name": "Markdown",
     "version": "1.0.0",
     "description": "Full Markdown editor with live preview, syntax highlighting, tables, find and export.",
     "author": "Lauro Moraes",
