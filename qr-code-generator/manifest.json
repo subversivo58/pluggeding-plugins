@@ -1,5 +1,6 @@
 {
     "name": "QR Code Generator",
+    "short_name": "QR Code",
     "version": "1.0.0",
     "description": "Generate customizable QR codes for URLs, text, Wi-Fi and contacts with colors, module styles, center logo and PNG/SVG export.",
     "author": "Lauro Moraes",
