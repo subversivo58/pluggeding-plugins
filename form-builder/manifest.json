@@ -1,5 +1,6 @@
 {
     "name": "Form Builder",
+    "short_name": "Forms",
     "version": "1.0.0",
     "description": "Create custom forms with configurable fields, validation and response management.",
     "author": "Lauro Moraes",
