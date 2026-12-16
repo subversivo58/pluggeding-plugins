@@ -1,5 +1,6 @@
 {
     "name": "Cooking Measures",
+    "short_name": "Measures",
     "version": "1.0.0",
     "description": "Convert cups, spoons, grams and milliliters according to the ingredient in your recipe.",
     "author": "Lauro Moraes",
