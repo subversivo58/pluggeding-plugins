@@ -1,5 +1,6 @@
 {
     "name": "Color Converter",
+    "short_name": "Colors",
     "version": "1.0.0",
     "description": "Convert colors between HEX, RGB and HSL with preview, tone scale and quick copy.",
     "author": "Lauro Moraes",
