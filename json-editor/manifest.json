@@ -1,5 +1,6 @@
 {
     "name": "JSON Editor & Validator",
+    "short_name": "JSON",
     "version": "1.0.0",
     "description": "Edit, format, validate and compare JSON documents with organization and analysis tools.",
     "author": "Lauro Moraes",
