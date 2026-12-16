@@ -1,5 +1,6 @@
 {
     "name": "Password Generator",
+    "short_name": "Passwords",
     "version": "1.0.0",
     "description": "Generate secure random passwords locally with length and character type controls.",
     "author": "Lauro Moraes",
