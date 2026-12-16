@@ -1,5 +1,6 @@
 {
     "name": "Pomodoro Timer",
+    "short_name": "Pomodoro",
     "version": "1.0.0",
     "description": "Manage focus sessions and short or long breaks to stay productive.",
     "author": "Lauro Moraes",
