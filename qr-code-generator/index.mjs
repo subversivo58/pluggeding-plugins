@@ -1423,7 +1423,7 @@ function renderGeneratorTab(main) {
         const res = updatePreviewOnly();
         if (!res) return;
         addHistoryEntry(res.payload);
-        showStatus(hasStoragePerm() ? 'QR code saved to local history.' : 'Saved to this session's history.');
+        showStatus(hasStoragePerm() ? 'QR code saved to local history.' : "Saved to this session's history.");
     });
 
     const saveTplBtn = el('button', { type: 'button', class: 'qr-btn', text: 'Save as template' });
