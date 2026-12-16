@@ -1,5 +1,6 @@
 {
     "name": "Task List",
+    "short_name": "Tasks",
     "version": "1.0.0",
     "description": "Organize your daily tasks with filters for pending and completed items and quick removal.",
     "author": "Lauro Moraes",
