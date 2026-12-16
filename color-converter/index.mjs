@@ -5,8 +5,9 @@
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
 /**
- * Handles the copy text operation.
- * @param {*} text Input value for text.
+ * Copies the supplied text to the clipboard, with a legacy fallback.
+ * @param {string} text - Text to copy.
+ * @returns {Promise<boolean>} Whether the text was copied successfully.
  */
 function copyText(text) {
     let copied = false;
@@ -29,8 +30,9 @@ function copyText(text) {
 }
 
 /**
- * Handles the hex to rgb operation.
- * @param {*} hex Input value for hex.
+ * Converts a six-digit hexadecimal color to RGB components.
+ * @param {string} hex - Hexadecimal color, with or without a leading hash.
+ * @returns {{r: number, g: number, b: number}|null} RGB components, or null for invalid input.
  */
 function hexToRgb(hex) {
     const clean = hex.replace('#', '');
@@ -43,20 +45,18 @@ function hexToRgb(hex) {
 }
 
 /**
- * Handles the rgb to hex operation.
- * @param {*} { r Input value for { r.
- * @param {*} g Input value for g.
- * @param {*} b } Input value for b }.
+ * Converts RGB components to a hexadecimal color string.
+ * @param {{r: number, g: number, b: number}} color - Red, green, and blue components.
+ * @returns {string} Six-digit hexadecimal color with a leading hash.
  */
 function rgbToHex({ r, g, b }) {
     return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 }
 
 /**
- * Handles the rgb to hsl operation.
- * @param {*} { r Input value for { r.
- * @param {*} g Input value for g.
- * @param {*} b } Input value for b }.
+ * Converts RGB components to HSL values.
+ * @param {{r: number, g: number, b: number}} color - Red, green, and blue components.
+ * @returns {{h: number, s: number, l: number}} Hue in degrees and saturation/lightness percentages.
  */
 function rgbToHsl({ r, g, b }) {
     const rn = r / 255, gn = g / 255, bn = b / 255;
@@ -75,10 +75,11 @@ function rgbToHsl({ r, g, b }) {
 }
 
 /**
- * Handles the hsl to rgb operation.
- * @param {*} h Input value for h.
- * @param {*} s Input value for s.
- * @param {*} l Input value for l.
+ * Converts HSL values to RGB components.
+ * @param {number} h - Hue in degrees.
+ * @param {number} s - Saturation percentage.
+ * @param {number} l - Lightness percentage.
+ * @returns {{r: number, g: number, b: number}} Red, green, and blue components.
  */
 function hslToRgb(h, s, l) {
     const sn = s / 100, ln = l / 100;
@@ -111,8 +112,9 @@ picker.value = state.hex;
 preview.append(previewLabel, picker);
 
 /**
- * Handles the make format row operation.
- * @param {*} code Input value for code.
+ * Creates a color-format row with a read-only value field and copy button.
+ * @param {string} code - Format label displayed beside the value.
+ * @returns {{row: HTMLDivElement, input: HTMLInputElement}} The row and its value input.
  */
 function makeFormatRow(code) {
     const row = document.createElement('div');
@@ -150,7 +152,8 @@ const shades = document.createElement('div');
 shades.className = 'pg-shades';
 
 /**
- * Handles the render operation.
+ * Updates the color preview, converted values, and selectable lightness variations.
+ * @returns {void}
  */
 function render() {
     const rgb = hexToRgb(state.hex) || { r: 1, g: 135, b: 95 };
@@ -179,7 +182,8 @@ function render() {
 }
 
 /**
- * Handles the apply hex input operation.
+ * Validates the HEX input and applies it as the current color.
+ * @returns {void}
  */
 function applyHexInput() {
     const val = hexRow.input.value.trim();
@@ -187,7 +191,8 @@ function applyHexInput() {
     if (hexToRgb(norm)) { state.hex = norm.toLowerCase(); render(); }
 }
 /**
- * Handles the apply rgb input operation.
+ * Parses the RGB input and applies the resulting color when valid.
+ * @returns {void}
  */
 function applyRgbInput() {
     const m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i.exec(rgbRow.input.value.trim());
@@ -197,7 +202,8 @@ function applyRgbInput() {
     }
 }
 /**
- * Handles the apply hsl input operation.
+ * Parses the HSL input and applies the resulting color when valid.
+ * @returns {void}
  */
 function applyHslInput() {
     const m = /^hsl\(\s*(\d+)\s*,\s*(\d+)%?\s*,\s*(\d+)%?\s*\)$/i.exec(hslRow.input.value.trim());
