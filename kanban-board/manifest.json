@@ -1,5 +1,6 @@
 {
     "name": "Kanban Board",
+    "short_name": "Kanban",
     "version": "1.0.0",
     "description": "Manage boards, columns and cards with priorities, labels, deadlines and drag and drop.",
     "author": "Lauro Moraes",
