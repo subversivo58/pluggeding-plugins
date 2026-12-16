@@ -1,5 +1,6 @@
 {
     "name": "Smart Calendar",
+    "short_name": "Calendar",
     "version": "1.0.0",
     "description": "Organize appointments, events and tasks in a complete, customizable calendar.",
     "author": "Lauro Moraes",
