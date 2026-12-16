@@ -1,5 +1,6 @@
 {
     "name": "Hydration",
+    "short_name": "Hydration",
     "version": "1.0.0",
     "description": "Track your daily water intake with an adjustable goal and quick shortcuts.",
     "author": "Lauro Moraes",
