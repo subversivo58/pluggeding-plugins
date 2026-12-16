@@ -1,5 +1,6 @@
 {
     "name": "Code Library",
+    "short_name": "Code",
     "version": "1.0.0",
     "description": "Organize, edit and search code snippets in a searchable personal library.",
     "author": "Lauro Moraes",
