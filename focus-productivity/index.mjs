@@ -4,17 +4,18 @@
  * @license The MIT License (MIT) - [https://github.com/subversivo58/pluggeding-plugins/blob/main/LICENSE]
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
-const STORAGE_KEY = 'foco_v1';
+const STORAGE_KEY = 'focus_v1';
 
 const MODE_LABELS = {
-    focus: 'Foco',
-    short: 'Pausa curta',
-    long: 'Pausa longa'
+    focus: 'Focus',
+    short: 'Short break',
+    long: 'Long break'
 };
 
 /**
-  * Handles the today i s o operation.
- * @param {*} d Input value for d.
+ * Formats a date as a local calendar date in `YYYY-MM-DD` form.
+ * @param {Date} [d=new Date()] - Date to format.
+ * @returns {string} Local calendar date.
  */
 function todayISO(d = new Date()) {
     const y = d.getFullYear();
@@ -24,14 +25,16 @@ function todayISO(d = new Date()) {
 }
 
 /**
- * Handles the uid operation.
+ * Generates a unique identifier for a focus session.
+ * @returns {string} A unique identifier.
  */
 function uid() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
 /**
- * Handles the default data operation.
+ * Creates the default timer settings and an empty session history.
+ * @returns {{settings: Object, history: Object[]}} Initial plugin data.
  */
 function defaultData() {
     return {
@@ -63,10 +66,11 @@ const state = {
 };
 
 /**
- * Handles the el operation.
- * @param {*} tag Input value for tag.
- * @param {*} attrs Input value for attrs.
- * @param {*} children Input value for children.
+ * Creates a DOM element, applies its attributes, and appends its child nodes.
+ * @param {string} tag - DOM tag name.
+ * @param {Object<string, string|number|boolean>} [attrs={}] - Element attributes and supported property values.
+ * @param {Node[]} [children=[]] - Child nodes to append.
+ * @returns {HTMLElement} The created element.
  */
 function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
@@ -81,7 +85,8 @@ function el(tag, attrs = {}, children = []) {
 }
 
 /**
- * Handles the get root operation.
+ * Finds or creates the plugin root element.
+ * @returns {HTMLElement} The plugin root element.
  */
 function getRoot() {
     let root = document.querySelector('[id^="app-"]') || document.getElementById('app') || document.getElementById('pg-plugin-root');
@@ -94,15 +99,17 @@ function getRoot() {
 }
 
 /**
- * Handles the persist operation.
+ * Saves the current timer settings and session history through the Pluggeding SDK.
+ * @returns {Promise<void>}
  */
 async function persist() {
     await window.pluggeding.storage.set(STORAGE_KEY, state.data);
 }
 
 /**
- * Handles the mode duration sec operation.
- * @param {*} mode Input value for mode.
+ * Returns the configured duration for a focus or break mode.
+ * @param {'focus'|'short'|'long'} mode - Timer mode.
+ * @returns {number} Duration in seconds.
  */
 function modeDurationSec(mode) {
     const s = state.data.settings;
@@ -112,8 +119,9 @@ function modeDurationSec(mode) {
 }
 
 /**
- * Handles the format m m s s operation.
- * @param {*} sec Input value for sec.
+ * Formats a duration as zero-padded minutes and seconds.
+ * @param {number} sec - Duration in seconds.
+ * @returns {string} Time formatted as `MM:SS`.
  */
 function formatMMSS(sec) {
     const safe = Math.max(0, Math.ceil(sec));
@@ -123,8 +131,9 @@ function formatMMSS(sec) {
 }
 
 /**
- * Handles the format minutes pretty operation.
- * @param {*} min Input value for min.
+ * Formats a duration in minutes as minutes or hours and minutes.
+ * @param {number} min - Duration in minutes.
+ * @returns {string} Human-readable duration.
  */
 function formatMinutesPretty(min) {
     const m = Math.round(min);
@@ -135,7 +144,8 @@ function formatMinutesPretty(min) {
 }
 
 /**
- * Handles the play bell operation.
+ * Plays the completion chime when sound notifications are enabled.
+ * @returns {void}
  */
 function playBell() {
     if (!state.data.settings.soundEnabled) return;
@@ -163,9 +173,10 @@ function playBell() {
 }
 
 /**
- * Handles the notify completion operation.
- * @param {*} title Input value for title.
- * @param {*} body Input value for body.
+ * Displays an in-app completion message and a browser notification when permitted.
+ * @param {string} title - Notification title.
+ * @param {string} body - Notification message.
+ * @returns {void}
  */
 function notifyCompletion(title, body) {
     state.bannerNotice = `${title} — ${body}`;
@@ -179,9 +190,10 @@ function notifyCompletion(title, body) {
 }
 
 /**
- * Handles the select mode operation.
- * @param {*} mode Input value for mode.
- * @param {*} reset Input value for reset.
+ * Selects a timer mode and optionally resets its countdown.
+ * @param {'focus'|'short'|'long'} mode - Mode to activate.
+ * @param {boolean} [reset=true] - Whether to reset the timer state and duration.
+ * @returns {void}
  */
 function selectMode(mode, reset = true) {
     state.mode = mode;
@@ -196,9 +208,10 @@ function selectMode(mode, reset = true) {
 }
 
 /**
- * Handles the record session operation.
- * @param {*} elapsedSec Input value for elapsedSec.
- * @param {*} completed Input value for completed.
+ * Adds a focus or break session to history and persists the updated data.
+ * @param {number} elapsedSec - Actual elapsed time in seconds.
+ * @param {boolean} completed - Whether the session reached its full duration.
+ * @returns {Promise<boolean>} Whether the session was recorded.
  */
 async function recordSession(elapsedSec, completed) {
     const minutes = Math.max(1, Math.round(elapsedSec / 60));
@@ -219,7 +232,8 @@ async function recordSession(elapsedSec, completed) {
 }
 
 /**
- * Handles the complete current interval operation.
+ * Completes the active interval, records it, plays the chime, and selects the next mode.
+ * @returns {Promise<void>}
  */
 async function completeCurrentInterval() {
     const completedMode = state.mode;
@@ -240,7 +254,7 @@ async function completeCurrentInterval() {
         if (state.data.settings.autoSwitch) selectMode(nextMode, true);
         else selectMode('focus', true);
     } else {
-        notifyCompletion(`${MODE_LABELS[completedMode]} finalizada!`, 'Ready to start a new focus cycle.');
+        notifyCompletion(`${MODE_LABELS[completedMode]} completed!`, 'Ready to start a new focus cycle.');
         if (state.data.settings.autoSwitch) selectMode('focus', true);
         else selectMode(completedMode, true);
     }
@@ -248,7 +262,8 @@ async function completeCurrentInterval() {
 }
 
 /**
- * Handles the tick timer operation.
+ * Advances the running countdown and updates the timer ring and display.
+ * @returns {void}
  */
 function tickTimer() {
     if (!state.running || state.paused || state.lastTickMs === null) return;
@@ -274,7 +289,8 @@ function tickTimer() {
 }
 
 /**
- * Handles the stats summary operation.
+ * Calculates today's and the last seven days' focus totals and session counts.
+ * @returns {{todayMinutes: number, todaySessions: number, weekMinutes: number, weekSessions: number, days: Object[]}} Aggregated focus statistics.
  */
 function statsSummary() {
     const today = todayISO();
@@ -320,7 +336,8 @@ function statsSummary() {
 }
 
 /**
- * Handles the render timer tab operation.
+ * Builds the timer tab, including mode selection, countdown controls, and quick statistics.
+ * @returns {HTMLElement[]} Timer tab elements.
  */
 function renderTimerTab() {
     const isBreak = state.mode !== 'focus';
@@ -367,7 +384,7 @@ function renderTimerTab() {
             el('div', { class: 'fp-time-display', text: formatMMSS(state.remainingSec) }),
             el('div', {
                 class: 'fp-mode-sub',
-                text: `${MODE_LABELS[state.mode]} • Ciclo ${(state.completedFocusCycles % state.date.settings.cyclesBeforeLong) + 1}/${state.date.settings.cyclesBeforeLong}`
+                text: `${MODE_LABELS[state.mode]} • Cycle ${(state.completedFocusCycles % state.data.settings.cyclesBeforeLong) + 1}/${state.data.settings.cyclesBeforeLong}`
             })
         ])
     ]);
@@ -412,7 +429,7 @@ function renderTimerTab() {
         const resumeBtn = el('button', {
             type: 'button',
             class: `fp-btn fp-btn-primary${isBreak ? ' break' : ''}`,
-            text: 'Continuar'
+            text: 'Resume'
         });
         resumeBtn.addEventListener('click', () => {
             state.paused = false;
@@ -459,7 +476,8 @@ function renderTimerTab() {
 }
 
 /**
- * Handles the render stats tab operation.
+ * Builds the statistics tab with focus summaries, daily bars, and session history.
+ * @returns {HTMLElement[]} Statistics tab elements.
  */
 function renderStatsTab() {
     const summary = statsSummary();
@@ -499,7 +517,7 @@ function renderStatsTab() {
             histBox.append(el('div', { class: 'fp-hist-row' }, [
                 el('div', {}, [
                     el('div', { class: 'fp-hist-title', text: h.label || MODE_LABELS[h.mode] }),
-                    el('div', { class: 'fp-hist-meta', text: `${MODE_LABELS[h.mode]} • ${h.minutes} min • ${h.completed ? 'Completa' : 'Encerrada'} • ${dt}` })
+                    el('div', { class: 'fp-hist-meta', text: `${MODE_LABELS[h.mode]} • ${h.minutes} min • ${h.completed ? 'Completed' : 'Ended'} • ${dt}` })
                 ]),
                 del
             ]));
@@ -527,7 +545,7 @@ function renderStatsTab() {
         ]),
         el('section', { class: 'fp-card' }, [
             el('div', { class: 'fp-header' }, [
-                el('strong', { text: `Session history (${state.date.history.length})` }),
+                el('strong', { text: `Session history (${state.data.history.length})` }),
                 clearBtn
             ]),
             histBox
@@ -536,7 +554,8 @@ function renderStatsTab() {
 }
 
 /**
- * Handles the render settings tab operation.
+ * Builds the settings tab for custom intervals, sound, and automatic mode switching.
+ * @returns {HTMLElement[]} Settings tab elements.
  */
 function renderSettingsTab() {
     const s = state.data.settings;
@@ -567,14 +586,14 @@ function renderSettingsTab() {
 
     return [
         el('section', { class: 'fp-card' }, [
-            el('strong', { text: 'Intervalos personalizados' }),
+            el('strong', { text: 'Custom intervals' }),
             el('div', { class: 'fp-grid-2' }, [
-                el('div', { class: 'fp-field' }, [el('label', { text: 'Foco (minutes)' }), focusIn]),
-                el('div', { class: 'fp-field' }, [el('label', { text: 'Pausa curta (minutes)' }), shortIn]),
-                el('div', { class: 'fp-field' }, [el('label', { text: 'Pausa longa (minutes)' }), longIn]),
+                el('div', { class: 'fp-field' }, [el('label', { text: 'Focus (minutes)' }), focusIn]),
+                el('div', { class: 'fp-field' }, [el('label', { text: 'Short break (minutes)' }), shortIn]),
+                el('div', { class: 'fp-field' }, [el('label', { text: 'Long break (minutes)' }), longIn]),
                 el('div', { class: 'fp-field' }, [el('label', { text: 'Cycles before long break' }), cyclesIn])
             ]),
-            el('label', { class: 'fp-check-row' }, [soundIn, el('span', { text: 'Alerta sonoro ao concluir intervalo' })]),
+            el('label', { class: 'fp-check-row' }, [soundIn, el('span', { text: 'Play a sound when an interval ends' })]),
             el('label', { class: 'fp-check-row' }, [autoIn, el('span', { text: 'Automatically switch modes when a session ends' })]),
             el('div', {}, [saveBtn])
         ])
@@ -582,12 +601,13 @@ function renderSettingsTab() {
 }
 
 /**
- * Handles the render operation.
+ * Renders the active tab and any completion notice.
+ * @returns {void}
  */
 function render() {
     const root = getRoot();
     const tabs = [
-        { id: 'timer', label: 'Temporizador' },
+        { id: 'timer', label: 'Timer' },
         { id: 'stats', label: 'History & Statistics' },
         { id: 'settings', label: 'Settings' }
     ].map(t => {
@@ -621,7 +641,8 @@ function render() {
 
 let initialized = false;
 /**
- * Handles the on init operation.
+ * Restores saved timer data, renders the plugin, and starts the timer tick loop.
+ * @returns {Promise<void>}
  */
 async function onInit() {
     if (initialized) return;
