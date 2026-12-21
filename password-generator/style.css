@@ -40,6 +40,7 @@ body {
     margin-bottom: 4px;
 }
 .pg-range { width: 100%; }
+.pg-crypto-mode { margin-bottom: 12px; }
 .pg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .pg-opt {
     display: flex;
