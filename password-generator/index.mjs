@@ -11,7 +11,7 @@ const SETS = {
     symbols: '!@#$%&*?-_=+'
 };
 
-const state = { length: 16, upper: true, lower: true, digits: true, symbols: true };
+const state = { length: 16, upper: true, lower: true, digits: true, symbols: true, cryptoKey: false };
 
 /**
  * Handles the copy text operation.
@@ -48,6 +48,15 @@ function randomIndex(max) {
 }
 
 /**
+ * Generates a 256-bit cryptographic value as 64 hexadecimal characters.
+ */
+function generateCryptoKey() {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
  * Handles the generate password operation.
  */
 function generatePassword() {
@@ -73,6 +82,13 @@ output.className = 'pg-output-box';
 
 const strength = document.createElement('div');
 strength.className = 'pg-strength';
+
+const cryptoMode = document.createElement('label');
+cryptoMode.className = 'pg-opt pg-crypto-mode';
+const cryptoModeCheckbox = document.createElement('input');
+cryptoModeCheckbox.type = 'checkbox';
+cryptoModeCheckbox.checked = state.cryptoKey;
+cryptoMode.append(cryptoModeCheckbox, document.createTextNode('Chave criptográfica (256 bits)'));
 
 const rangeField = document.createElement('div');
 rangeField.className = 'pg-field';
@@ -126,9 +142,11 @@ actions.append(genBtn, copyBtn);
  * Handles the refresh operation.
  */
 function refresh() {
+    rangeField.hidden = state.cryptoKey;
+    opts.hidden = state.cryptoKey;
+    strength.hidden = state.cryptoKey;
     lenVal.textContent = `${state.length} caracteres`;
-    const pwd = generatePassword();
-    output.textContent = pwd;
+    output.textContent = state.cryptoKey ? generateCryptoKey() : generatePassword();
     const activeCount = Object.keys(SETS).filter(k => state[k]).length;
     const score = state.length >= 16 && activeCount >= 3
         ? ['Strength: Very strong', '#01875f']
@@ -136,6 +154,11 @@ function refresh() {
     strength.textContent = score[0];
     strength.style.color = score[1];
 }
+
+cryptoModeCheckbox.addEventListener('change', () => {
+    state.cryptoKey = cryptoModeCheckbox.checked;
+    refresh();
+});
 
 range.addEventListener('input', () => {
     state.length = Number(range.value);
@@ -149,6 +172,6 @@ copyBtn.addEventListener('click', async () => {
     setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
 });
 
-root.append(output, strength, rangeField, opts, actions);
+root.append(output, strength, cryptoMode, rangeField, opts, actions);
 document.body.append(root);
 refresh();
