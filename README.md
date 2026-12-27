@@ -32,6 +32,10 @@ Plugins for the Pluggeding portal (https://github.com/subversivo58/pluggeding-pl
 - [text-diff](text-diff/)
 - [voice-notes](voice-notes/)
 
+## Host SDK storage reset
+
+The Pluggeding host-side SDK exposes `eraseAll()` from `https://pluggeding.github.io/assets/js/sdk/pluggeding-sdk.mjs`. It stops all running plugin instances and permanently deletes the host's entire Pluggeding IndexedDB database. The method returns a `Promise<void>` that resolves after the database has been deleted.
+
 ## License
 
 MIT License
