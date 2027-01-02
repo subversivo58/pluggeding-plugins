@@ -1,0 +1,25 @@
+{
+    "name": "SNES Emulator",
+    "short_name": "SNES",
+    "version": "1.0.0",
+    "description": "Play Super Nintendo games in the browser with the Snes9x core.",
+    "author": "Lauro Moraes",
+    "repository": "https://github.com/subversivo58/pluggeding-plugins/tree/main/snes-emulator",
+    "source": {
+        "host": "cdn.jsdelivr.net",
+        "protocol": "https",
+        "path": "/gh/subversivo58/pluggeding-plugins/snes-emulator/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "categories": [
+        "games",
+        "entertainment"
+    ],
+    "display": "fullscreen",
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}
