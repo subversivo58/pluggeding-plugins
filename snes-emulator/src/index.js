@@ -38,6 +38,98 @@ function status(message, error = false) {
     node.classList.toggle('is-error', error);
 }
 
+function errorDetails(error, seen = new Set()) {
+    if (error instanceof Error) {
+        if (seen.has(error)) return '[Circular error cause]';
+        seen.add(error);
+        const stack = error.stack || `${error.name}: ${error.message}`;
+        return error.cause
+            ? `${stack}\n\nCaused by:\n${errorDetails(error.cause, seen)}`
+            : stack;
+    }
+
+    if (typeof error === 'string') return error;
+    try {
+        return JSON.stringify(error, null, 4) ?? String(error);
+    } catch {
+        return String(error);
+    }
+}
+
+async function copyText(text) {
+    const attempts = [
+        async () => {
+            if (!navigator.clipboard?.writeText) {
+                throw new Error('Clipboard.writeText is unavailable.');
+            }
+            await navigator.clipboard.writeText(text);
+        },
+        async () => {
+            if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+                throw new Error('Clipboard.write is unavailable.');
+            }
+            const item = new ClipboardItem({
+                'text/plain': new Blob([text], { type: 'text/plain' })
+            });
+            await navigator.clipboard.write([item]);
+        },
+        async () => {
+            if (typeof document.execCommand !== 'function') {
+                throw new Error('document.execCommand is unavailable.');
+            }
+
+            const textarea = element('textarea', {
+                'aria-hidden': 'true',
+                tabindex: '-1'
+            });
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            textarea.style.pointerEvents = 'none';
+            document.body.append(textarea);
+            textarea.focus();
+            textarea.select();
+
+            try {
+                if (!document.execCommand('copy')) {
+                    throw new Error('document.execCommand(copy) failed.');
+                }
+            } finally {
+                textarea.remove();
+            }
+        },
+        async () => {
+            if (!window.clipboardData?.setData) {
+                throw new Error('The legacy Microsoft clipboard API is unavailable.');
+            }
+            if (!window.clipboardData.setData('Text', text)) {
+                throw new Error('The legacy Microsoft clipboard API failed.');
+            }
+        }
+    ];
+
+    let lastError;
+    for (const attempt of attempts) {
+        try {
+            await attempt();
+            return;
+        } catch (error) {
+            lastError = error;
+        }
+    }
+
+    throw lastError || new Error('All clipboard methods failed.');
+}
+
+function showDebugError(error) {
+    const panel = document.querySelector('.snes-debug');
+    const output = document.querySelector('.snes-debug-output');
+    if (!panel || !output) return;
+
+    output.textContent = errorDetails(error);
+    panel.hidden = false;
+}
+
 function supported(file) {
     const name = file.name.toLowerCase();
     return ROM_EXTENSIONS.some(extension => name.endsWith(extension));
@@ -91,7 +183,8 @@ async function startGame() {
         state.play = null;
         stage.hidden = true;
         start.disabled = false;
-        status(error?.message || 'Unable to start Snes9x.', true);
+        showDebugError(error);
+        status('Startup failed. Full error details are shown in the debug panel.');
     } finally {
         state.starting = false;
     }
@@ -123,6 +216,27 @@ function initialize() {
     );
     controls.querySelector('.snes-actions').append(choose, start);
 
+    const debug = element('section', {
+        class: 'snes-debug',
+        hidden: 'hidden',
+        'aria-label': 'Emulator debugging details'
+    });
+    const debugHeader = element('div', { class: 'snes-debug-header' });
+    const copy = element('button', {
+        class: 'snes-button snes-debug-copy',
+        type: 'button'
+    }, 'Copy error');
+    debugHeader.append(
+        element('strong', {}, 'Debugging details'),
+        copy
+    );
+    const output = element('pre', {
+        class: 'snes-debug-output',
+        tabindex: '0'
+    });
+    debug.append(debugHeader, output);
+    controls.append(debug);
+
     const stage = element('div', { class: 'snes-stage', hidden: 'hidden' });
     const message = element('p', { class: 'snes-status', role: 'status', 'aria-live': 'polite' }, 'Ready. No ROM selected.');
     const app = element('main', { class: 'snes-app' });
@@ -130,6 +244,14 @@ function initialize() {
     root.replaceChildren(app);
 
     choose.addEventListener('click', () => input.click());
+    copy.addEventListener('click', async () => {
+        try {
+            await copyText(output.textContent);
+            copy.textContent = 'Copied';
+        } catch {
+            copy.textContent = 'Copy failed';
+        }
+    });
     input.addEventListener('change', () => {
         const file = input.files?.[0];
         if (!file) return;
@@ -141,6 +263,9 @@ function initialize() {
         }
         state.file = file;
         start.disabled = false;
+        debug.hidden = true;
+        output.textContent = '';
+        copy.textContent = 'Copy error';
         status(`Selected: ${file.name}`);
     });
     start.addEventListener('click', startGame);
