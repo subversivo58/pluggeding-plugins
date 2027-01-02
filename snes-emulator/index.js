@@ -2174,7 +2174,7 @@ registerProcessor('snes9x-sink', Snes9xSink);
     right: 15
   });
   async function createSnes9xCore(init) {
-    const { canvas, rom: romBytes } = init;
+    const { canvas: canvas2, rom: romBytes } = init;
     const settingsStore = createSettingsStore(init.settingsKey);
     const requested = init.options;
     const opts = { ...DEFAULT_SNES9X_OPTIONS };
@@ -2193,8 +2193,8 @@ registerProcessor('snes9x-sink', Snes9xSink);
     }
     if (typeof requested.escMenu === "boolean")
       opts.escMenu = requested.escMenu;
-    canvas.style.imageRendering = opts.renderFilter === "pixelated" ? "pixelated" : "auto";
-    const ctx2d = canvas.getContext("2d");
+    canvas2.style.imageRendering = opts.renderFilter === "pixelated" ? "pixelated" : "auto";
+    const ctx2d = canvas2.getContext("2d");
     if (!ctx2d)
       throw new Error("snes9x: could not acquire a 2d canvas context");
     const audioCtx = new AudioContext();
@@ -2391,7 +2391,7 @@ registerProcessor('snes9x-sink', Snes9xSink);
     const applyAspect = () => {
       if (!lastW)
         return;
-      canvas.style.aspectRatio = opts.aspect === "4:3" ? "4 / 3" : `${lastW} / ${lastH}`;
+      canvas2.style.aspectRatio = opts.aspect === "4:3" ? "4 / 3" : `${lastW} / ${lastH}`;
       init.onResize?.();
     };
     const renderFrame = () => {
@@ -2411,8 +2411,8 @@ registerProcessor('snes9x-sink', Snes9xSink);
         }
       }
       if (w !== lastW || outH !== lastH || !imageData) {
-        canvas.width = w;
-        canvas.height = outH;
+        canvas2.width = w;
+        canvas2.height = outH;
         imageData = ctx2d.createImageData(w, outH);
         lastW = w;
         lastH = outH;
@@ -2510,7 +2510,7 @@ registerProcessor('snes9x-sink', Snes9xSink);
     };
     const appliers = {
       renderFilter: (value) => {
-        canvas.style.imageRendering = value === "pixelated" ? "pixelated" : "auto";
+        canvas2.style.imageRendering = value === "pixelated" ? "pixelated" : "auto";
       },
       aspect: () => applyAspect(),
       cropOverscan: () => {
@@ -2611,7 +2611,7 @@ registerProcessor('snes9x-sink', Snes9xSink);
       snapshot() {
         if (!lastW)
           return Promise.resolve(null);
-        return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), "image/png"));
+        return new Promise((resolve) => canvas2.toBlob((blob) => resolve(blob), "image/png"));
       },
       persistSram,
       setControls,
@@ -2841,12 +2841,12 @@ registerProcessor('snes9x-sink', Snes9xSink);
         this.#box = target;
         target.appendChild(this.#canvas);
       }
-      const canvas = this.#canvas;
-      canvas.width = SNES9X_VIDEO.width;
-      canvas.height = SNES9X_VIDEO.height;
-      canvas.tabIndex = 0;
-      canvas.style.display = "block";
-      canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+      const canvas2 = this.#canvas;
+      canvas2.width = SNES9X_VIDEO.width;
+      canvas2.height = SNES9X_VIDEO.height;
+      canvas2.tabIndex = 0;
+      canvas2.style.display = "block";
+      canvas2.addEventListener("contextmenu", (event) => event.preventDefault());
       if (this.#box && this.#ownsCanvas) {
         this.#boxObserver?.disconnect();
         this.#boxObserver = new ResizeObserver(() => this.#fit());
@@ -2894,8 +2894,8 @@ registerProcessor('snes9x-sink', Snes9xSink);
       const options = await this.#values("options");
       const assets = await this.#values("assets");
       const storage = await this.#values("storage");
-      const canvas = this.#canvas;
-      if (!canvas)
+      const canvas2 = this.#canvas;
+      if (!canvas2)
         throw new Error("snes9x: mount() an element (or a canvas) before start()");
       const rom = await resolveAsset(assets.rom);
       if (!rom)
@@ -2907,7 +2907,7 @@ registerProcessor('snes9x-sink', Snes9xSink);
       if (this.#persist)
         await this.#readFiles();
       this.#core = await createSnes9xCore({
-        canvas,
+        canvas: canvas2,
         rom,
         storagePath: this.#storagePath,
         settingsKey: this.#namespace,
@@ -2977,17 +2977,17 @@ registerProcessor('snes9x-sink', Snes9xSink);
     }
     // ---- Picture ----
     #fit() {
-      const canvas = this.#canvas;
+      const canvas2 = this.#canvas;
       const box = this.#box;
-      if (!canvas || !box || !this.#ownsCanvas)
+      if (!canvas2 || !box || !this.#ownsCanvas)
         return;
       const { width, height } = box.getBoundingClientRect();
       if (!width || !height)
         return;
       const aspect = this.#core?.aspect() ?? 4 / 3;
       const w = Math.min(width, height * aspect);
-      canvas.style.width = `${Math.floor(w)}px`;
-      canvas.style.height = `${Math.floor(w / aspect)}px`;
+      canvas2.style.width = `${Math.floor(w)}px`;
+      canvas2.style.height = `${Math.floor(w / aspect)}px`;
     }
   };
   var Snes9xSDK = class extends EngineSDKBase {
@@ -3055,7 +3055,7 @@ registerProcessor('snes9x-sink', Snes9xSink);
       state.play = await new snes9x_sdk_default().config({
         jsUrl: new URL("snes9x.js", assetBase).href,
         wasmUrl: new URL("snes9x.wasm", assetBase).href
-      }).assets({ rom }).storage({ namespace: namespaceFor(state.file), persist: "pluggedin" }).options({ gamepads: true, escMenu: true }).mount(stage).start();
+      }).assets({ rom }).storage({ namespace: namespaceFor(state.file), persist: "pluggedin" }).options({ gamepads: true, escMenu: true }).mount(canvas).start();
       document.querySelector(".snes-controls").hidden = true;
       status(`Running: ${state.file.name}`);
     } catch (error) {
