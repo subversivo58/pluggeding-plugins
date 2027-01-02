@@ -66,6 +66,10 @@ sdk = replaceSection(sdk, '    async #readFiles() {', '    // ---- Picture ----'
 write('snes9x.sdk.js', sdk);
 
 let core = removeOpfsHelper(read('snes9x.core.js'), 'core');
+const oldRuntimeUrl = "const jsUrl = init.jsUrl ?? new URL('./snes9x.js', import.meta.url).href;";
+const newRuntimeUrl = "const jsUrl = init.jsUrl;\n    if (typeof jsUrl !== 'string' || !jsUrl) throw new Error('snes9x: config.jsUrl is required');";
+if (!core.includes(oldRuntimeUrl)) throw new Error('Expected upstream import.meta URL expression was not found.');
+core = core.replace(oldRuntimeUrl, newRuntimeUrl);
 core = core.replace('    const persisted = settingsStore.load();', '    const persisted = await settingsStore.load();');
 if (core.includes('const persisted = settingsStore.load();')) throw new Error('Could not make settings load asynchronous');
 const sramStorage = [
