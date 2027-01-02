@@ -2,6 +2,9 @@ name: Purge jsDelivr Cache
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'snes-emulator/README.md'
 
 permissions:
   contents: read
