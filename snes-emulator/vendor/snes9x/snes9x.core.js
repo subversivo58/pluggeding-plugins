@@ -194,7 +194,8 @@ export async function createSnes9xCore(init) {
         consumedFrames = e.data;
     };
     // --------------------------------------------------------------- module
-    const jsUrl = init.jsUrl ?? new URL('./snes9x.js', import.meta.url).href;
+    const jsUrl = init.jsUrl;
+    if (typeof jsUrl !== 'string' || !jsUrl) throw new Error('snes9x: config.jsUrl is required');
     const wasmUrl = init.wasmUrl ?? new URL('./snes9x.wasm', jsUrl).href;
     await loadClassicScriptOnce(jsUrl);
     const g = globalThis;

@@ -2048,7 +2048,6 @@ footer {
   }
 
   // snes-emulator/vendor/snes9x/snes9x.core.js
-  var import_meta = {};
   var SNES_HEIGHT = 224;
   var SNES_HEIGHT_EXTENDED = 239;
   var PAD_BITS = {
@@ -2216,7 +2215,8 @@ registerProcessor('snes9x-sink', Snes9xSink);
     sink.port.onmessage = (e) => {
       consumedFrames = e.data;
     };
-    const jsUrl = init.jsUrl ?? new URL("./snes9x.js", import_meta.url).href;
+    const jsUrl = init.jsUrl;
+    if (typeof jsUrl !== "string" || !jsUrl) throw new Error("snes9x: config.jsUrl is required");
     const wasmUrl = init.wasmUrl ?? new URL("./snes9x.wasm", jsUrl).href;
     await loadClassicScriptOnce(jsUrl);
     const g = globalThis;
@@ -3039,7 +3039,6 @@ registerProcessor('snes9x-sink', Snes9xSink);
     if (!state.file || state.starting || state.play) return;
     const start = document.querySelector(".snes-start");
     const stage = document.querySelector(".snes-stage");
-    const canvas = document.querySelector(".snes-screen");
     state.starting = true;
     start.disabled = true;
     stage.hidden = false;
@@ -3056,7 +3055,7 @@ registerProcessor('snes9x-sink', Snes9xSink);
       state.play = await new snes9x_sdk_default().config({
         jsUrl: new URL("snes9x.js", assetBase).href,
         wasmUrl: new URL("snes9x.wasm", assetBase).href
-      }).assets({ rom }).storage({ namespace: namespaceFor(state.file), persist: "pluggedin" }).options({ gamepads: true, escMenu: true }).mount(canvas).start();
+      }).assets({ rom }).storage({ namespace: namespaceFor(state.file), persist: "pluggedin" }).options({ gamepads: true, escMenu: true }).mount(stage).start();
       document.querySelector(".snes-controls").hidden = true;
       status(`Running: ${state.file.name}`);
     } catch (error) {
@@ -3097,9 +3096,7 @@ registerProcessor('snes9x-sink', Snes9xSink);
       element("p", { class: "snes-formats" }, "Supported formats: SFC, SMC, FIG and SWC.")
     );
     controls.querySelector(".snes-actions").append(choose, start);
-    const canvas = element("canvas", { class: "snes-screen", width: "256", height: "224" });
     const stage = element("div", { class: "snes-stage", hidden: "hidden" });
-    stage.append(canvas);
     const message = element("p", { class: "snes-status", role: "status", "aria-live": "polite" }, "Ready. No ROM selected.");
     const app = element("main", { class: "snes-app" });
     app.append(controls, stage, message, input);
