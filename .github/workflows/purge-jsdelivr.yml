@@ -36,7 +36,7 @@ jobs:
                   while IFS= read -r directory; do
                       if git cat-file -e "${AFTER_SHA}:${directory}" 2>/dev/null ||
                          git cat-file -e "${BEFORE_SHA}:${directory}" 2>/dev/null; then
-                          printf '%s\\n' "${directory}"
+                          printf '%s\n' "${directory}"
                       fi
                   done
               )
@@ -48,7 +48,7 @@ jobs:
           fi
 
           echo "Plugins selected for cache purge:"
-          printf ' - %s\\n' "${plugins[@]}"
+          printf ' - %s\n' "${plugins[@]}"
 
           count=0
 
