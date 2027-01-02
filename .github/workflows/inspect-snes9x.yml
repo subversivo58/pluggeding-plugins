@@ -1,0 +1,29 @@
+name: Inspect Snes9x v0.3.1 release package
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/inspect-snes9x.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release package
+        run: |
+          curl -fL "https://github.com/wasm-gaming/snes9x-wasm/releases/download/v0.3.1/snes9x-wasm.zip" -o /tmp/snes9x-wasm.zip
+          mkdir -p /tmp/snes9x-wasm
+          unzip -q /tmp/snes9x-wasm.zip -d /tmp/snes9x-wasm
+          find /tmp/snes9x-wasm -maxdepth 3 -type f -printf '%P\n' | sort
+      - name: Upload release package for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: snes9x-wasm-v0.3.1
+          path: /tmp/snes9x-wasm/
+          if-no-files-found: error
