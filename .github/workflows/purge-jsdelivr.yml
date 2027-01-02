@@ -1,0 +1,39 @@
+name: Purge jsDelivr Cache
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    name: Purge plugin files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Purge jsDelivr cache
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          count=0
+
+          while IFS= read -r file; do
+              url="https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/${file}"
+              echo "Purging: ${file}"
+
+              response="$(curl --fail-with-body --silent --show-error --retry 3 --retry-all-errors --max-time 30 "${url}")"
+              echo "${response}"
+
+              count=$((count + 1))
+          done < <(git ls-files 'snes-emulator/**')
+
+          if [ "${count}" -eq 0 ]; then
+              echo "No tracked files found under snes-emulator/."
+              exit 1
+          fi
+
+          echo "Successfully requested purge for ${count} files."
