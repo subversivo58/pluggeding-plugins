@@ -24,7 +24,7 @@ body {
     flex-direction: column;
     width: 100%;
     min-height: 100vh;
-    padding: 20px;
+    padding: 16px;
     background: radial-gradient(ellipse at top, #29213f 0, #10131b 68%);
 }
 
@@ -64,6 +64,7 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
+    width: min(100%, 420px);
     margin-top: 8px;
 }
 
@@ -93,15 +94,28 @@ body {
     display: none;
 }
 
-#snes-game {
+.snes-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     min-height: 70vh;
     overflow: hidden;
     background: #000000;
 }
 
-#snes-game[hidden] {
+.snes-stage[hidden],
+.snes-controls[hidden] {
     display: none;
+}
+
+.snes-screen {
+    display: block;
+    width: 100%;
+    max-height: 78vh;
+    object-fit: contain;
+    image-rendering: pixelated;
 }
 
 .snes-status {
@@ -118,10 +132,10 @@ body {
 
 @media (max-width: 600px) {
     .snes-app {
-        padding: 12px;
+        padding: 8px;
     }
 
-    #snes-game {
+    .snes-stage {
         min-height: 60vh;
     }
 
