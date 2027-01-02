@@ -236,6 +236,7 @@ function initialize() {
     });
     debug.append(debugHeader, output);
     controls.append(debug);
+    controls.insertBefore(debug, controls.querySelector('.snes-formats'));
 
     const stage = element('div', { class: 'snes-stage', hidden: 'hidden' });
     const message = element('p', { class: 'snes-status', role: 'status', 'aria-live': 'polite' }, 'Ready. No ROM selected.');
