@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="48" fill="#21183a"/>
+    <path d="M42 62h172v42H42zM42 122h172v72H42z" fill="#6d28d9"/>
+    <path d="M60 76h136v14H60zM60 137h136v42H60z" fill="#c4b5fd"/>
+    <path d="M78 150h24v16H78zm38 0h24v16h-24zm38 0h24v16h-24z" fill="#21183a"/>
+    <text x="128" y="224" fill="#fff" font-family="Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle">SNES</text>
+</svg>
