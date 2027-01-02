@@ -154,6 +154,7 @@ let options = read('snes9x.options.js');
 options = options.replace("enum: ['opfs', null]", "enum: ['pluggedin', null]");
 options = options.replace("description: 'null keeps nothing; otherwise the folder is mirrored to OPFS.'", "description: 'null keeps nothing; otherwise saves are persisted through Pluggeding storage.'");
 
+options = options.replace(/Folder for this game's battery RAM and save states \\(OPFS snes9x\\/<namespace>\\/\\)\\./, 'Namespace for the game data in Pluggeding storage.');
 write('snes9x.options.js', options);
 
 const entry = path.join(root, 'src', 'index.js');
