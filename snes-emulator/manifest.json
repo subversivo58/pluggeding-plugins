@@ -13,6 +13,8 @@
     "sdk": ">=1.0.0",
     "entry": "index.mjs",
     "style": "style.css",
+    "icon": "icon.svg",
+    "banner": "banner.svg",
     "categories": [
         "games",
         "entertainment"
