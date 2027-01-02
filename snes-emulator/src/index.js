@@ -55,7 +55,6 @@ async function startGame() {
     if (!state.file || state.starting || state.play) return;
     const start = document.querySelector('.snes-start');
     const stage = document.querySelector('.snes-stage');
-    const canvas = document.querySelector('.snes-screen');
     state.starting = true;
     start.disabled = true;
     stage.hidden = false;
@@ -79,7 +78,7 @@ async function startGame() {
             .assets({ rom })
             .storage({ namespace: namespaceFor(state.file), persist: 'pluggedin' })
             .options({ gamepads: true, escMenu: true })
-            .mount(canvas)
+            .mount(stage)
             .start();
 
         document.querySelector('.snes-controls').hidden = true;
@@ -124,9 +123,7 @@ function initialize() {
     );
     controls.querySelector('.snes-actions').append(choose, start);
 
-    const canvas = element('canvas', { class: 'snes-screen', width: '256', height: '224' });
     const stage = element('div', { class: 'snes-stage', hidden: 'hidden' });
-    stage.append(canvas);
     const message = element('p', { class: 'snes-status', role: 'status', 'aria-live': 'polite' }, 'Ready. No ROM selected.');
     const app = element('main', { class: 'snes-app' });
     app.append(controls, stage, message, input);
