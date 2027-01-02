@@ -1,0 +1,62 @@
+name: Build SNES Emulator
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "snes-emulator/manifest.json"
+      - "snes-emulator/src/**"
+      - "snes-emulator/scripts/**"
+      - ".github/workflows/build-snes9x.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download Snes9x v0.3.1 release
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL "https://github.com/wasm-gaming/snes9x-wasm/releases/download/v0.3.1/snes9x-wasm.zip" -o /tmp/snes9x-wasm.zip
+          mkdir -p /tmp/snes9x-wasm
+          unzip -q /tmp/snes9x-wasm.zip -d /tmp/snes9x-wasm
+          source_dir="/tmp/snes9x-wasm/snes9x-wasm/snes9x"
+          mkdir -p snes-emulator/vendor/snes9x
+          for file in engine-specs.js snes9x.config.js snes9x.core.js snes9x.menu.js snes9x.options.js snes9x.sdk.js; do
+            cp "$source_dir/$file" snes-emulator/vendor/snes9x/
+          done
+          cp "$source_dir/snes9x.js" snes-emulator/snes9x.js
+          cp "$source_dir/snes9x.wasm" snes-emulator/snes9x.wasm
+
+      - name: Build classic JavaScript bundle
+        run: node snes-emulator/scripts/build-snes9x.js
+
+      - name: Validate generated JavaScript
+        run: node --check snes-emulator/index.js
+
+      - name: Commit generated runtime assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snes-emulator/index.js snes-emulator/snes9x.js snes-emulator/snes9x.wasm snes-emulator/vendor/snes9x/*.js
+          if git diff --cached --quiet; then
+            echo "Generated Snes9x runtime is already up to date."
+            exit 0
+          fi
+          git commit -m "Build Snes9x 0.3.1 classic runtime"
+          git push
