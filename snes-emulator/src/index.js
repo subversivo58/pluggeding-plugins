@@ -78,7 +78,7 @@ async function startGame() {
             .assets({ rom })
             .storage({ namespace: namespaceFor(state.file), persist: 'pluggedin' })
             .options({ gamepads: true, escMenu: true })
-            .mount(canvas)
+            .mount(stage)
             .start();
 
         document.querySelector('.snes-controls').hidden = true;
