@@ -8,6 +8,7 @@ on:
       - "snes-emulator/manifest.json"
       - "snes-emulator/src/**"
       - "snes-emulator/scripts/**"
+      - "snes-emulator/style.css"
       - ".github/workflows/build-snes9x.yml"
   workflow_dispatch:
 
@@ -45,7 +46,10 @@ jobs:
         run: node snes-emulator/scripts/build-snes9x.js
 
       - name: Validate generated JavaScript
-        run: node --check snes-emulator/index.js
+        run: |
+          node --check snes-emulator/index.js
+          node --check snes-emulator/snes9x.js
+          find snes-emulator/vendor/snes9x -type f -name '*.js' -exec node --check {} \\\;
 
       - name: Commit generated runtime assets
         shell: bash
@@ -59,4 +63,5 @@ jobs:
             exit 0
           fi
           git commit -m "Build Snes9x 0.3.1 classic runtime"
+          git pull --rebase origin main
           git push
