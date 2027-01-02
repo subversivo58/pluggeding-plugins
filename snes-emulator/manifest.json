@@ -16,8 +16,7 @@
     "icon": "icon.svg",
     "banner": "banner.svg",
     "categories": [
-        "games",
-        "entertainment"
+        "games"
     ],
     "display": "fullscreen",
     "runtime": {
