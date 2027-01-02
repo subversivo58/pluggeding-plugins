@@ -5,7 +5,7 @@ A Super Nintendo / Super Famicom emulator plugin for Pluggeding, powered by Snes
 ## Features
 
 - Loads local `.sfc`, `.smc`, `.fig` and `.swc` ROM files.
-- Runs the Snes9x core locally in the plugin's sandboxed iframe.
+- Runs the Snes9x core locally, in the plugin's sandboxed iframe.
 - Provides an on-screen SNES controller for touch devices and supports standard gamepads.
 - Persists battery RAM, save states, thumbnails, locks and emulator settings through the Pluggeding storage RPC.
 - Loads the Emscripten JavaScript glue and WebAssembly binary from this plugin's own files.
