@@ -290,7 +290,7 @@ export const SNES9X_SPEC = {
         namespace: {
             default: 'default',
             live: false,
-            description: "Folder for this game's battery RAM and save states (OPFS snes9x/<namespace>/).",
+            description: "Namespace for the game data in Pluggeding storage.",
         },
         persist: {
             enum: ['pluggedin', null],
