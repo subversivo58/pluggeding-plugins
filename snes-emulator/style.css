@@ -144,3 +144,59 @@ body {
         width: 100%;
     }
 }
+
+
+.snes-debug {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #7f1d1d;
+    border-radius: 8px;
+    background: #1c1117;
+    color: #fecaca;
+    text-align: left;
+}
+
+.snes-debug[hidden] {
+    display: none;
+}
+
+.snes-debug-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.snes-debug-header strong {
+    font-size: 13px;
+}
+
+.snes-debug-copy {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-color: #7f1d1d;
+    background: #3f1722;
+    font-size: 12px;
+}
+
+.snes-debug-output {
+    width: 100%;
+    max-height: 34vh;
+    min-height: 120px;
+    margin: 0;
+    padding: 10px;
+    overflow: auto;
+    border: 1px solid #54202a;
+    border-radius: 6px;
+    background: #0b0d12;
+    color: #fecaca;
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+    text-align: left;
+    white-space: pre;
+    overflow-wrap: normal;
+    -webkit-overflow-scrolling: touch;
+}
