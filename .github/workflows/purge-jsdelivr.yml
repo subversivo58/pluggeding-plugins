@@ -3,40 +3,74 @@ name: Purge jsDelivr Cache
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'snes-emulator/README.md'
 
 permissions:
   contents: read
 
 jobs:
   purge:
-    name: Purge plugin files
+    name: Purge changed plugin files
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Purge jsDelivr cache
+      - name: Identify changed plugins and purge their files
         shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
 
-          count=0
-
-          while IFS= read -r file; do
-              url="https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/${file}"
-              echo "Purging: ${file}"
-
-              response="$(curl --fail-with-body --silent --show-error --retry 3 --retry-all-errors --max-time 30 "${url}")"
-              echo "${response}"
-
-              count=$((count + 1))
-          done < <(git ls-files 'snes-emulator/**')
-
-          if [ "${count}" -eq 0 ]; then
-              echo "No tracked files found under snes-emulator/."
-              exit 1
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ] || [ -z "${BEFORE_SHA}" ] || [[ "${BEFORE_SHA}" =~ ^0+$ ]]; then
+              mapfile -t plugins < <(git ls-tree -d --name-only "${AFTER_SHA}")
+          else
+              mapfile -t plugins < <(
+                  git diff --name-only "${BEFORE_SHA}" "${AFTER_SHA}" |
+                  awk -F/ 'NF > 1 { print $1 }' |
+                  sort -u |
+                  while IFS= read -r directory; do
+                      if git cat-file -e "${AFTER_SHA}:${directory}" 2>/dev/null ||
+                         git cat-file -e "${BEFORE_SHA}:${directory}" 2>/dev/null; then
+                          printf '%s\\n' "${directory}"
+                      fi
+                  done
+              )
           fi
 
-          echo "Successfully requested purge for ${count} files."
+          if [ "${#plugins[@]}" -eq 0 ]; then
+              echo "No plugin directories changed."
+              exit 0
+          fi
+
+          echo "Plugins selected for cache purge:"
+          printf ' - %s\\n' "${plugins[@]}"
+
+          count=0
+
+          for plugin in "${plugins[@]}"; do
+              echo "Collecting published files for ${plugin}/"
+
+              mapfile -t files < <(
+                  {
+                      git ls-tree -r --name-only "${BEFORE_SHA}" -- "${plugin}/" 2>/dev/null || true
+                      git ls-tree -r --name-only "${AFTER_SHA}" -- "${plugin}/" 2>/dev/null || true
+                  } | sort -u
+              )
+
+              for file in "${files[@]}"; do
+                  url="https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/${file}"
+                  echo "Purging: ${file}"
+
+                  response="$(curl --fail-with-body --silent --show-error --retry 3 --retry-all-errors --max-time 30 "${url}")"
+                  echo "${response}"
+
+                  count=$((count + 1))
+              done
+          done
+
+          echo "Successfully requested purge for ${count} files across ${#plugins[@]} plugin directories."
