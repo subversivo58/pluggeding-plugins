@@ -28,6 +28,7 @@ Plugins for the Pluggeding portal (https://github.com/subversivo58/pluggeding-pl
 - [qr-code-generator](qr-code-generator/)
 - [regex-lab](regex-lab/)
 - [smart-calendar](smart-calendar/)
+- [snes-emulator](snes-emulator/)
 - [task-list](task-list/)
 - [text-diff](text-diff/)
 - [voice-notes](voice-notes/)
