@@ -27,6 +27,10 @@ The build uses the official `wasm-gaming/snes9x-wasm` v0.3.1 release package and
 
 The SDK's OPFS and `localStorage` persistence paths are replaced with `pluggeding.storage`. SRAM, save-state slots and emulator settings are stored under keys isolated by the host using the plugin installation key. No direct IndexedDB access is performed by the plugin.
 
+## CDN cache
+
+The repository's **Purge jsDelivr Cache** workflow refreshes the CDN cache for all tracked files in this plugin whenever this README is updated. It can also be started manually from GitHub Actions.
+
 ## License
 
 The wrapper and plugin integration are MIT-licensed. The emulator core incorporates upstream Snes9x code; its separate licensing terms also apply. See the [Snes9x project](https://github.com/snes9xgit/snes9x) before redistributing or using the core commercially.
